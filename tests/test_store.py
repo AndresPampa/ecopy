@@ -1,6 +1,7 @@
 """Store append-only sobre un directorio real: lo escrito se lee y nunca se reescribe."""
 
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import pyarrow.parquet as pq
 import pytest
@@ -9,10 +10,17 @@ from ecopy.models import (
     DailyDownload,
     DailyTotal,
     DownloadBatch,
+    Pep,
+    PepBatch,
+    Problem,
     PypiTotalsBatch,
+    PythonCycle,
+    PythonCycleBatch,
     PythonMinorBatch,
     PythonMinorMonth,
+    ReferenceReport,
     Run,
+    SourceOutcome,
     StarsReport,
     StarTotal,
     StarTotalsBatch,
@@ -393,3 +401,133 @@ def test_star_runs_are_recorded_apart_from_the_ingest_runs(tmp_path):
 
     assert (tmp_path / "runs" / "stars" / "20240201T000000Z.json").exists()
     assert store.runs() == ()
+
+
+REAL_DATA = Path(__file__).resolve().parent.parent / "data" / "raw"
+
+
+@pytest.mark.parametrize(
+    ("dataset", "sample"),
+    [
+        ("clickpy/downloads_daily", batch(("fastapi", date(2024, 1, 1), 1))),
+        (
+            "clickpy/pypi_total_daily",
+            PypiTotalsBatch("clickpy", (DailyTotal(date(2024, 1, 1), 1),)),
+        ),
+        (
+            "clickpy/python_minor_monthly",
+            PythonMinorBatch("clickpy", (PythonMinorMonth(date(2024, 1, 1), "3.12", 1),)),
+        ),
+        (
+            "github/star_weeks",
+            StarWeeksBatch("github", (StarWeek("a/b", date(2024, 1, 1), 1),)),
+        ),
+        (
+            "github/star_totals",
+            StarTotalsBatch("github", (StarTotal("a/b", date(2024, 1, 1), 1),)),
+        ),
+    ],
+)
+def test_written_files_keep_the_schema_of_the_published_data(tmp_path, dataset, sample):
+    """Los Parquet ya publicados y los nuevos se leen juntos: el esquema no puede cambiar."""
+    published = next((REAL_DATA / dataset).rglob("*.parquet"))
+    [written] = Store(tmp_path).append(sample, RUN).paths
+
+    assert pq.read_schema(written).remove_metadata() == pq.read_schema(published).remove_metadata()
+
+
+def pep(number=634, title="Structural Pattern Matching", status="Final", versions="3.10") -> Pep:
+    return Pep(number, title, status, "Standards Track", versions)
+
+
+def peps(*rows: Pep) -> PepBatch:
+    return PepBatch("peps", rows)
+
+
+def test_peps_are_read_back_by_number(tmp_path):
+    store = Store(tmp_path)
+
+    store.append(peps(pep(634), pep(8, "Style Guide", "Active", "")), RUN)
+
+    assert store.peps() == {8: pep(8, "Style Guide", "Active", ""), 634: pep(634)}
+
+
+def cycle(version="3.15", latest="3.15.2", eol=date(2031, 10, 31)) -> PythonCycle:
+    return PythonCycle(version, date(2026, 10, 9), None, eol, latest, None, None)
+
+
+def cycles(*rows: PythonCycle) -> PythonCycleBatch:
+    return PythonCycleBatch("endoflife", rows)
+
+
+def test_recapturing_identical_reference_rows_with_nulls_writes_nothing(tmp_path):
+    store = Store(tmp_path)
+    store.append(cycles(cycle(), cycle("2.1", None, None)), RUN)
+    before = snapshot(tmp_path)
+
+    result = store.append(cycles(cycle(), cycle("2.1", None, None)), run_captured("next", 1))
+
+    assert (result.new_rows, result.revised_rows) == (0, 0)
+    assert snapshot(tmp_path) == before
+    assert store.python_cycles()["2.1"] == cycle("2.1", None, None)
+
+
+def test_a_new_year_does_not_rewrite_unchanged_reference_rows(tmp_path):
+    store = Store(tmp_path)
+    december = Run("20261231T120000Z", datetime(2026, 12, 31, 12, tzinfo=UTC), "observed")
+    january = Run("20270101T120000Z", datetime(2027, 1, 1, 12, tzinfo=UTC), "observed")
+    january_later = Run("20270102T120000Z", datetime(2027, 1, 2, 12, tzinfo=UTC), "observed")
+    store.append(peps(pep()), december)
+
+    result = store.append(peps(pep()), january)
+
+    assert result.paths == []
+    [path] = store.append(peps(pep(status="Superseded")), january_later).paths
+    assert path.parent.name == "year=2027"
+
+
+def test_a_changed_reference_row_is_a_revision_and_wins_on_read(tmp_path):
+    store = Store(tmp_path)
+    store.append(peps(pep(status="Accepted"), pep(8)), RUN)
+
+    result = store.append(peps(pep(status="Final"), pep(8), pep(9)), run_captured("later", 1))
+
+    assert (result.new_rows, result.revised_rows) == (1, 1)
+    assert store.peps()[634].status == "Final"
+    [path] = result.paths
+    assert path.relative_to(tmp_path).as_posix() == "raw/peps/peps/year=2024/later.parquet"
+
+
+def test_repeating_a_run_id_for_reference_data_fails(tmp_path):
+    store = Store(tmp_path)
+    store.append(peps(pep()), RUN)
+
+    with pytest.raises(ImmutabilityError):
+        store.append(peps(pep(status="Final", title="x")), RUN)
+
+
+def reference_report(id="20240201T000000Z", peps_status="ok", day=1) -> ReferenceReport:
+    return ReferenceReport(
+        id=id,
+        captured_at=datetime(2024, 2, day, tzinfo=UTC),
+        sources={
+            "peps": SourceOutcome(peps_status, (), 3, 0),
+            "endoflife": SourceOutcome(
+                "failed", (Problem("source_error", "python_cycles", "HTTP 500"),), 0, 0
+            ),
+        },
+    )
+
+
+def test_reference_runs_are_recorded_apart_and_read_back(tmp_path):
+    store = Store(tmp_path)
+
+    store.record_reference_run(reference_report("20240202T000000Z", day=2))
+    store.record_reference_run(reference_report())
+
+    assert (tmp_path / "runs" / "reference" / "20240201T000000Z.json").exists()
+    assert store.runs() == ()
+    assert store.reference_runs() == (
+        reference_report(),
+        reference_report("20240202T000000Z", day=2),
+    )

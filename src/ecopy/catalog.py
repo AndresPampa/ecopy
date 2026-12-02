@@ -50,6 +50,66 @@ class PythonRelease:
     end_of_life: date | None
 
 
+@dataclass(frozen=True)
+class PythonHighlight:
+    """Novedad curada de una versión, con su fuente: un PEP o una sección del "What's New"."""
+
+    version: str
+    pep: int | None
+    whatsnew: str | None
+    title: Mapping[str, str]
+    summary: Mapping[str, str]
+
+    @property
+    def url(self) -> str:
+        if self.pep is not None:
+            return f"https://peps.python.org/pep-{self.pep:04d}/"
+        return f"https://docs.python.org/3/whatsnew/{self.version}.html#{self.whatsnew}"
+
+
+_ANCHOR = re.compile(r"[a-z0-9-]+")
+_MARKUP = set("`<>")
+"""Marcas que alguien escribiría esperando formato. `[]` y `*` quedan: son sintaxis de Python."""
+HIGHLIGHT_LIMITS = {"title": 80, "summary": 240}
+
+
+def _texts(entry: dict, field: str, where: str, problems: list[str]) -> dict[str, str]:
+    texts = entry.get(field) or {}
+    for lang in ("en", "es"):
+        text = texts.get(lang)
+        if not isinstance(text, str) or not text.strip():
+            problems.append(f"{where}: falta {field} en {lang}")
+        elif _MARKUP & set(text):
+            problems.append(f"{where}: {field} en {lang} tiene que ser texto plano")
+        elif len(text) > HIGHLIGHT_LIMITS[field]:
+            problems.append(f"{where}: {field} en {lang} es demasiado largo")
+    return {lang: texts.get(lang, "") for lang in ("en", "es")}
+
+
+def _read_highlights(
+    path: Path, versions: set[str], problems: list[str]
+) -> tuple[PythonHighlight, ...]:
+    """Destacados por versión; el archivo es opcional."""
+    if not path.exists():
+        return ()
+    found = []
+    for number, entry in enumerate((_read(path, problems) or {}).get("highlights") or [], 1):
+        version = str(entry.get("version"))
+        where = f"destacado {number} ({version})"
+        if version not in versions:
+            problems.append(f"{where}: la versión {version} no está en python_releases.yaml")
+        source = entry.get("source") or {}
+        pep, anchor = source.get("pep"), source.get("whatsnew")
+        valid_pep = type(pep) is int and pep > 0 and anchor is None
+        valid_anchor = pep is None and isinstance(anchor, str) and _ANCHOR.fullmatch(anchor)
+        if not (valid_pep or valid_anchor):
+            problems.append(f"{where}: la fuente tiene que ser un PEP o un ancla del What's New")
+        title = _texts(entry, "title", where, problems)
+        summary = _texts(entry, "summary", where, problems)
+        found.append(PythonHighlight(version, pep, anchor, title, summary))
+    return tuple(found)
+
+
 _STARTS_HEADER = """\
 # Generado por `ecopy catalog starts`: no editar a mano; revisar por diff.
 # Primera versión que sigue en PyPI, solo para los nombres que antes de esa fecha tuvieron
@@ -189,7 +249,9 @@ class Catalog:
         domains: Sequence[Domain] = (),
         tags: Sequence[str] = (),
         starts: Mapping[str, date] | None = None,
+        highlights: Sequence[PythonHighlight] = (),
     ) -> None:
+        self._highlights = tuple(highlights)
         self._libraries = libraries
         self._domain_of = domain_of
         self._top = top or {}
@@ -230,6 +292,8 @@ class Catalog:
         )
         repos = _read_repos(_read(root / "repos.yaml", problems) or {}, set(libraries), problems)
         starts = _read_starts(root / "series_start.yaml", set(libraries), problems)
+        versions = {release.version for release in releases}
+        highlights = _read_highlights(root / "python_highlights.yaml", versions, problems)
         if problems:
             raise CatalogError(problems)
         libraries = {p: replace(lib, repo=repos[p]) for p, lib in libraries.items()}
@@ -243,6 +307,7 @@ class Catalog:
             domains=domains,
             tags=vocabulary,
             starts=starts,
+            highlights=highlights,
         )
 
     def library(self, project: str) -> Library:
@@ -283,6 +348,10 @@ class Catalog:
     def python_releases(self) -> tuple[PythonRelease, ...]:
         """Versiones menores de CPython, de la más vieja a la más nueva."""
         return self._releases
+
+    def python_highlights(self) -> tuple[PythonHighlight, ...]:
+        """Novedades curadas por versión, en el orden del archivo."""
+        return self._highlights
 
     def labels(self) -> Mapping[str, Mapping[str, str]]:
         """Etiquetas EN/ES de dominios, categorías y tags, por slug."""
