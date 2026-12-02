@@ -21,6 +21,11 @@
   --series-2: #eb6834;
   --series-3: #1baf7a;
   --series-4: #eda100;
+  --code-k: #1f65b8;
+  --code-s: #9c4314;
+  --code-c: #5c6573;
+  --code-n: #9c4314;
+  --code-f: #1f65b8;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
 }
@@ -48,6 +53,11 @@
     --series-2: #d95926;
     --series-3: #199e70;
     --series-4: #c98500;
+    --code-k: #7db2f0;
+    --code-s: #f2a273;
+    --code-c: #98a2b1;
+    --code-n: #f2a273;
+    --code-f: #7db2f0;
   }
 }
 
@@ -79,6 +89,11 @@
   --series-2: #d95926;
   --series-3: #199e70;
   --series-4: #c98500;
+  --code-k: #7db2f0;
+  --code-s: #f2a273;
+  --code-c: #98a2b1;
+  --code-n: #f2a273;
+  --code-f: #7db2f0;
 }
 
 * {
@@ -1100,4 +1115,27 @@ table.libraries .spark {
 .example pre:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Resaltado de los ejemplos (variante C, elegida por el usuario): clases de `site/code.py`. */
+.tok-k {
+  color: var(--code-k);
+  font-weight: 600;
+}
+
+.tok-s {
+  color: var(--code-s);
+}
+
+.tok-c {
+  color: var(--code-c);
+  font-style: italic;
+}
+
+.tok-n {
+  color: var(--code-n);
+}
+
+.tok-f {
+  color: var(--code-f);
 }

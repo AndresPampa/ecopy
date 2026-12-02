@@ -37,7 +37,11 @@
 </dl>
 <figure class="example">
 <figcaption>{{ t.guide_example }}</figcaption>
-<pre tabindex="0"><code lang="en" translate="no">{{ view.guide.example }}</code></pre>
+<pre tabindex="0"><code lang="en" translate="no">
+{%- for kind, text in view.guide.example|code_tokens -%}
+{%- if kind %}<span class="tok-{{ kind }}">{{ text }}</span>{% else %}{{ text }}{% endif -%}
+{%- endfor -%}
+</code></pre>
 </figure>
 <p class="note">{{ t.guide_note }}
 {%- if view.guide.docs %} <a href="{{ view.guide.docs }}" rel="noopener noreferrer">{{ t.guide_docs }}</a>{% endif %}</p>

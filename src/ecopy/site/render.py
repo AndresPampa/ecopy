@@ -19,7 +19,7 @@ from markupsafe import Markup
 from ecopy.metrics import METHODOLOGY_VERSION
 from ecopy.models import BrowseView, CategoryPage, LibraryView, SiteStatus, YearView
 from ecopy.quality import DEGRADED_DAYS, DISCONTINUITIES, GAPS, SOURCE_START
-from ecopy.site import methodology, svg
+from ecopy.site import code, methodology, svg
 from ecopy.site.charts import _chart, _year_charts, share_chart, stars_chart, year_share_chart
 from ecopy.site.i18n import TEXTS, label
 
@@ -299,6 +299,7 @@ def render_site(
         breakable=_breakable,
         label=lambda slug, lang: label(slug, labels, lang),
         spark=svg.sparkline,
+        code_tokens=code.tokens,
     )
     env.globals["asset"] = functools.cache(_asset)
     if browse is not None:

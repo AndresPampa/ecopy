@@ -199,6 +199,7 @@ flowchart LR
 | Almacenamiento | [Parquet](https://parquet.apache.org/) con [PyArrow](https://arrow.apache.org/docs/python/), [DuckDB](https://duckdb.org/) | Archivos append-only versionados en Git y consultas sobre ellos |
 | Catálogo | YAML, [PyYAML](https://pyyaml.org/) | Paquetes, taxonomía, repos y releases de Python, revisables a mano |
 | Sitio | [Jinja2](https://jinja.palletsprojects.com/), CSS y JavaScript propios | HTML pre-generado en EN/ES, tema claro y oscuro, CSP estricta sin inline |
+| Código de ejemplo | [Pygments](https://pygments.org/) | Resaltado en el build: tokens con clase y colores en el CSS, sin JavaScript |
 | Gráficos | [Apache ECharts](https://echarts.apache.org/) 6, [Pydantic](https://docs.pydantic.dev/), SVG generado en Python | Opciones de gráficos validadas; sparklines sin JavaScript |
 | Automatización | [GitHub Actions](https://docs.github.com/actions) | Actualización diaria, estrellas semanales y CI; actions fijadas por SHA |
 | Hosting | [Cloudflare Pages](https://pages.cloudflare.com/), Wrangler | CDN sin servidor, con cabeceras de seguridad en `_headers` |
@@ -228,9 +229,10 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   explica y las cuotas que mezclan las dos formas de contar llevan †.
 - **Etapa 8a — Novedades de Python** ✅: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
   ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada.
-- **Guías de librerías** 🚧: sección "Para qué sirve" en las fichas, curada en
-  `catalog/library_guides.yaml` (31 librerías). Siguen 8b (repos de GitHub nuevos con Python) y 8c
-  (releases recientes del catálogo).
+- **Guías de librerías** ✅ / 🚧: sección "Para qué sirve" en las fichas, curada en
+  `catalog/library_guides.yaml` (61 librerías, con el ejemplo resaltado). Se amplía por rondas, una guía por
+  categoría, hasta cubrir el 80 % del catálogo. Siguen 8b (repos de GitHub nuevos con Python) y 8c (releases
+  recientes del catálogo).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

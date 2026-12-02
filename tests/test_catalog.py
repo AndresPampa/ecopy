@@ -516,3 +516,44 @@ def test_the_real_guides_are_valid_and_cover_the_best_known_libraries():
 
     for project in ("requests", "numpy", "pandas", "django", "fastapi", "pytest"):
         assert catalog.guide(project) is not None, project
+
+
+# Tanda 1 de guías (2026-12-02): librerías de uso directo, una o dos por categoría.
+FIRST_BATCH = [
+    "cryptography",
+    "pyjwt",
+    "python-dotenv",
+    "starlette",
+    "websockets",
+    "jsonschema",
+    "pydantic-settings",
+    "lxml",
+    "orjson",
+    "pygments",
+    "markdown",
+    "scipy",
+    "tenacity",
+    "opentelemetry-sdk",
+    "psutil",
+    "coverage",
+    "openai",
+    "huggingface-hub",
+    "openpyxl",
+    "networkx",
+    "redis",
+    "psycopg",
+    "textual",
+    "tabulate",
+    "joblib",
+    "sympy",
+    "rapidfuzz",
+    "ipython",
+    "plotly",
+    "seaborn",
+]
+
+
+def test_the_first_batch_of_guides_is_there():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in FIRST_BATCH if catalog.guide(p) is None] == []

@@ -1,5 +1,5 @@
 # Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
-# conviene y un ejemplo mínimo. Borrador redactado por el agente (2026-12-01), para revisar.
+# conviene y un ejemplo mínimo. Borradores redactados por el agente (2026-12-01 y tanda 1 del 2026-12-02), para revisar.
 # Reglas (las valida `Catalog.load`):
 # - `project` tiene que estar en libraries.yaml; una guía por proyecto.
 # - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
@@ -699,3 +699,702 @@ guides:
       print(parse("March 3, 2025 14:30"))
       print(date(2025, 1, 31) + relativedelta(months=1))  # 2025-02-28
     docs: https://dateutil.readthedocs.io/
+
+  # Tanda 1 (2026-12-02): librerías de uso directo, una o dos por categoría.
+  - project: cryptography
+    use:
+      en: Encrypting, signing and hashing data with vetted algorithms, from simple recipes to low-level primitives.
+      es: Cifrar, firmar y calcular hashes con algoritmos probados, desde recetas simples hasta primitivas de bajo nivel.
+    solves:
+      en: Writing your own cryptography, which is easy to get subtly and dangerously wrong.
+      es: Escribir criptografía propia, que es fácil hacer mal de formas sutiles y peligrosas.
+    why:
+      en: It is maintained by the Python Cryptographic Authority, and its Fernet recipe gives safe defaults.
+      es: La mantiene la Python Cryptographic Authority, y su receta Fernet trae valores seguros por defecto.
+    example: |
+      from cryptography.fernet import Fernet
+
+      key = Fernet.generate_key()  # se guarda fuera del código
+      fernet = Fernet(key)
+
+      token = fernet.encrypt(b"card ending in 4242")
+      print(fernet.decrypt(token))
+    docs: https://cryptography.io/
+
+  - project: pyjwt
+    use:
+      en: Creating and verifying JSON Web Tokens for authentication between services and APIs.
+      es: Crear y verificar JSON Web Tokens para autenticar entre servicios y APIs.
+    solves:
+      en: Encoding claims, signing them and checking signature and expiry without doing it by hand.
+      es: Codificar datos, firmarlos y revisar firma y vencimiento sin hacerlo a mano.
+    why:
+      en: Small and focused, it validates expiry by default and makes you name the allowed algorithms.
+      es: Es chica y puntual, valida el vencimiento por defecto y obliga a nombrar los algoritmos permitidos.
+    example: |
+      from datetime import datetime, timedelta, timezone
+
+      import secrets
+
+      import jwt
+
+      secret = secrets.token_hex(32)  # en la práctica, del entorno
+      expires = datetime.now(timezone.utc) + timedelta(hours=1)
+      token = jwt.encode({"sub": "42", "exp": expires}, secret, algorithm="HS256")
+
+      claims = jwt.decode(token, secret, algorithms=["HS256"])
+      print(claims["sub"])
+    docs: https://pyjwt.readthedocs.io/
+
+  - project: python-dotenv
+    use:
+      en: Loading configuration and secrets from a .env file into environment variables during development.
+      es: Cargar configuración y secretos desde un archivo .env a variables de entorno durante el desarrollo.
+    solves:
+      en: Exporting variables by hand in every terminal, or hardcoding keys in the source.
+      es: Exportar variables a mano en cada terminal, o dejar claves escritas en el código.
+    why:
+      en: One call at startup, it never overrides variables already set, and production keeps using the real environment.
+      es: Una llamada al arrancar, no pisa variables ya definidas, y en producción se sigue usando el entorno real.
+    example: |
+      # .env (fuera de git):  DATABASE_URL=sqlite:///dev.db
+      import os
+
+      from dotenv import load_dotenv
+
+      load_dotenv()
+      print(os.environ.get("DATABASE_URL", "not set"))
+    docs: https://saurabh-kumar.com/python-dotenv/
+
+  - project: starlette
+    use:
+      en: Lightweight ASGI framework for async web services; FastAPI is built on top of it.
+      es: Framework ASGI liviano para servicios web asincrónicos; FastAPI está construido sobre él.
+    solves:
+      en: Routing, requests, responses, websockets and middleware for async apps without a heavy framework.
+      es: Rutas, pedidos, respuestas, websockets y middleware para apps asincrónicas sin un framework pesado.
+    why:
+      en: It is small, fast and fully typed, and its test client runs the app in memory, without a server.
+      es: Es chico, rápido y con tipos, y su cliente de pruebas corre la app en memoria, sin servidor.
+    example: |
+      # TestClient necesita: pip install httpx2
+      from starlette.applications import Starlette
+      from starlette.responses import JSONResponse
+      from starlette.routing import Route
+      from starlette.testclient import TestClient
+
+
+      async def health(request):
+          return JSONResponse({"status": "ok"})
+
+
+      app = Starlette(routes=[Route("/health", health)])
+      print(TestClient(app).get("/health").json())
+    docs: https://starlette.dev/
+
+  - project: websockets
+    use:
+      en: Building WebSocket servers and clients with asyncio, for chats, live dashboards and real-time feeds.
+      es: Armar servidores y clientes WebSocket con asyncio, para chats, tableros en vivo y datos en tiempo real.
+    solves:
+      en: Keeping a two-way connection open between browser and server instead of polling.
+      es: Mantener una conexión abierta en los dos sentidos entre navegador y servidor en lugar de consultar cada tanto.
+    why:
+      en: It follows the protocol closely, handles pings and closing for you, and has a clean async API.
+      es: Sigue el protocolo al pie de la letra, maneja pings y cierre por vos, y tiene una API asincrónica clara.
+    example: |
+      import asyncio
+
+      from websockets.asyncio.client import connect
+      from websockets.asyncio.server import serve
+
+
+      async def echo(websocket):
+          async for message in websocket:
+              await websocket.send(message)
+
+
+      async def main():
+          async with serve(echo, "localhost", 8765):
+              async with connect("ws://localhost:8765") as websocket:
+                  await websocket.send("hello")
+                  print(await websocket.recv())
+
+
+      asyncio.run(main())
+    docs: https://websockets.readthedocs.io/
+
+  - project: jsonschema
+    use:
+      en: Validating JSON data against a JSON Schema, such as API payloads or configuration files.
+      es: Validar datos JSON contra un JSON Schema, como cuerpos de una API o archivos de configuración.
+    solves:
+      en: Checking types, required fields and formats with nested ifs scattered through the code.
+      es: Revisar tipos, campos obligatorios y formatos con ifs anidados repartidos por el código.
+    why:
+      en: The schema is a standard shared with other languages, and errors say exactly which field failed.
+      es: El esquema es un estándar que comparten otros lenguajes, y los errores dicen qué campo falló.
+    example: |
+      from jsonschema import ValidationError, validate
+
+      schema = {
+          "type": "object",
+          "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
+          "required": ["name"],
+      }
+
+      try:
+          validate({"name": "Ada", "age": "36"}, schema)
+      except ValidationError as error:
+          print(error.message)  # '36' is not of type 'integer'
+    docs: https://python-jsonschema.readthedocs.io/
+
+  - project: pydantic-settings
+    use:
+      en: Reading application settings from environment variables and .env files into typed Pydantic models.
+      es: Leer la configuración de una app desde variables de entorno y archivos .env a modelos tipados de Pydantic.
+    solves:
+      en: Converting strings from the environment by hand and finding a missing setting only when it is used.
+      es: Convertir a mano los textos del entorno y descubrir que falta un valor recién cuando se usa.
+    why:
+      en: Settings are validated once at startup, with types, defaults and clear errors for what is missing.
+      es: La configuración se valida una vez al arrancar, con tipos, valores por defecto y errores claros.
+    example: |
+      import os
+
+      from pydantic_settings import BaseSettings
+
+
+      class Settings(BaseSettings):
+          debug: bool = False
+          workers: int = 4
+
+
+      os.environ["WORKERS"] = "8"
+      print(Settings())  # debug=False workers=8
+    docs: https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/
+
+  - project: lxml
+    use:
+      en: Fast parsing and processing of XML and HTML, with XPath, XSLT and schema validation.
+      es: Leer y procesar XML y HTML rápido, con XPath, XSLT y validación de esquemas.
+    solves:
+      en: Handling large or messy XML and HTML documents, where the standard library falls short.
+      es: Manejar documentos XML y HTML grandes o desprolijos, donde la biblioteca estándar no alcanza.
+    why:
+      en: It wraps the C libraries libxml2 and libxslt, so it is very fast, and it keeps the ElementTree API.
+      es: Envuelve las librerías de C libxml2 y libxslt, así que es muy rápida, y mantiene la API de ElementTree.
+    example: |
+      from lxml import etree
+
+      xml = b"""<catalog>
+        <book year="2008"><title>Fluent Python</title></book>
+        <book year="2019"><title>Robust Python</title></book>
+      </catalog>"""
+
+      root = etree.fromstring(xml)
+      print(root.xpath("//book[@year > 2010]/title/text()"))
+    docs: https://lxml.de/
+
+  - project: orjson
+    use:
+      en: Fast JSON serialization and parsing, with native support for dataclasses, datetimes and NumPy.
+      es: Serializar y leer JSON rápido, con soporte nativo para dataclasses, fechas y NumPy.
+    solves:
+      en: The slowness of the standard json module and its errors with dates, UUIDs and dataclasses.
+      es: La lentitud del módulo json estándar y sus errores con fechas, UUID y dataclasses.
+    why:
+      en: Written in Rust, it is several times faster than json and strict about producing valid output.
+      es: Escrita en Rust, es varias veces más rápida que json y estricta para producir salida válida.
+    example: |
+      from dataclasses import dataclass
+      from datetime import date
+
+      import orjson
+
+
+      @dataclass
+      class Release:
+          name: str
+          day: date
+
+
+      data = orjson.dumps(Release("3.14", date(2025, 10, 7)))
+      print(data)  # bytes, no str
+      print(orjson.loads(data))
+    docs: https://github.com/ijl/orjson
+
+  - project: pygments
+    use:
+      en: Syntax highlighting of source code in more than 500 languages, to HTML, terminals, images and more.
+      es: Resaltar la sintaxis de código en más de 500 lenguajes, hacia HTML, terminales, imágenes y más.
+    solves:
+      en: Writing a tokenizer per language to color code in docs, blogs or terminal tools.
+      es: Escribir un analizador por lenguaje para colorear código en documentación, blogs o herramientas de terminal.
+    why:
+      en: Sphinx, MkDocs, Jupyter and rich use it, and the code on these pages is highlighted with it too.
+      es: La usan Sphinx, MkDocs, Jupyter y rich, y el código de estas páginas también se resalta con ella.
+    example: |
+      from pygments import highlight
+      from pygments.formatters import HtmlFormatter
+      from pygments.lexers import PythonLexer
+
+      code = 'print("hello")'
+      print(highlight(code, PythonLexer(), HtmlFormatter()))
+    docs: https://pygments.org/
+
+  - project: markdown
+    use:
+      en: Converting Markdown text to HTML, with extensions for tables, footnotes, tables of contents and more.
+      es: Convertir texto Markdown a HTML, con extensiones para tablas, notas al pie, índices y más.
+    solves:
+      en: Turning notes, READMEs or user-written text into HTML without writing a parser.
+      es: Pasar notas, READMEs o texto escrito por personas a HTML sin escribir un analizador.
+    why:
+      en: It is pure Python, follows the original syntax closely and MkDocs is built on it. Escape untrusted input.
+      es: Es Python puro, sigue de cerca la sintaxis original y MkDocs se apoya en ella. El texto ajeno hay que sanearlo.
+    example: |
+      import markdown
+
+      text = "# Notes\n\nPython is **readable**.\n\n- one\n- two"
+      print(markdown.markdown(text))
+    docs: https://python-markdown.github.io/
+
+  - project: scipy
+    use:
+      en: Scientific computing on top of NumPy, with statistics, optimization, integration, signals and sparse matrices.
+      es: Cálculo científico sobre NumPy, con estadística, optimización, integración, señales y matrices dispersas.
+    solves:
+      en: Implementing well-known numerical algorithms by hand, with their precision and edge cases.
+      es: Implementar a mano algoritmos numéricos conocidos, con su precisión y sus casos borde.
+    why:
+      en: Its routines wrap decades of tested Fortran and C code, and it is the base of much of the scientific stack.
+      es: Sus rutinas envuelven décadas de código Fortran y C probado, y es la base de buena parte del stack científico.
+    example: |
+      from scipy import optimize, stats
+
+      before = [12.1, 11.8, 12.6, 12.0, 12.4]
+      after = [11.2, 11.5, 11.0, 11.7, 11.3]
+      print(stats.ttest_ind(before, after).pvalue)
+
+      result = optimize.minimize_scalar(lambda x: (x - 3) ** 2 + 1)
+      print(round(result.x, 3))  # 3.0
+    docs: https://docs.scipy.org/doc/scipy/
+
+  - project: tenacity
+    use:
+      en: Retrying operations that can fail temporarily, such as network calls, with configurable waits and limits.
+      es: Reintentar operaciones que pueden fallar por un rato, como llamadas por red, con esperas y límites a medida.
+    solves:
+      en: Hand-written retry loops with sleeps, counters and exception handling repeated across the code.
+      es: Bucles de reintento escritos a mano, con pausas, contadores y manejo de errores repetidos por el código.
+    why:
+      en: A decorator states when to stop, how long to wait and which errors to retry, and it works with async too.
+      es: Un decorador dice cuándo parar, cuánto esperar y qué errores reintentar, y también funciona con async.
+    example: |
+      from tenacity import retry, stop_after_attempt, wait_exponential
+
+      attempts = 0
+
+
+      @retry(stop=stop_after_attempt(3), wait=wait_exponential(max=0.1))
+      def flaky():
+          global attempts
+          attempts += 1
+          if attempts < 3:
+              raise ConnectionError("try again")
+          return "ok"
+
+
+      print(flaky(), attempts)  # ok 3
+    docs: https://tenacity.readthedocs.io/
+
+  - project: opentelemetry-sdk
+    use:
+      en: Instrumenting applications with traces, metrics and logs following the OpenTelemetry standard.
+      es: Instrumentar aplicaciones con trazas, métricas y logs según el estándar OpenTelemetry.
+    solves:
+      en: Being tied to one monitoring vendor, and not knowing where time goes across services.
+      es: Quedar atado a un proveedor de monitoreo, y no saber en qué se va el tiempo entre servicios.
+    why:
+      en: "It is a vendor-neutral standard: instrument once and send the data to any compatible backend."
+      es: "Es un estándar neutral: se instrumenta una vez y los datos van a cualquier backend compatible."
+    example: |
+      from opentelemetry import trace
+      from opentelemetry.sdk.trace import TracerProvider
+      from opentelemetry.sdk.trace.export import (
+          ConsoleSpanExporter,
+          SimpleSpanProcessor,
+      )
+
+      provider = TracerProvider()
+      provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
+      trace.set_tracer_provider(provider)
+
+      tracer = trace.get_tracer("shop")
+      with tracer.start_as_current_span("checkout") as span:
+          span.set_attribute("items", 3)
+    docs: https://opentelemetry.io/docs/languages/python/
+
+  - project: psutil
+    use:
+      en: Reading CPU, memory, disk, network and process information from Python on any operating system.
+      es: Leer datos de CPU, memoria, disco, red y procesos desde Python en cualquier sistema operativo.
+    solves:
+      en: Parsing different system commands or files on Linux, macOS and Windows.
+      es: Interpretar comandos o archivos del sistema distintos en Linux, macOS y Windows.
+    why:
+      en: One portable API for what tools like top or ps show, used by monitoring agents and test suites.
+      es: Una API portable para lo que muestran herramientas como top o ps, usada por agentes de monitoreo y tests.
+    example: |
+      import psutil
+
+      print(psutil.cpu_count(), "CPUs")
+      print(f"{psutil.virtual_memory().percent}% memory in use")
+
+      me = psutil.Process()
+      print(me.name(), me.memory_info().rss // 2**20, "MiB")
+    docs: https://psutil.readthedocs.io/
+
+  - project: coverage
+    use:
+      en: Measuring which lines and branches of your code run during the tests.
+      es: Medir qué líneas y ramas del código se ejecutan durante los tests.
+    solves:
+      en: Not knowing which parts of the code no test exercises.
+      es: No saber qué partes del código no ejercita ningún test.
+    why:
+      en: It is the standard tool, works with pytest and unittest, and produces terminal, HTML and XML reports.
+      es: Es la herramienta estándar, funciona con pytest y unittest, y da informes en terminal, HTML y XML.
+    example: |
+      # app.py
+      def sign(n):
+          if n < 0:
+              return "negative"
+          return "positive"
+
+
+      # test_app.py
+      from app import sign
+
+
+      def test_positive():
+          assert sign(5) == "positive"
+
+
+      # En la terminal:
+      #   coverage run --branch -m pytest
+      #   coverage report -m    (app.py: falta la línea 3, el caso negativo)
+    docs: https://coverage.readthedocs.io/
+
+  - project: openai
+    use:
+      en: "Official client for the OpenAI API: text and chat generation, embeddings, images and audio."
+      es: "Cliente oficial de la API de OpenAI: generación de texto y chat, embeddings, imágenes y audio."
+    solves:
+      en: Building HTTP requests, authentication, retries and response parsing for the API by hand.
+      es: Armar a mano los pedidos HTTP, la autenticación, los reintentos y la lectura de respuestas de la API.
+    why:
+      en: It is typed, supports sync and async, retries on its own, and many compatible services accept it.
+      es: Tiene tipos, soporta código sincrónico y asincrónico, reintenta solo, y muchos servicios compatibles la aceptan.
+    example: |
+      # Necesita la variable de entorno OPENAI_API_KEY
+      from openai import OpenAI
+
+      client = OpenAI()
+      response = client.responses.create(
+          model="gpt-6.2-astra",
+          input="Explain Python decorators in one sentence.",
+      )
+      print(response.output_text)
+    docs: https://developers.openai.com/api/docs/libraries
+
+  - project: huggingface-hub
+    use:
+      en: Downloading and publishing models, datasets and files on the Hugging Face Hub from Python.
+      es: Descargar y publicar modelos, datasets y archivos en el Hugging Face Hub desde Python.
+    solves:
+      en: Downloading large model files by hand, caching them and keeping track of versions.
+      es: Bajar a mano archivos de modelos grandes, guardarlos en caché y seguir sus versiones.
+    why:
+      en: It caches what it downloads, resumes interrupted files, and transformers and diffusers use it underneath.
+      es: Guarda en caché lo que baja, retoma descargas cortadas, y transformers y diffusers la usan por debajo.
+    example: |
+      import json
+
+      from huggingface_hub import hf_hub_download
+
+      path = hf_hub_download(
+          repo_id="distilbert/distilbert-base-uncased",
+          filename="config.json",
+      )
+      with open(path) as file:
+          print(json.load(file)["model_type"])
+    docs: https://huggingface.co/docs/huggingface_hub/
+
+  - project: openpyxl
+    use:
+      en: Reading and writing Excel .xlsx files from Python, with formulas, styles and charts.
+      es: Leer y escribir archivos de Excel .xlsx desde Python, con fórmulas, estilos y gráficos.
+    solves:
+      en: Producing or processing spreadsheets for people who work in Excel, without having Excel installed.
+      es: Generar o procesar planillas para quienes trabajan en Excel, sin tener Excel instalado.
+    why:
+      en: It is pure Python and covers the format in depth, and pandas uses it to read and write .xlsx.
+      es: Es Python puro y cubre el formato a fondo, y pandas la usa para leer y escribir .xlsx.
+    example: |
+      from openpyxl import Workbook, load_workbook
+
+      book = Workbook()
+      sheet = book.active
+      sheet.append(["product", "price"])
+      sheet.append(["coffee", 3.5])
+      sheet.append(["tea", 2.0])
+      sheet["B4"] = "=SUM(B2:B3)"
+      book.save("prices.xlsx")
+
+      print(load_workbook("prices.xlsx").active["B4"].value)
+    docs: https://openpyxl.readthedocs.io/
+
+  - project: networkx
+    use:
+      en: "Creating, analyzing and visualizing graphs and networks: routes, dependencies, social or biological networks."
+      es: "Crear, analizar y visualizar grafos y redes: rutas, dependencias, redes sociales o biológicas."
+    solves:
+      en: Implementing shortest paths, centrality or cycle detection by hand.
+      es: Implementar a mano caminos más cortos, centralidad o detección de ciclos.
+    why:
+      en: Pure Python with a huge catalog of documented algorithms, and nodes can be any hashable object.
+      es: Python puro con un catálogo enorme de algoritmos documentados, y los nodos pueden ser cualquier objeto hashable.
+    example: |
+      import networkx as nx
+
+      graph = nx.Graph()
+      graph.add_weighted_edges_from(
+          [("A", "B", 4), ("A", "C", 1), ("C", "B", 2), ("B", "D", 5)]
+      )
+
+      print(nx.shortest_path(graph, "A", "D", weight="weight"))
+      print(nx.degree_centrality(graph))
+    docs: https://networkx.org/documentation/stable/
+
+  - project: redis
+    use:
+      en: Official Python client for Redis and Valkey, for caches, queues, counters, locks and pub/sub.
+      es: Cliente oficial de Python para Redis y Valkey, para cachés, colas, contadores, locks y pub/sub.
+    solves:
+      en: Speaking the Redis protocol by hand and managing connections and pipelines.
+      es: Hablar a mano el protocolo de Redis y manejar conexiones y pipelines.
+    why:
+      en: It covers every command, has a connection pool and an asyncio client, and Celery and RQ rely on it.
+      es: Cubre todos los comandos, trae un pool de conexiones y un cliente asyncio, y Celery y RQ se apoyan en ella.
+    example: |
+      # Necesita un servidor Redis en localhost:6379
+      import redis
+
+      client = redis.Redis(decode_responses=True)
+      client.set("greeting", "hello", ex=60)  # vence en 60 s
+      client.incr("visits")
+      print(client.get("greeting"), client.get("visits"))
+    docs: https://redis.readthedocs.io/
+
+  - project: psycopg
+    use:
+      en: PostgreSQL adapter for Python (version 3), with sync and async connections.
+      es: Adaptador de PostgreSQL para Python (versión 3), con conexiones sincrónicas y asincrónicas.
+    solves:
+      en: Talking to PostgreSQL safely, passing parameters without building SQL by concatenating strings.
+      es: Hablar con PostgreSQL de forma segura, pasando parámetros sin armar SQL concatenando textos.
+    why:
+      en: It is the successor of psycopg2, with async support, binary COPY, pools and server-side parameters.
+      es: Es la sucesora de psycopg2, con async, COPY binario, pools y parámetros del lado del servidor.
+    example: |
+      # Necesita un servidor PostgreSQL
+      import psycopg
+
+      with psycopg.connect("dbname=shop user=app") as conn:
+          rows = conn.execute(
+              "SELECT name, price FROM products WHERE price < %s",
+              (10,),
+          ).fetchall()
+          print(rows)
+    docs: https://www.psycopg.org/psycopg3/docs/
+
+  - project: textual
+    use:
+      en: Building interactive terminal apps with widgets, layouts in CSS, mouse support and animations.
+      es: Armar apps interactivas de terminal con widgets, diseño en CSS, soporte de mouse y animaciones.
+    solves:
+      en: Writing terminal interfaces with curses, handling every key and redraw by hand.
+      es: Escribir interfaces de terminal con curses, manejando a mano cada tecla y cada redibujo.
+    why:
+      en: It is built on rich, has a modern API with reactive widgets, and the same app can also run in a browser.
+      es: Está hecha sobre rich, tiene una API moderna con widgets reactivos, y la misma app puede correr en un navegador.
+    example: |
+      from textual.app import App
+      from textual.widgets import Button, Footer, Header
+
+
+      class Hello(App):
+          BINDINGS = [("q", "quit", "Quit")]
+
+          def compose(self):
+              yield Header()
+              yield Button("Say hello")
+              yield Footer()
+
+          def on_button_pressed(self):
+              self.notify("Hello!")
+
+
+      if __name__ == "__main__":
+          Hello().run()
+    docs: https://textual.textualize.io/
+
+  - project: tabulate
+    use:
+      en: Printing lists and dictionaries as readable text tables, in plain text, Markdown, HTML and more.
+      es: Mostrar listas y diccionarios como tablas de texto legibles, en texto plano, Markdown, HTML y más.
+    solves:
+      en: Aligning columns by hand with padding and string formatting.
+      es: Alinear columnas a mano con relleno y formato de cadenas.
+    why:
+      en: A single function, no dependencies and dozens of output formats.
+      es: Una sola función, sin dependencias y decenas de formatos de salida.
+    example: |
+      from tabulate import tabulate
+
+      rows = [["requests", 2011], ["httpx", 2019], ["aiohttp", 2013]]
+      print(tabulate(rows, headers=["library", "since"]))
+      print(tabulate(rows, headers=["library", "since"], tablefmt="github"))
+    docs: https://github.com/astanin/python-tabulate
+
+  - project: joblib
+    use:
+      en: Running functions in parallel and caching expensive results on disk, especially in data and ML work.
+      es: Correr funciones en paralelo y guardar en disco resultados costosos, sobre todo en trabajo de datos y ML.
+    solves:
+      en: The boilerplate of multiprocessing and recomputing the same heavy step every run.
+      es: El código repetitivo de multiprocessing y recalcular el mismo paso pesado en cada corrida.
+    why:
+      en: Two lines parallelize a loop, it handles NumPy arrays efficiently, and scikit-learn uses it inside.
+      es: Con dos líneas se paraleliza un bucle, maneja bien arreglos de NumPy, y scikit-learn la usa por dentro.
+    example: |
+      from math import sqrt
+
+      from joblib import Memory, Parallel, delayed
+
+      print(Parallel(n_jobs=2)(delayed(sqrt)(n) for n in (4, 9, 16)))
+
+      memory = Memory("cache", verbose=0)
+
+
+      @memory.cache  # la segunda vez, el resultado sale del disco
+      def slow_square(x):
+          return x * x
+
+
+      print(slow_square(12))
+    docs: https://joblib.readthedocs.io/
+
+  - project: sympy
+    use:
+      en: "Symbolic mathematics: simplifying expressions, solving equations, derivatives, integrals and limits."
+      es: "Matemática simbólica: simplificar expresiones, resolver ecuaciones, derivadas, integrales y límites."
+    solves:
+      en: Getting exact formulas instead of approximate numbers, without a commercial algebra system.
+      es: Obtener fórmulas exactas en lugar de números aproximados, sin un sistema de álgebra comercial.
+    why:
+      en: Pure Python, free, and it can print results as LaTeX or generate code from them.
+      es: Python puro, libre, y puede mostrar los resultados en LaTeX o generar código a partir de ellos.
+    example: |
+      from sympy import diff, integrate, sin, solve, symbols
+
+      x = symbols("x")
+      print(solve(x**2 - 5 * x + 6, x))  # [2, 3]
+      print(diff(sin(x) * x, x))
+      print(integrate(x**2, (x, 0, 3)))  # 9
+    docs: https://docs.sympy.org/
+
+  - project: rapidfuzz
+    use:
+      en: "Fast fuzzy string matching: finding similar names, deduplicating records and tolerating typos."
+      es: "Comparar textos de forma aproximada y rápida: encontrar nombres parecidos, deduplicar registros y tolerar errores de tipeo."
+    solves:
+      en: Exact comparisons that fail with typos, accents or reordered words.
+      es: Las comparaciones exactas que fallan con errores de tipeo, acentos o palabras en otro orden.
+    why:
+      en: Its core is in C++, much faster than alternatives, with an MIT license and a familiar API.
+      es: Su núcleo está en C++, es mucho más rápida que las alternativas, con licencia MIT y una API conocida.
+    example: |
+      from rapidfuzz import fuzz, process
+
+      print(fuzz.ratio("pandas", "pnadas"))
+      print(fuzz.token_sort_ratio("New York City", "city of new york"))
+
+      choices = ["requests", "httpx", "aiohttp", "urllib3"]
+      print(process.extractOne("reqests", choices))
+    docs: https://rapidfuzz.github.io/RapidFuzz/
+
+  - project: ipython
+    use:
+      en: An enhanced interactive Python shell, and the kernel that runs Python in Jupyter notebooks.
+      es: Una consola interactiva de Python mejorada, y el núcleo que corre Python en los notebooks de Jupyter.
+    solves:
+      en: "The limits of the plain console: completion, history, help and inline rich output."
+      es: "Los límites de la consola común: autocompletado, historial, ayuda y salida enriquecida."
+    why:
+      en: It adds magics such as %timeit, syntax highlighting and an embeddable shell for debugging.
+      es: Suma comandos mágicos como %timeit, resaltado de sintaxis y una consola que se puede embeber para depurar.
+    example: |
+      # En la terminal: ipython
+      #   In [1]: import math
+      #   In [2]: math.sqrt?          (ayuda)
+      #   In [3]: %timeit sum(range(1000))
+      # Abrir una consola en medio de un script, con sus variables:
+      from IPython import embed
+
+      total = sum(range(10))
+      if __name__ == "__main__":
+          embed()
+    docs: https://ipython.readthedocs.io/
+
+  - project: plotly
+    use:
+      en: "Interactive charts for the web and notebooks: zoom, tooltips, maps, 3D and dashboards with Dash."
+      es: "Gráficos interactivos para la web y notebooks: zoom, tooltips, mapas, 3D y tableros con Dash."
+    solves:
+      en: Static charts that do not let you explore data, or writing JavaScript to make them interactive.
+      es: Gráficos estáticos que no dejan explorar los datos, o escribir JavaScript para hacerlos interactivos.
+    why:
+      en: Charts are built from Python objects, or in one line from a table with Plotly Express, and export to a standalone HTML file.
+      es: Los gráficos se arman con objetos de Python, o en una línea desde una tabla con Plotly Express, y se exportan a un HTML suelto.
+    example: |
+      import plotly.graph_objects as go
+
+      fig = go.Figure(go.Bar(x=["2023", "2024", "2025"], y=[12, 18, 25]))
+      fig.update_layout(title="Downloads per year", yaxis_title="millions")
+      fig.write_html("downloads.html")  # se abre en el navegador
+    docs: https://plotly.com/python/
+
+  - project: seaborn
+    use:
+      en: "Statistical charts on top of matplotlib: distributions, relationships and comparisons between groups."
+      es: "Gráficos estadísticos sobre matplotlib: distribuciones, relaciones y comparaciones entre grupos."
+    solves:
+      en: The amount of matplotlib code needed for common statistical plots from a table.
+      es: La cantidad de código de matplotlib que hace falta para gráficos estadísticos comunes desde una tabla.
+    why:
+      en: It understands pandas DataFrames, picks good defaults and computes aggregates and intervals for you.
+      es: Entiende DataFrames de pandas, elige buenos valores por defecto y calcula agregados e intervalos por vos.
+    example: |
+      import matplotlib.pyplot as plt
+      import pandas as pd
+      import seaborn as sns
+
+      data = pd.DataFrame(
+          {"lang": ["py", "py", "js", "js"], "ms": [120, 135, 90, 100]}
+      )
+      sns.barplot(data=data, x="lang", y="ms")
+      plt.savefig("latency.png")
+    docs: https://seaborn.pydata.org/

@@ -33,6 +33,8 @@ from ecopy.models import (
     YearView,
 )
 from ecopy.site import render_site, svg
+from ecopy.site.code import KINDS
+from ecopy.site.render import STATIC
 
 FULL = Coverage(expected=31, gap=0, degraded=0)
 LABELS = {
@@ -727,14 +729,25 @@ def test_the_library_page_explains_the_library_in_each_language(tmp_path):
     assert 'href="https://fastapi.tiangolo.com/" rel="noopener noreferrer"' in spanish
 
 
-def test_the_example_is_shown_as_escaped_code_that_is_not_translated(tmp_path):
+def test_the_example_is_shown_as_escaped_highlighted_code_that_is_not_translated(tmp_path):
     build(tmp_path, pages=[view(guide=GUIDE)])
 
     html = read(tmp_path, "library/fastapi", "es")
 
-    code = "if n &lt; 3:\n    print(&#34;&lt;b&gt;&#34;)"
+    code = (
+        '<span class="tok-k">if</span> n &lt; <span class="tok-n">3</span>:\n'
+        '    <span class="tok-f">print</span>(<span class="tok-s">&#34;&lt;b&gt;&#34;</span>)'
+    )
     assert f'<code lang="en" translate="no">{code}</code>' in html
     assert "<b>" not in html
+
+
+def test_each_color_of_the_example_has_its_rule_in_both_themes():
+    css = (STATIC / "site.css").read_text(encoding="utf-8")
+
+    for kind in KINDS:
+        assert f".tok-{kind} {{" in css, kind
+        assert css.count(f"--code-{kind}:") == 3, kind
 
 
 def test_a_library_without_guide_has_no_guide_section(tmp_path):
