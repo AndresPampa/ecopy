@@ -1,7 +1,7 @@
 # Diseño — Etapa 8: eco-py como fuente de información e insights
 
 > Fecha: 2026-11-27 · Estado: **aprobado por el usuario (2026-11-30); revisado por `design-reviewer` (REVISE → cambios incorporados);
-> 8a en curso** · Ramas `etapa-8a-python`,
+> 8a mergeada (PR #16); 8b detallado el 2026-12-02 y revisado por `design-reviewer` (REVISE → cambios incorporados), pendiente de aprobación** · Ramas `etapa-8a-python`,
 > `etapa-8b-descubrir`, `etapa-8c-releases` (una rama, un commit y un PR por sub-etapa).
 > Alcance y prioridades cerrados con el usuario (`grill-me`, 2026-11-27). Interfaces previas:
 > `docs/design/etapa-4-librerias-y-comparador.md`. Vocabulario: módulo, interfaz, seam, adaptador
@@ -311,41 +311,237 @@ corrige para incluir `python_info`.
 
 ---
 
-## 8b — Descubrir repos (diseño de alto nivel; se detalla al empezar 8b)
+## 8b — Descubrir repos (detallado el 2026-12-02; pendiente de aprobación)
 
-- **Fuente:** `GET /search/repositories?q=language:Python created:>=<hoy−90d> stars:>=50 fork:false
-  archived:false&sort=stars&order=desc`, 10 páginas de 100 (10 consultas, con un límite de 30/min). Con el
-  orden por estrellas, el piso de 50 solo acota candidatos; lo que se muestra es el top 50.
-- **Cadencia:** semanal, los **jueves**, con un cron propio en `update.yml` y un paso `ecopy discover` con
-  `GITHUB_TOKEN` solo en ese paso. No suma minutos al lunes de `stars`. Acciones fijadas por SHA y sin
-  permisos nuevos (el job ya tiene `contents: write`).
-- **Datos:** `repo_meta` (clave `repo_id`; valores `full_name`, descripción truncada a 200 caracteres,
-  `created_at`, licencia SPDX y topics validados `[a-z0-9-]{1,50}`), escrito solo si cambia, y `repo_stars`
-  (clave `repo_id`, `week`; valor `stars`) para medir impulso más adelante. Ningún dato del dueño: ni
-  avatar, ni tipo, ni nombre, ni perfil.
-- **Lista de exclusión:** `catalog/repos_excluded.yaml` por `repo_id` (sobrevive renombres), con
-  `full_name` como comentario legible.
-- **Lo que se muestra** sale solo de la última búsqueda. Un repo borrado o privado desaparece del sitio a la
-  semana siguiente.
-- **Excepción documentada:** el PRD hoy excluye "cualquier dato de identidad de usuarios de GitHub"
-  (prd.md:225), pero `repos.yaml` ya guarda nombres como `Delgan/loguru` o `giampaolo/psutil`. La enmienda
-  distingue dos cosas:
-  - **El espacio de nombres del dueño dentro del nombre de un repo:** se permite. Cubre `repos.yaml`,
-    `star_weeks`, `repo_meta` y los comentarios de `repos_excluded.yaml`.
-  - **Identidades de personas** (stargazers, contribuidores, perfiles, avatares): siguen prohibidas.
-- **Riesgo de contenido:** promover en la portada repos arbitrarios expone a malware, typosquatting y
-  estrellas compradas, y la lista de exclusión solo actúa después. 8b suma una mitigación previa, como una
-  antigüedad mínima o un piso de forks, y una nota de "no es una recomendación".
-- **Lo que se muestra** sale de las filas de `repo_stars` de la última semana, no de `repo_meta`, que es
-  append-only y conserva repos viejos.
+Qué cambia respecto del alto nivel (decisiones 6 a 9 del resumen):
+- Se piden **2 páginas, no 10**.
+- El texto de los repos vive en una **instantánea que se reemplaza**, no en `raw` append-only.
+- Se suman un **tope de 2 repos por dueño** y una **antigüedad mínima de 14 días**. El piso de forks se descarta: la
+  evidencia muestra que no filtra nada.
+- **Sin cron de jueves:** el paso corre en el cron diario y busca solo si la última búsqueda buena tiene 7 días o más
+  (alternativa 1 del revisor).
 
-**Abiertos para el diseño de 8b:**
-- `data/` está versionado: un `full_name` y una descripción quedan en la historia de git aunque el repo se
-  borre. Opciones: aceptarlo como riesgo, o no guardar la descripción en `raw` y mostrar solo nombre y
-  números.
-- Leer la política de uso aceptable de GitHub.
-- Templates (`is_template`) y mirrors (`mirror_url`) se filtran en código: confirmar que la búsqueda trae
-  esos campos.
+### Cambios por la revisión (`design-reviewer`, 2026-12-02: REVISE)
+
+| # | Hallazgo | Cambio |
+|---|---|---|
+| Bloqueante | Con token, `_check_allowance` corta la página 2: `_RESERVE = 100` contra el bucket `search` de 30 (github.py:18 y :113) | Cuota por `x-ratelimit-resource` (`core` y `search`), con reserva por recurso; tests con token |
+| Bloqueante | `discover_weeks` con stars+forks no entra en `_Dataset` (un solo valor `int64`, store.py:58 y :203) | `discover_stars`: clave `repo_id` + `date`, valor `stars`, como `star_totals`, sin tocar `_Dataset`. Sin forks |
+| Bloqueante | La excepción de `full_name` no está en el PRD (prd.md:104 y :226) | El PR de 8b enmienda el PRD y suma un test que prohíbe claves `owner`, `login`, `avatar`, `html_url` |
+| Importante | Faltaba el orquestador | `pipeline.ingest_discover`, como `ingest_stars` e `ingest_reference` |
+| Importante | Umbrales de antigüedad ambiguos, sin reintento ni plazo | Una constante en días de calendario UTC (10), paso diario con autocontrol, `timeout-minutes` y `--max-minutes` |
+| Importante | "Exclusión en el día" sin mecanismo; `in_catalog` congelado | La vista filtra excluidos y calcula la marca en cada `build`; `ecopy discover --prune` |
+| Importante | Sin dedupe entre páginas ni lista de campos requeridos | Dedupe por `repo_id`, tabla de campos, un reintento ante `incomplete_results`, JSON inválido → `MalformedResponse` |
+| Importante | Se guardaban números de todos los candidatos, excluidos incluidos | `discover_stars` solo guarda los elegidos |
+| Importante | Tests de workflow que se rompen y job `report` | Listados abajo |
+| Detalles | Regex que acepta `..`, rótulo de `NOASSERTION`, contradicción sobre git, bucket de búsqueda, validar `latest.json` al leer, desempate, ventana en `select` | Incorporados en cada sección |
+
+### Evidencia (medida el 2026-12-02, búsqueda sin token)
+
+| Pregunta | Resultado |
+|---|---|
+| Candidatos | `language:Python created:>=2026-09-03 stars:>=50 fork:false archived:false`: **6.533** repos; `incomplete_results: false` |
+| ¿La búsqueda trae `is_template` y `mirror_url`? | **Sí**, en cada ítem, junto a `disabled`, `visibility`, `fork`, `archived`, `license.spdx_id`, `topics`, `forks_count`, `pushed_at`. En los primeros 100: 2 templates, 0 mirrors, 0 deshabilitados |
+| Calificadores | `template:false` **funciona** (6.533 → 6.520). `mirror:false` e `is:template` se **ignoran sin error** (mismo total): templates y mirrors se filtran también en código |
+| Top 50 de hoy | Estrellas de 3.226 a 62.630 (mediana 5.338). Edad: mínimo 5 días, mediana 54; **3 con menos de 14 días** |
+| Forks | Mínimo **100** en el top 50: un piso de forks (p. ej. 10) no saca a nadie. Descartado |
+| Concentración por dueño | **Un mismo dueño tiene 6 de los 50** (7 de 100), todos con descripciones del tipo "Eleven free Claude skills that…". Con un tope de 2 por dueño salen 4 |
+| Licencia | 0 sin licencia; 6 `NOASSERTION` (licencia propia o no detectada) |
+| Descripciones | 1 vacía; **7 de 50 pasan los 200 caracteres** (máximo 295); 12 con caracteres no ASCII; 0 con URL |
+| Topics | 16 repos sin topics; 0 topics fuera de `[a-z0-9-]{1,50}` |
+| Actividad | 11 de 50 sin push en más de 30 días |
+| Dueños | 40 cuentas personales y 10 organizaciones (medido para el riesgo; **no se guarda**) |
+
+**Política de uso de GitHub** (leída el 2026-12-02; AUP sin fecha visible, términos y privacidad vigentes desde el
+2026-04-27):
+- La regla de scraping del AUP no aplica: *"Scraping does not refer to the collection of information through our API."*
+  La API se rige por la sección H de los términos.
+- Términos, sección H: *"Abuse or excessively frequent requests to GitHub via the API may result in the temporary or
+  permanent suspension"*; prohíbe usar la API para spam o para vender datos personales, y compartir tokens para pasar
+  los límites. 2 consultas por semana quedan muy lejos de eso.
+- Términos, D.8: *"these Terms do not restrict lawful access to or use of the contents of public repositories by third
+  parties"*. Ningún texto permite ni prohíbe de forma expresa una lista pública y no comercial de metadatos.
+- AUP, sección 8: hay que responder *"promptly to complaints, removal requests"*. La privacidad de GitHub trata el
+  nombre de usuario como dato personal: el dueño dentro de `full_name` es lo único sensible que se guarda, y un pedido
+  de retiro se atiende.
+- No es asesoramiento legal: es lo que dicen los textos.
+
+### Qué ve el lector
+
+- **`/discover/`** (EN/ES, entrada "Descubrir" en la navegación): tabla de hasta 50 repos con posición, nombre
+  (`dueño/repo`, enlace a GitHub), descripción, estrellas, días desde su creación, licencia (SPDX; "otra / no
+  identificada" para `NOASSERTION`; "sin licencia" para nulo), topics (como texto, sin enlace) y la marca "en el
+  catálogo" si `full_name` está en `repos.yaml` (sin distinguir mayúsculas, calculada en cada `build`). Arriba: fecha de la búsqueda, el criterio en una línea y la nota **"Lista automática, no una
+  recomendación: revisá el código antes de instalar nada"**.
+- **Portada:** bloque con los 5 primeros, la misma nota corta y un enlace a `/discover/`.
+- **Descripciones sin traducir**, marcadas `lang="en"` solo si no se puede saber el idioma: se usa `translate="no"`
+  y ningún `lang` (no lo sabemos; mejor no afirmarlo).
+- **Enlaces externos** con `rel="nofollow ugc noopener noreferrer"`: el sitio no les transfiere reputación.
+- **Datos viejos:** si la instantánea tiene **10 días o más** (`DISCOVER_STALE_AFTER`, días de calendario UTC:
+  `today - captured_at.date()`), la portada oculta el bloque y `/discover/` muestra un aviso con la fecha. La misma
+  constante pone la corrida en rojo (abajo). Nunca se muestra una lista vieja sin decirlo.
+
+### Fuente y filtros
+
+```
+GET /search/repositories
+    ?q=language:Python created:>=<hoy−90d> stars:>=50 fork:false archived:false template:false
+    &sort=stars&order=desc&per_page=100&page=1..2
+```
+
+- **2 consultas** (200 candidatos) alcanzan: en los primeros 100 los filtros sacan 2 templates, 4 por el tope de
+  dueño y 3 por antigüedad. Si después de filtrar quedan menos de 50, se pide una página más, hasta 5 en total.
+- La fecha `<hoy−90d>` se calcula en UTC desde `now` inyectado.
+- **Filtros en código**, puros y en este orden: dedupe por `repo_id` (gana la primera aparición; entre páginas las
+  estrellas cambian), `fork`, `archived`, `disabled`, `is_template`, `mirror_url` no nulo,
+  `visibility != "public"`, `language != "Python"`, creado hace más de 90 días, exclusión manual, edad < 14 días,
+  tope de 2 por dueño (sin distinguir mayúsculas). Orden **`(-stars, repo_id)`**, así el tope y el corte en 50 no
+  dependen del orden de la API. Después, top 50.
+- **Campos del ítem.** Requeridos y no nulos: `id`, `full_name`, `created_at`, `stargazers_count`, `fork`,
+  `archived`, `disabled`, `is_template`, `visibility`, `topics` (lista). Pueden venir nulos: `description`,
+  `license`, `mirror_url`, `language`. Un requerido que falta o cambia de tipo → `MalformedResponse` y la corrida no
+  escribe.
+- **`catalog/repos_excluded.yaml`:** `repo_id` (sobrevive a renombres) + `reason` + `full_name` como comentario
+  legible. Se usa para pedidos de retiro y para lo que el usuario vea mal.
+
+### Datos: números append-only, texto en una instantánea que se reemplaza
+
+| Dónde | Qué | Por qué |
+|---|---|---|
+| `data/raw/github/discover_stars/` (`_Dataset` tal como está, igual que `star_totals`) | clave `repo_id` (`int64`) + `date` (día de captura); valor `stars`. **Solo los repos elegidos** (nunca excluidos, forks ni templates) | Solo números: los Parquet no guardan texto de terceros. Sirve para medir impulso más adelante. Procedencia por fila como hoy. Con clave por día, una corrida manual no pisa la anterior como "corrección" |
+| `data/discover/latest.json` (fuera de `raw/`; se reemplaza en cada búsqueda buena, con `os.replace`) | `captured_at`, `run_id`, `source`, `query`; por repo: `repo_id`, `full_name`, `description`, `created_at`, `license`, `topics`, `stars` | Solo los 50 que se muestran. Nada derivado del catálogo: la marca "en el catálogo" y los excluidos se resuelven en `build` |
+| `data/runs/discover/<id>.json` | Estado, consultas usadas, candidatos y cuántos sacó cada filtro (solo conteos, ningún `full_name`) | Igual que `runs/stars/`; `Store.runs()` no lo lee (el glob `runs/*.json` no es recursivo, store.py:449) |
+
+- **Por qué la excepción a "append-only":** un pedido de retiro tiene que poder sacar el texto de `HEAD`, y en
+  Parquet append-only eso es imposible sin romper la inmutabilidad. La procedencia se mantiene: todo el archivo sale
+  de una captura, y `captured_at` + `run_id` lo unen con su registro. Los números que sí son historia van
+  append-only en `discover_stars`. El docstring de `store.py` ("nunca reescribe") nombra la excepción, y un test
+  exige que `write_discover_snapshot` nunca escriba bajo `raw/`.
+- **Riesgo aceptado:** lo que estuvo en un `latest.json` queda en la historia de git. No se reescribe la historia
+  (el bot commitea a `main` y rompería los clones). Lo dice la metodología: un pedido de retiro saca el repo del sitio
+  y de `HEAD`, no de commits viejos.
+- **Retiro en el día:** se agrega el `repo_id` a `repos_excluded.yaml`. El `build` siguiente ya no lo muestra
+  (`discover_view` filtra excluidos). `ecopy discover --prune` reescribe `latest.json` sin los excluidos, sin red, y
+  queda registrado en `runs/discover/`.
+- **Limpieza del texto:**
+  - Descripción: pasa por `clean_text(…, 200)` (`text.py` de 8a; quita Cc/Cf, incluidos los bidi) y se recorta con
+    "…". Si queda vacía, el repo va sin descripción.
+  - `full_name`: `fullmatch` de `[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}`, y además se rechazan los nombres `.` y
+    `..`. Si no cumple, el repo se descarta.
+  - Topics: `fullmatch` de `[a-z0-9-]{1,50}`, máximo 5.
+  - Licencia: `spdx_id` con `fullmatch` de `[A-Za-z0-9.+-]{1,64}`, o nulo.
+  - Enlace: se arma como `https://github.com/<full_name>`. La `html_url` no se guarda.
+- **Validación también al leer:** `discover_snapshot()` vuelve a validar `latest.json` con el modelo y repite las
+  reglas de limpieza, así una edición a mano no las saltea. Si el archivo es inválido, `build` emite `::warning` y lo
+  trata como "sin instantánea", sin cortar el deploy.
+- **Ningún dato del dueño:** ni `owner.*`, ni avatar, ni tipo, ni perfil. El dueño solo existe dentro de
+  `full_name`. **El PR de 8b enmienda el PRD** (prd.md:104 y :226): el espacio de nombres del dueño dentro del
+  `full_name` de un repo se permite (como ya pasa en `repos.yaml`); en 8b se guarda solo en `latest.json`, nunca en
+  `raw/`, y hay un canal de retiro. Las identidades de personas (stargazers, contribuidores, perfiles, avatares)
+  siguen prohibidas. Un test recorre las claves de `latest.json` y de `discover_stars` y falla si aparece `owner`,
+  `login`, `avatar` o `html_url`.
+
+### Cadencia, workflow y token
+
+- **Paso diario con autocontrol** (alternativa 1 del revisor): `ecopy discover` va en el cron diario, después de
+  `ingest` y antes de `build`. Si la última corrida `ok` tiene menos de **7 días**, sale con 0 sin consultar nada.
+  Así, una falla se reintenta al día siguiente y no a la semana; no hay tercer cron ni una segunda ingesta de ClickPy.
+  En contra: el token llega todos los días a ese paso, y el día de la semana de la lista no es fijo.
+- **Workflow:** paso `id: discover` con `GITHUB_TOKEN: ${{ github.token }}` solo ahí, `continue-on-error: true`,
+  `timeout-minutes: 5` y `ecopy discover --max-minutes 3`, que pasa el plazo a `GitHub` (`_wait_or_raise` puede
+  dormir 60+120+240 s). Input `discover` para forzarlo a mano (ignora los 7 días). `outputs.discover:
+  ${{ steps.discover.outcome }}`, `needs.update.outputs.discover == 'failure'` en `report.if` y la variable en su
+  `echo`. Se actualiza el comentario de cabecera (update.yml:1-3). **Sin permisos nuevos** (el job ya tiene
+  `contents: write`) y **sin acciones nuevas**.
+- **Cuota:** la búsqueda usa su propio bucket (`search`, 30 por minuto), no los 1.000/h de `core`. `GitHub` lleva la
+  cuota restante **por recurso** (`x-ratelimit-resource`), con reserva por recurso; así `stars` y `discover` no
+  compiten aunque se corran a mano el mismo día.
+- **Fallas:**
+  - `incomplete_results: true` → un reintento; si sigue, la corrida falla.
+  - Consulta rechazada, `RateLimited`, `BudgetExhausted`, `MalformedResponse` o menos de 50 repos después de 5
+    páginas → no se escribe nada, queda el `latest.json` anterior y el registro dice por qué.
+  - Una falla aislada sale con 0 y `::warning`, como la referencia de 8a.
+  - **10 días o más** sin una corrida `ok` (`DISCOVER_STALE_AFTER`, la misma constante de la vista) → sale con 1 y
+    `report` se pone en rojo. Sin ninguna corrida `ok`, se cuenta desde el primer intento, como `stale_sources`.
+    Con el paso diario, eso pasa a los 3 días de fallas seguidas después de que la lista cumple 7.
+- **Orden de escritura** (en `ingest_discover`): juntar todas las páginas → `select` → validar → `append` en
+  `discover_stars` → reemplazo atómico de `latest.json` → `record_discover_run`. Si falla el reemplazo, el registro
+  dice `failed`; los números ya guardados son historia válida. Una excepción inesperada se registra como
+  `internal_error` y se relanza (como pipeline.py:154-157).
+
+### Módulos
+
+| Módulo | Cambio |
+|---|---|
+| `sources/github.py` | `GitHub.search_repositories(query, page) -> SearchPage` (adaptador). Cuota por recurso y reserva por recurso; `ValueError`/`KeyError` al leer → `MalformedResponse`. Valida la forma del ítem; no filtra |
+| `discover.py` (nuevo, puro) | `select(candidates, *, excluded, now, limit=50, per_owner=2, min_age_days=14, window_days=90) -> Selection` (elegidos + conteo por filtro) y `query(now)`. Toda la política vive acá |
+| `pipeline.py` | `ingest_discover(source, store, *, excluded, now, max_pages=5) -> DiscoverReport`: páginas, reintento, `select`, orden de escritura, errores |
+| `models.py` | `RepoCandidate`, `SearchPage`, `DiscoveredRepo`, `DiscoverSnapshot`, `DiscoverReport`, `DiscoverView` |
+| `store.py` | dataset `discover_stars`; `write_discover_snapshot()`, `discover_snapshot()`, `record_discover_run()`, `discover_runs()`; docstring con la excepción |
+| `catalog.py` | Carga y valida `repos_excluded.yaml` (`repo_id` entero, sin repetidos, `reason` obligatorio) |
+| `metrics.py` | `discover_view(snapshot, *, excluded, catalog_repos, today) -> DiscoverView`: filtra excluidos, marca "en el catálogo", top 50, top 5 y aviso por antigüedad. Depende solo de la instantánea |
+| `cli.py` | `ecopy discover [--max-pages 5] [--max-minutes 3] [--force] [--prune]`; atrapa los errores de GitHub; `build` arma `DiscoverView` si hay instantánea válida (y en modo `--project`, sin catálogo, la omite) |
+| `site/` | `discover.html`, bloque en `index.html`, navegación, `i18n.py`, `methodology.py` (fuente, criterio, nota, pedidos de retiro y lo que queda en git) |
+| `.github/workflows/update.yml` | paso diario `discover`, input, salida y `report` |
+| `docs/prd.md` | enmienda de `full_name` (historia 46 y "fuera de alcance") |
+
+`site` sigue sin tocar `store`. `discover.py` no hace I/O: recibe candidatos y devuelve la selección.
+
+### Tests (seams)
+
+- **Contrato del adaptador** (`httpx.MockTransport`, fixture recortado de la respuesta real del 2026-12-02):
+  - ítem completo; ítem sin `is_template` → `MalformedResponse`; JSON inválido → `MalformedResponse`;
+  - 422 → `SourceError`;
+  - **con token**, `x-ratelimit-resource: search` y `remaining: 29`: salen dos páginas;
+  - `remaining: 0` con `reset` → `RateLimited`;
+  - `stars` sigue respetando su reserva de `core`.
+- **`select` y `query`, puros:**
+  - cada filtro por separado (dedupe, fork, archivado, deshabilitado, template, mirror, no público, otro lenguaje,
+    más de 90 días, excluido, 13 contra 14 días);
+  - tope por dueño que conserva los de más estrellas y no distingue mayúsculas; desempate por `repo_id`; corte en 50;
+    conteo por filtro;
+  - `query(now)` con la fecha UTC en el borde de medianoche;
+  - propiedad (Hypothesis): nunca más de 2 por dueño ni más de `limit`, todo lo elegido pasa todos los filtros, y el
+    resultado no depende del orden de entrada.
+- **Limpieza:** descripción con U+202E, con 295 caracteres y vacía; `full_name` con `/` de más, `.` y `..`; topic
+  inválido descartado; licencia `NOASSERTION` y nula, con su rótulo.
+- **`ingest_discover`:** 1, 2 y 5 páginas; `incomplete_results` que se recupera al reintentar y que no se recupera;
+  `RateLimited` en la página 2 no escribe; falla al reemplazar la instantánea después del `append` → `failed`;
+  excepción inesperada registrada y relanzada; un excluido no genera fila en `discover_stars`.
+- **`store`:** `discover_stars` repetido el mismo día no escribe; `latest.json` se reemplaza entero y nunca bajo
+  `raw/`; después de `record_discover_run`, `store.runs() == ()`; `latest.json` malformado → "sin instantánea"; el
+  test de esquema de 8a suma `discover_stars`; claves prohibidas (`owner`, `login`, `avatar`, `html_url`).
+- **CLI:** sin token sale con error claro; con la última corrida `ok` de hace 6 días no consulta y con 7 sí;
+  `--force` consulta igual; 9 días dan 0 y 10 dan 1 (`now` inyectado); sin ninguna corrida `ok`, cuenta desde el
+  primer intento; `--prune` saca un excluido del JSON sin red; `--max-minutes` corta.
+- **Workflow** (`tests/test_workflows.py`): el paso `discover` existe, va después de `ingest` y antes de `build`,
+  tiene el token solo ahí, `timeout-minutes` mayor que `--max-minutes`, su `outcome` en `outputs` y en `report`;
+  acciones por SHA y permisos sin cambios. Se actualiza `holders == {"Commit de datos", "stars"}`
+  (test_workflows.py:168) para sumar `discover`; los dos crons no cambian (:91-92).
+- **Sitio:** snapshots de `/discover/` y de la portada EN/ES; descripción con `<script>` sale escapada; enlaces con
+  `rel="nofollow ugc noopener noreferrer"`; sin instantánea no hay entrada en la navegación ni bloque; instantánea de
+  10 días → bloque oculto y aviso; excluir un id ya presente lo saca del HTML sin búsqueda nueva; la marca "en el
+  catálogo" sigue a `repos.yaml`. Chrome sin violaciones de CSP en claro y oscuro, con control positivo.
+- Mutaciones sobre `select`, la limpieza, la cuota por recurso, el autocontrol de 7 días, el umbral de 10 y la
+  condición del workflow.
+
+### Riesgos de 8b
+
+- **Contenido malicioso o inflado:** la antigüedad mínima, el tope por dueño, la nota y `nofollow ugc` bajan el
+  riesgo pero no lo eliminan; estrellas compradas no se detectan en una semana. La lista de exclusión actúa en el
+  `build` siguiente. Más adelante, el impulso sobre `discover_stars` puede marcar saltos raros.
+- **Pedidos de retiro** `[NEEDS-HUMAN: usuario]`: hace falta un canal publicado en la metodología. Opción
+  recomendada: abrir un issue en el repo con una etiqueta `retiro` (el flujo del proyecto no usa issues para el
+  trabajo, pero sirve como buzón público). Alternativa: un correo; exige publicar una dirección.
+- **Cambios en la búsqueda de GitHub:** un campo que falta rechaza la corrida y queda la lista anterior, con aviso a
+  los 10 días.
+- **Texto de terceros en la historia de git:** aceptado y documentado (arriba).
+- **Tamaño:** `latest.json` de unos 30 KB; `discover_stars`, unas 50 filas por semana en Parquet (unos KB).
+- **Tamaño del PR:** adaptador, módulo puro, orquestador, store, catálogo, vista, CLI, workflow, sitio y PRD. Orden
+  interno: (1) cuota por recurso en `GitHub` con los tests de `stars` en verde; (2) `select` y limpieza; (3) store e
+  `ingest_discover`; (4) CLI y workflow; (5) vista y sitio; (6) PRD y metodología.
+
+---
 
 ## 8c — Releases recientes del catálogo (alto nivel)
 

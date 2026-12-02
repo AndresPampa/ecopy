@@ -1,27 +1,32 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-01 · branch: guías de librerías listas en el working tree de `main`, sin commit (el
-> usuario crea `guias-librerias`, commitea y abre el PR). El bot suma commits `data:` a diario: `git pull` antes de trabajar ·
-> sitio: https://ecopy.pages.dev ·
-> remoto `origin` = https://github.com/AndresPampa/ecopy.git
+> Last updated: 2026-12-02 · branch: tanda 1 de guías + resaltado + diseño de 8b en el working tree de `main`, sin
+> commit (el usuario crea `guias-tanda-1`, commitea y abre el PR). El bot suma commits `data:` a diario: `git pull` antes
+> de trabajar · sitio: https://ecopy.pages.dev · remoto `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Guías de librerías listas, sin commit** (2026-12-01). Pedido del usuario antes de seguir con 8b: la ficha
-  explica para qué se usa la librería, qué resuelve, por qué conviene y muestra un ejemplo mínimo, con enlace a la
-  documentación oficial. Contenido curado en `catalog/library_guides.yaml` (31 guías: requests, httpx, aiohttp,
-  fastapi, django, flask, uvicorn, pydantic, attrs, sqlalchemy, alembic, numpy, pandas, polars, pyarrow,
-  matplotlib, scikit-learn, torch, pytest, mypy, click, typer, rich, tqdm, jinja2, pyyaml, beautifulsoup4,
-  pillow, boto3, celery, python-dateutil). `Catalog.load` valida: proyecto del catálogo, una guía por proyecto,
-  `use`/`solves`/`why` EN+ES en texto plano de hasta 240, `example` que parsee con `ast` (≤ 20 líneas de ≤ 79,
-  sin tabs) y `docs` https simple. `Catalog.guide(project)` → `metrics.library_view` lo pasa como
-  `LibraryView.guide` (`GuideView`) → `library.html` dibuja la sección entre la cabecera y los datos, con
-  `<pre tabindex="0"><code lang="en" translate="no">` (autoescape; sin resaltado de sintaxis, la CSP no cambia).
-  Las librerías sin guía no muestran nada. Metodología EN/ES con un párrafo. Verificado: 18 de los 31 ejemplos
-  corridos en entornos aislados (`uv run --with`; mypy da el error que dice el comentario); los de red, servidores,
-  AWS, Celery, Pillow y torch solo se parsean. Los 31 enlaces de documentación responden 200 (uvicorn se mudó a
-  `uvicorn.dev`). 592 tests, 13 de 13 mutaciones, Chrome sin violaciones de CSP en 16 combinaciones (requests,
-  sqlalchemy, flask y metodología; claro/oscuro; 1280/390 px) con control positivo. Capturas en
-  `build/preview-guias/`. No se pasó por `impeccable` ni se mostraron opciones: sigue el estilo de las fichas.
+- **Guías, tanda 1 + resaltado de sintaxis, sin commit** (2026-12-02). Cobertura cerrada con `grill-me`:
+  tanda 1 = 30 librerías de uso directo (tabla elegida por el usuario: cryptography, pyjwt, python-dotenv, starlette,
+  websockets, jsonschema, pydantic-settings, lxml, orjson, pygments, markdown, scipy, tenacity, opentelemetry-sdk,
+  psutil, coverage, openai, huggingface-hub, openpyxl, networkx, redis, psycopg, textual, tabulate, joblib, sympy,
+  rapidfuzz, ipython, plotly, seaborn) → 61 guías. Resaltado en el build: `src/ecopy/site/code.py` (`tokens()` con
+  Pygments → `(clase, texto)`; 5 clases `k/s/c/n/f`; si Pygments altera el texto, p. ej. `\r`, sale sin color), filtro
+  `code_tokens` en `render.py`, `library.html` escribe cada token con autoescape (sin `Markup`), colores
+  `--code-*` en los tres bloques de tema de `site.css` (variante C "dos tintas", elegida por el usuario entre A/B/C;
+  todas AA ≥ 4,94:1). `pygments>=2.21` pasa a dependencia. 26 ejemplos corridos en entornos aislados (`uv run
+  --no-project --with … python -I`, con `-W error` en los corregidos); openai, huggingface-hub, redis y psycopg solo
+  importan (red o servidor); textual corrió con `run_test`. 30 enlaces de docs con 200 (starlette se mudó a
+  `starlette.dev`; pydantic-settings y openai, a su URL final). 600 tests, 11 de 11 mutaciones, Chrome sin violaciones
+  de CSP en 24 combinaciones (6 páginas × claro/oscuro × 1280/390 px) con control positivo (3 por combinación).
+  Capturas: `build/preview-resaltado/` (variantes `a/b/c.png`, finales en `final/`).
+- **Etapa 8b: diseño detallado, pendiente de aprobación** (2026-12-02). `docs/design/etapa-8-fuente-de-informacion.md`,
+  sección 8b, revisada por `design-reviewer` (REVISE → incorporado: cuota por recurso en `GitHub`, `discover_stars`
+  sin tocar `_Dataset`, enmienda del PRD sobre `full_name`, `pipeline.ingest_discover`, paso diario con autocontrol de
+  7 días, umbral de 10 días, exclusión resuelta en `build` + `--prune`). Abierto `[NEEDS-HUMAN]`: canal de pedidos de
+  retiro (recomendado: issue con etiqueta `retiro`).
+- **Guías de librerías mergeadas** (PR #17, `db73b63`, 2026-12-01): 31 guías y la sección "Para qué sirve".
+- **Producción sin verificar** (2026-12-02 21:46 UTC): los PR #16 y #17 se mergearon después de la última corrida de
+  `update` (00:02 UTC) y ese día no hubo corrida programada; producción todavía no tiene `/python/` nuevo ni las guías.
 - **Etapa 8a mergeada** (PR #16, `974fd39`, 2026-12-01). Diseño aprobado: `docs/design/etapa-8-fuente-de-informacion.md`
   (alcance con `grill-me`, revisado por `design-reviewer`; los cambios durante la implementación están al
   principio del documento). `/python/` muestra, por versión, destacados curados con su fuente
@@ -115,19 +120,21 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario: revisar los textos de `catalog/library_guides.yaml`**, crear la rama `guias-librerias` y commitear
-      con `build/guias-librerias-commit.txt`; PR con `build/guias-librerias-pr.md`.
-- [ ] **Guías: decidir cobertura.** Hoy 31 de 500. Opciones: seguir por el top 100 del año en tandas de ~30
-      (cada tanda revisada por el usuario), o dejarlas solo para las librerías más visitadas. Si se quiere
-      resaltado de sintaxis, hacerlo en el build (p. ej. Pygments a HTML con clases + CSS), nunca con JS.
-- [ ] **Después del merge del PR #16:** mirar `/python/` en producción y que la corrida diaria deje
-      `data/runs/reference/*.json` con `ok` en las dos fuentes.
-- [ ] **Usuario:** borrar la rama mergeada `etapa-8a-python` (local y remota).
+- [ ] **Usuario: revisar las 30 guías nuevas** (`catalog/library_guides.yaml`, desde "Tanda 1"), crear la rama
+      `guias-tanda-1`, commitear con `build/guias-tanda-1-commit.txt` y abrir el PR con `build/guias-tanda-1-pr.md`.
+- [ ] **Verificar producción después de la próxima corrida de `update`** (o Actions → update → Run workflow): `/python/`
+      con destacados y fases, "Para qué sirve" con resaltado en `/es/library/requests/`, y
+      `data/runs/reference/*.json` con `ok` en `peps` y `endoflife` hecho en Actions.
+- [ ] **Guías, ronda 2:** la siguiente de cada categoría (una por categoría, empezando por las que no tienen ninguna:
+      foundations, dev-tools, cloud-devops, …). Las de soporte (`packaging`, `certifi`, `pycparser`…) dicen que lo
+      son y qué librería las usa. Seguir hasta 10 por categoría y luego hasta el 80 % del catálogo (400 de 500); el
+      20 % restante se decide a criterio al llegar. Ranking: descargas de 2026 de `data/raw/clickpy` (sin duplicados).
+- [ ] **Usuario: aprobar el diseño de 8b** y elegir el canal de pedidos de retiro. Después, implementar en
+      `etapa-8b-descubrir` siguiendo el orden interno del documento.
+- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python` y `guias-librerias` (local y remota).
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
-- [ ] **Etapa 8b (Descubrir repos):** detallar su diseño (abiertos en el documento: descripciones en la historia de
-      git, política de uso aceptable de GitHub, campos `is_template`/`mirror_url`, mitigación de contenido).
 - [ ] **Etapa 8c (releases recientes del catálogo):** diseño y cadencia.
 - [ ] **Octubre de 2027 (salida de 3.16): revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.**
       Criterios en `docs/design/etapa-8-fuente-de-informacion.md` ("YAML contra endoflife.date"). Hasta entonces,
@@ -186,6 +193,12 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
       otro horario.
 
 ## Key Decisions & Why
+- **Guías: cobertura por rondas (usuario, 2026-12-02).** Tanda 1 de uso directo; después una por categoría hasta 10 por
+  categoría y hasta el 80 % del catálogo; el resto, a criterio, sin analítica (medir visitas obligaría a abrir la CSP).
+  El top 100 por descargas son casi todas dependencias transitivas (80 de las 100 sin guía), por eso no se sigue tal cual.
+- **Resaltado en el build con tokens, no con HTML de Pygments (2026-12-02).** `tokens()` devuelve texto y clase, y la
+  plantilla escapa cada token: el código nunca pasa por `Markup`. Paleta C (azul + tierra) elegida por el usuario
+  aunque el tierra se acerca al naranja de Datos e IA; el resto de las variantes quedan en `build/preview-resaltado/`.
 - **Cambio de conteo de PyPI (2026-08-24) como corte de cuotas, aviso variante C (usuario, 2026-11-26).** Los datos
   anteriores no se corrigen: ClickPy cuenta los `.metadata` como wheels y no hay forma de separarlos. Se avisa
   donde pega (cuotas y puntos de cuota) con †, sin otro recuadro: el de cierre provisional ya ocupa ese lugar en
@@ -297,6 +310,13 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Ejemplos de guías que parecían bien y fallaban al correrlos** (2026-12-02): `coverage` medía 0 líneas (el código ya
+  importado no se traza); `joblib` con `factorial(2000)` choca con el límite de 4.300 dígitos de `str(int)`; Plotly
+  Express exige numpy y pandas; `starlette.testclient` con `httpx` avisa que se use `httpx2`; PyJWT avisa por claves
+  HMAC cortas. Correr siempre con `-W error`.
+- **Calificadores de la búsqueda de GitHub que se ignoran sin error:** `mirror:false` e `is:template` dan el mismo total
+  que sin ellos; `template:false` sí filtra. Filtrar en código.
+- **Pygments normaliza `\r`** (Hypothesis lo encontró): sin la verificación, el ejemplo cambiaría al resaltarse.
 - **`catalog refresh` tal como estaba congelaría en enero un ranking viejo:** solo volvía a pedir el año en curso,
   así que el 2026 guardado quedaba como el de la última corrida manual (el 9/11). Medido el 12/11 sobre una copia:
   en 3 días ya salía `psutil` y entraba `python-multipart`. Además, el 1 de enero pediría el año nuevo sin datos y
@@ -384,6 +404,7 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   fuentes y cambios por revisión e implementación.
 - `catalog/library_guides.yaml` — guías curadas de las fichas (para qué sirve, ejemplo, docs); se validan en
   `catalog.py` (`_read_guides`) y se dibujan en `library.html`. `build/preview-guias/` (ignorado): capturas.
+- `src/ecopy/site/code.py` — resaltado de los ejemplos (tokens con clase); `build/preview-resaltado/` (ignorado): variantes.
 - `catalog/python_highlights.yaml` — destacados curados por versión; `src/ecopy/python_info.py` arma la vista.
 - `src/ecopy/sources/peps.py`, `sources/endoflife.py`, `text.py` (`clean_text`) — fuentes de referencia.
 - `build/preview-etapa-8/` (ignorado) — vistas previas A/B/C de `/python/` y capturas finales.
@@ -646,3 +667,11 @@ para qué se usa, qué resuelve, por qué sirve y un ejemplo orientativo. TDD: `
 catalog, `GuideView` en la vista, sección en `library.html`, i18n y metodología. 31 guías redactadas por el agente
 (pendientes de revisión del usuario). 592 tests, 13/13 mutaciones, CSP limpia. Prompt de la próxima sesión en
 `build/proximo-prompt.md`.
+
+### 2026-12-02 — Guías tanda 1, resaltado y diseño de 8b (sin commit)
+Arranque: las guías ya estaban en `main` (PR #17); producción sin la corrida posterior a los merges. `grill-me`:
+tanda 1 de 30 de uso directo, objetivo de 10 por categoría y 80 % del catálogo, resaltado sí. TDD de `code.tokens`
+(propiedad de ida y vuelta, que encontró el `\r`), plantilla y CSS; variantes A/B/C con `impeccable` (sin launcher),
+el usuario eligió C. 30 guías redactadas, ejemplos corridos aislados y enlaces verificados. 600 tests, 11/11
+mutaciones, CSP limpia en 24 combinaciones. 8b: evidencia (búsqueda real, AUP y términos de GitHub), diseño detallado,
+`design-reviewer` REVISE → incorporado. README y ROADMAP actualizados.

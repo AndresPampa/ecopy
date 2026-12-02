@@ -25,17 +25,23 @@
 - ✅ **Etapa 5 — Publicación del MVP:** EN/ES completo, metodología, CSP/`_headers`, accesibilidad,
   GitHub Actions (cron diario) y despliegue en https://ecopy.pages.dev.
 - [ ] **Usuario, desde el 2027-01-08:** cierre de 2026 (`catalog refresh` → revisar diff → `freeze` → commit).
-- 🚧 **Guías de librerías** (rama `guias-librerias`): sección "Para qué sirve" en la ficha, con para qué se usa,
-  qué resuelve, por qué conviene, un ejemplo mínimo y el enlace a la documentación oficial. Curadas en
-  `catalog/library_guides.yaml` (31 de las más conocidas); `Catalog.load` valida texto plano, largo, que el ejemplo
-  sea Python válido (20 × 79 como máximo) y enlaces https. Ampliar la cobertura es trabajo continuo.
+- 🚧 **Guías, tanda 1 y resaltado** (rama `guias-tanda-1`): 30 guías nuevas de librerías de uso directo (61 en
+  total) y ejemplos con sintaxis resaltada en el build (Pygments → tokens con clase, colores en `site.css`, variante C
+  elegida por el usuario; sin JS y sin cambios en la CSP).
+- 📋 **Guías, cobertura** (plan acordado el 2026-12-02): rondas de una guía por categoría hasta tener las 10 más
+  descargadas de cada categoría (unas 260 más); seguir hasta cubrir el 80 % del catálogo (400 de 500). Las de soporte
+  dicen que lo son y qué librería las usa. El 20 % restante se decide a criterio al llegar al 80 %.
 - 📋 **Etapa 8b — Descubrir repos:** búsqueda semanal de GitHub (Python, creados en 90 días, por estrellas), página
-  `/discover/` y bloque en la portada. Diseño de alto nivel en el mismo documento.
+  `/discover/` y bloque en la portada. Diseño detallado el 2026-12-02 en el mismo documento, pendiente de aprobación.
 - 📋 **Etapa 8c — Releases recientes del catálogo** (API JSON de PyPI; cadencia a decidir).
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
+
+- ✅ **Guías de librerías** (PR #17, 2026-12-01): sección "Para qué sirve" en la ficha (para qué se usa, qué resuelve,
+  por qué conviene, ejemplo mínimo y documentación oficial), 31 guías en `catalog/library_guides.yaml` validadas por
+  `Catalog.load`.
 
 - ✅ **Etapa 8a — `/python/` como fuente de información** (PR #16, 2026-12-01): destacados curados 3.10–3.15 con su
   fuente, PEPs y ciclos de endoflife.date en la ingesta diaria (`ingest --only reference`), fase y último parche,
