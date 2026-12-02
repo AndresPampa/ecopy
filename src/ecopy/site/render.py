@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 from collections.abc import Mapping, Sequence
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -70,6 +71,23 @@ def _points(value: float, lang: str) -> str:
 def _growth(value: float, lang: str) -> str:
     text = f"{100 * value:+.3f}"
     return f"{text.replace('.', ',')} %" if lang == "es" else f"{text}%"
+
+
+_MONTHS = {
+    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+    "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
+}
+
+
+def _day(value: date, lang: str) -> Markup:
+    """`<time>` con la fecha legible en cada idioma: "Nov 25, 2026" / "25 nov 2026"."""
+    month = _MONTHS[lang][value.month - 1]
+    text = (
+        f"{month} {value.day}, {value.year}"
+        if lang == "en"
+        else f"{value.day} {month} {value.year}"
+    )
+    return Markup('<time datetime="{}">{}</time>').format(value.isoformat(), text)
 
 
 def _number(value: int, lang: str) -> str:
@@ -217,6 +235,7 @@ def _write_browse(write, browse: BrowseView, common: dict) -> None:
         "python",
         releases=browse.releases,
         lifecycle=svg.lifecycle(browse.releases),
+        python=browse.python,
         **common,
     )
     for domain in browse.domains:
@@ -256,6 +275,7 @@ def render_site(
     years: Sequence[YearView] = (),
     labels: Mapping[str, Mapping[str, str]] | None = None,
     browse: BrowseView | None = None,
+    as_of: date | None = None,
 ) -> None:
     """Escribe en `out` las páginas por idioma, los datos del comparador, estáticos y `_headers`."""
     out = Path(out)
@@ -271,6 +291,7 @@ def render_site(
     )
     env.filters.update(
         number=_number,
+        day=_day,
         percent=_percent,
         points=_points,
         growth=_growth,
@@ -350,6 +371,7 @@ def render_site(
                 browse=browse,
                 movers=years[-1].movers_up[:_HOME_MOVERS],
                 trends=trends,
+                as_of=as_of,
                 **common,
             )
         if browse is not None:

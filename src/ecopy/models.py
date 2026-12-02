@@ -89,7 +89,52 @@ class StarTotalsBatch:
     rows: tuple[StarTotal, ...]
 
 
-Batch = DownloadBatch | PypiTotalsBatch | PythonMinorBatch | StarWeeksBatch | StarTotalsBatch
+@dataclass(frozen=True)
+class Pep:
+    """Un PEP según el índice de peps.python.org. Sin autores: no se guardan identidades."""
+
+    number: int
+    title: str
+    status: str
+    type: str
+    python_versions: str
+    """Versiones menores que nombra, ordenadas y unidas por coma (`"2.7,3.4"`); vacío si ninguna."""
+
+
+@dataclass(frozen=True)
+class PepBatch:
+    source: Literal["peps"]
+    rows: tuple[Pep, ...]
+
+
+@dataclass(frozen=True)
+class PythonCycle:
+    """Ciclo de una versión menor según endoflife.date; enriquece `python_releases.yaml`."""
+
+    version: str
+    released: date | None
+    bugfix_until: date | None
+    eol: date | None
+    latest: str | None
+    latest_date: date | None
+    latest_url: str | None
+
+
+@dataclass(frozen=True)
+class PythonCycleBatch:
+    source: Literal["endoflife"]
+    rows: tuple[PythonCycle, ...]
+
+
+Batch = (
+    DownloadBatch
+    | PypiTotalsBatch
+    | PythonMinorBatch
+    | StarWeeksBatch
+    | StarTotalsBatch
+    | PepBatch
+    | PythonCycleBatch
+)
 
 
 @dataclass(frozen=True)
@@ -142,6 +187,25 @@ class StarsReport:
     failed: tuple[tuple[str, str], ...]
     moved: tuple[tuple[str, str], ...]
     stopped: str | None
+
+
+@dataclass(frozen=True)
+class SourceOutcome:
+    """Resultado de una fuente de referencia en una corrida."""
+
+    status: Literal["ok", "failed"]
+    problems: tuple[Problem, ...]
+    new_rows: int
+    revised_rows: int
+
+
+@dataclass(frozen=True)
+class ReferenceReport:
+    """Corrida de las fuentes de referencia (PEPs, endoflife.date); no toca el estado del sitio."""
+
+    id: str
+    captured_at: datetime
+    sources: Mapping[str, SourceOutcome]
 
 
 @dataclass(frozen=True)
@@ -420,4 +484,59 @@ class BrowseView(BaseModel):
     rows: tuple[LibraryRow, ...]
     domains: tuple[DomainPage, ...]
     releases: ReleasesView
+    python: PythonView | None = None
     tags: tuple[str, ...]
+
+
+class PepItem(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    number: int
+    title: str
+    """Texto de la fuente, en inglés: va con autoescape y `lang="en"`."""
+    status: str
+    url: str
+
+
+class HighlightItem(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    title: Mapping[str, str]
+    summary: Mapping[str, str]
+    source: str
+    """`PEP 634` o `What's New`."""
+    url: str
+
+
+class PythonVersionInfo(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    version: str
+    released: date
+    end_of_life: date | None
+    phase: Literal["bugfix", "security", "supported", "end_of_life", "unknown"]
+    latest: str | None = None
+    latest_url: str | None = None
+    highlights: tuple[HighlightItem, ...] = ()
+    peps: tuple[PepItem, ...] = ()
+
+
+class DevelopmentVersion(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    version: str
+    peps: tuple[PepItem, ...]
+    """PEPs aceptados: pueden cambiar hasta la salida."""
+    drafts: int
+
+
+class PythonView(BaseModel):
+    """Lo que muestra /python/: el YAML decide qué versiones hay; lo demás suma información."""
+
+    model_config = ConfigDict(frozen=True)
+
+    versions: tuple[PythonVersionInfo, ...]
+    development: DevelopmentVersion | None
+    consulted: Mapping[str, date]
+    """Día de la última captura buena de cada fuente de referencia."""
+    warnings: tuple[str, ...] = Field(default=(), exclude=True)

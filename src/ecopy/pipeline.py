@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
@@ -15,8 +15,10 @@ from ecopy.models import (
     DatasetCounts,
     Problem,
     PythonMinorMonth,
+    ReferenceReport,
     Run,
     RunReport,
+    SourceOutcome,
     StarsReport,
     StarTotal,
     StarTotalsBatch,
@@ -25,9 +27,11 @@ from ecopy.models import (
 )
 from ecopy.quality import SOURCE_START
 from ecopy.sources.clickpy import ClickPy, SourceError
+from ecopy.sources.endoflife import EndOfLife
 from ecopy.sources.github import BudgetExhausted, GitHub, RateLimited
+from ecopy.sources.peps import PepIndex
 from ecopy.store import Store
-from ecopy.validate import RECENT_DAYS, Candidates, History, check
+from ecopy.validate import RECENT_DAYS, Candidates, History, check, check_cycles, check_peps
 
 REOBSERVE_DAYS = 7
 
@@ -248,3 +252,88 @@ def ingest_stars(
     )
     store.record_stars_run(report)
     return report
+
+
+def ingest_reference(
+    peps: PepIndex,
+    cycles: EndOfLife,
+    store: Store,
+    *,
+    expected: Mapping[str, date],
+    now: datetime,
+) -> ReferenceReport:
+    """Captura PEPs y ciclos de Python, cada fuente por su lado, y registra la corrida aparte.
+
+    Un error de la fuente o una captura rechazada quedan en el registro y no se escribe esa
+    fuente. Un error inesperado también se registra, pero se relanza después de terminar la
+    otra fuente: un bug no tiene que quedar escondido.
+    """
+    captured = now.astimezone(UTC)
+    report_id = f"{captured:%Y%m%dT%H%M%SZ}"
+    today = captured.date()
+
+    def capture_peps() -> tuple[Batch, list[Problem]]:
+        batch = peps.fetch()
+        return batch, check_peps(batch)
+
+    def capture_cycles() -> tuple[Batch, list[Problem]]:
+        batch = cycles.python()
+        return batch, check_cycles(batch, expected=expected, today=today)
+
+    plan: dict[str, Callable[[], tuple[Batch, list[Problem]]]] = {
+        "peps": capture_peps,
+        "endoflife": capture_cycles,
+    }
+    outcomes: dict[str, SourceOutcome] = {}
+    unexpected: Exception | None = None
+    for name, fetch in plan.items():
+        try:
+            batch, problems = fetch()
+            if problems:
+                outcomes[name] = SourceOutcome("failed", tuple(problems), 0, 0)
+                continue
+            result = store.append(batch, Run(f"{report_id}-{name}", captured, "observed"))
+            outcomes[name] = SourceOutcome("ok", (), result.new_rows, result.revised_rows)
+        except SourceError as error:
+            outcomes[name] = SourceOutcome(
+                "failed", (Problem("source_error", name, str(error)),), 0, 0
+            )
+        except Exception as error:
+            outcomes[name] = SourceOutcome(
+                "failed", (Problem("internal_error", name, repr(error)),), 0, 0
+            )
+            unexpected = unexpected or error
+    report = ReferenceReport(report_id, captured, outcomes)
+    store.record_reference_run(report)
+    if unexpected:
+        raise unexpected
+    return report
+
+
+REFERENCE_STALE_AFTER = timedelta(days=7)
+"""Más que esto sin una captura buena y la corrida se marca fallida: `/python/` envejece."""
+
+
+def last_good(runs: Sequence[ReferenceReport]) -> dict[str, datetime]:
+    """Hora de la última captura `ok` de cada fuente de referencia."""
+    found: dict[str, datetime] = {}
+    for report in runs:
+        for name, outcome in report.sources.items():
+            if outcome.status == "ok":
+                found[name] = max(found.get(name, report.captured_at), report.captured_at)
+    return found
+
+
+def stale_sources(runs: Sequence[ReferenceReport], *, now: datetime) -> list[str]:
+    """Fuentes sin captura buena hace más de `REFERENCE_STALE_AFTER`. Si nunca anduvieron, se
+    cuenta desde su primer intento."""
+    good = last_good(runs)
+    first_try: dict[str, datetime] = {}
+    for report in runs:
+        for name in report.sources:
+            first_try[name] = min(first_try.get(name, report.captured_at), report.captured_at)
+    return sorted(
+        name
+        for name, tried in first_try.items()
+        if now - good.get(name, tried) > REFERENCE_STALE_AFTER
+    )

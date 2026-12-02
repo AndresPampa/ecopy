@@ -1,0 +1,145 @@
+# Novedades curadas por versión (docs/design/etapa-8-fuente-de-informacion.md, 8a).
+# Fuente obligatoria por destacado: `pep` (número) o `whatsnew` (ancla del "What's New" de esa
+# versión, https://docs.python.org/3/whatsnew/<versión>.html#<ancla>). Texto plano: sin RST,
+# Markdown ni HTML. Un test cruza cada PEP citado con el índice de peps.python.org.
+# Redactado a partir de la sección "Summary – Release highlights" de cada "What's New"
+# (consultados el 2026-11-30; documentación bajo la licencia PSF v2, solo se enlaza).
+highlights:
+  - version: "3.10"
+    source: {pep: 634}
+    title: {en: "Structural pattern matching", es: "Coincidencia de patrones estructurales"}
+    summary:
+      en: "The match and case statements compare a value against patterns and unpack it in one step."
+      es: "Las sentencias match y case comparan un valor con patrones y lo desarman en un solo paso."
+  - version: "3.10"
+    source: {pep: 604}
+    title: {en: "Union types written as X | Y", es: "Uniones de tipos escritas como X | Y"}
+    summary:
+      en: "Type hints can write int | None instead of Optional[int], also in isinstance checks."
+      es: "Las anotaciones pueden escribir int | None en lugar de Optional[int], también en isinstance."
+  - version: "3.10"
+    source: {whatsnew: better-error-messages}
+    title: {en: "Better error messages", es: "Mejores mensajes de error"}
+    summary:
+      en: "Syntax errors point to where the problem starts, and common typos get a suggestion."
+      es: "Los errores de sintaxis señalan dónde empieza el problema y los errores de tipeo comunes traen una sugerencia."
+  - version: "3.11"
+    source: {whatsnew: faster-cpython}
+    title: {en: "Between 10 and 60% faster", es: "Entre 10 y 60 % más rápido"}
+    summary:
+      en: "The Faster CPython work gives a 1.25x average speedup over 3.10 on the standard benchmarks."
+      es: "El trabajo de Faster CPython da en promedio 1,25 veces la velocidad de 3.10 en los benchmarks estándar."
+  - version: "3.11"
+    source: {pep: 654}
+    title: {en: "Exception groups and except*", es: "Grupos de excepciones y except*"}
+    summary:
+      en: "Several unrelated exceptions can be raised together and handled one kind at a time."
+      es: "Se pueden lanzar juntas varias excepciones sin relación y atender cada tipo por separado."
+  - version: "3.11"
+    source: {pep: 657}
+    title: {en: "Precise error locations in tracebacks", es: "Ubicación precisa del error en el traceback"}
+    summary:
+      en: "Tracebacks mark the exact expression that failed, not just the line."
+      es: "El traceback marca la expresión exacta que falló, no solo la línea."
+  - version: "3.11"
+    source: {pep: 680}
+    title: {en: "tomllib in the standard library", es: "tomllib en la biblioteca estándar"}
+    summary:
+      en: "TOML files such as pyproject.toml can be read without installing anything."
+      es: "Los archivos TOML, como pyproject.toml, se pueden leer sin instalar nada."
+  - version: "3.12"
+    source: {pep: 695}
+    title: {en: "Type parameter syntax", es: "Sintaxis de parámetros de tipo"}
+    summary:
+      en: "Generic classes, functions and the new type statement no longer need TypeVar."
+      es: "Las clases y funciones genéricas y la nueva sentencia type ya no necesitan TypeVar."
+  - version: "3.12"
+    source: {pep: 701}
+    title: {en: "F-strings without old limits", es: "F-strings sin los límites de antes"}
+    summary:
+      en: "F-strings are part of the grammar: they can reuse quotes, span lines and hold comments."
+      es: "Las f-strings son parte de la gramática: pueden repetir comillas, ocupar varias líneas y llevar comentarios."
+  - version: "3.12"
+    source: {pep: 684}
+    title: {en: "A GIL per interpreter", es: "Un GIL por intérprete"}
+    summary:
+      en: "Subinterpreters can each have their own GIL, a step toward running Python code in parallel."
+      es: "Cada subintérprete puede tener su propio GIL, un paso hacia ejecutar código Python en paralelo."
+  - version: "3.12"
+    source: {whatsnew: improved-error-messages}
+    title: {en: "More Did you mean suggestions", es: "Más sugerencias Did you mean"}
+    summary:
+      en: "NameError, ImportError and SyntaxError suggest the name or fix you probably meant."
+      es: "NameError, ImportError y SyntaxError sugieren el nombre o el arreglo que probablemente buscabas."
+  - version: "3.13"
+    source: {whatsnew: a-better-interactive-interpreter}
+    title: {en: "A new interactive interpreter", es: "Un intérprete interactivo nuevo"}
+    summary:
+      en: "The REPL gains multiline editing, colors, history browsing and paste mode."
+      es: "El REPL suma edición de varias líneas, colores, navegación del historial y modo pegado."
+  - version: "3.13"
+    source: {pep: 703}
+    title: {en: "Experimental free-threaded build", es: "Compilación sin GIL, experimental"}
+    summary:
+      en: "A separate build can run without the global interpreter lock, so threads use several cores."
+      es: "Una compilación aparte puede correr sin el GIL, así los hilos usan varios núcleos."
+  - version: "3.13"
+    source: {pep: 744}
+    title: {en: "Experimental JIT compiler", es: "Compilador JIT experimental"}
+    summary:
+      en: "An optional just-in-time compiler, off by default, lays the groundwork for future speedups."
+      es: "Un compilador just-in-time opcional, apagado por defecto, prepara el terreno para mejoras de velocidad."
+  - version: "3.13"
+    source: {pep: 667}
+    title: {en: "Defined semantics for locals()", es: "Semántica definida para locals()"}
+    summary:
+      en: "Changing what locals() returns now has defined behavior, so debuggers update variables reliably."
+      es: "Modificar lo que devuelve locals() ahora tiene un comportamiento definido y los depuradores actualizan variables con confianza."
+  - version: "3.14"
+    source: {pep: 750}
+    title: {en: "Template strings", es: "Template strings"}
+    summary:
+      en: "t-strings look like f-strings but keep text and values apart, so libraries can process them safely."
+      es: "Las t-strings se parecen a las f-strings pero separan texto y valores, para que las bibliotecas los procesen con seguridad."
+  - version: "3.14"
+    source: {pep: 649}
+    title: {en: "Deferred evaluation of annotations", es: "Evaluación diferida de anotaciones"}
+    summary:
+      en: "Annotations are evaluated only when asked for, so forward references work without quotes."
+      es: "Las anotaciones se evalúan recién cuando se piden, así las referencias adelantadas funcionan sin comillas."
+  - version: "3.14"
+    source: {pep: 734}
+    title: {en: "Multiple interpreters in the standard library", es: "Varios intérpretes en la biblioteca estándar"}
+    summary:
+      en: "The new concurrent.interpreters module runs isolated interpreters from Python code."
+      es: "El módulo nuevo concurrent.interpreters ejecuta intérpretes aislados desde código Python."
+  - version: "3.14"
+    source: {pep: 784}
+    title: {en: "Zstandard support", es: "Soporte de Zstandard"}
+    summary:
+      en: "The new compression.zstd module compresses and decompresses Zstandard data."
+      es: "El módulo nuevo compression.zstd comprime y descomprime datos Zstandard."
+  - version: "3.15"
+    source: {pep: 810}
+    title: {en: "Explicit lazy imports", es: "Imports diferidos explícitos"}
+    summary:
+      en: "A lazy import loads its module only on first use, for faster startup times."
+      es: "Un lazy import carga el módulo recién cuando se usa, para arrancar más rápido."
+  - version: "3.15"
+    source: {pep: 814}
+    title: {en: "frozendict built-in", es: "frozendict incorporado"}
+    summary:
+      en: "An immutable, hashable dictionary type is now a built-in."
+      es: "Un tipo de diccionario inmutable y hasheable pasa a ser parte del lenguaje."
+  - version: "3.15"
+    source: {pep: 686}
+    title: {en: "UTF-8 by default", es: "UTF-8 por defecto"}
+    summary:
+      en: "Python now uses UTF-8 as the default encoding, whatever the system locale says."
+      es: "Python usa UTF-8 como codificación por defecto, diga lo que diga la configuración regional del sistema."
+  - version: "3.15"
+    source: {pep: 798}
+    title: {en: "Unpacking in comprehensions", es: "Desempaquetado en comprensiones"}
+    summary:
+      en: "Comprehensions accept star unpacking, so flattening lists of lists takes one expression."
+      es: "Las comprensiones aceptan el desempaquetado con asterisco, así aplanar listas de listas lleva una sola expresión."

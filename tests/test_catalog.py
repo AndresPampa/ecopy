@@ -384,3 +384,60 @@ def test_no_start_without_earlier_downloads_or_without_a_known_upload(tmp_path):
 
     assert refresh_series_start(root, source, series) == {}
     assert "starts: {}" in (root / "series_start.yaml").read_text()
+
+
+def highlight(**changes) -> dict:
+    entry = {
+        "version": "3.12",
+        "source": {"pep": 695},
+        "title": {"en": "Type parameter syntax", "es": "Sintaxis de parámetros de tipo"},
+        "summary": {
+            "en": "Generic classes without TypeVar.",
+            "es": "Clases genéricas sin TypeVar.",
+        },
+    }
+    return {**entry, **changes}
+
+
+def with_highlights(root, *entries):
+    write(root)
+    (root / "python_highlights.yaml").write_text(
+        yaml.safe_dump({"highlights": list(entries)}, allow_unicode=True)
+    )
+    return root
+
+
+def test_without_highlights_file_there_are_no_highlights(tmp_path):
+    assert Catalog.load(write(tmp_path / "c")).python_highlights() == ()
+
+
+def test_highlights_keep_their_order_texts_and_source_link(tmp_path):
+    whatsnew = highlight(source={"whatsnew": "improved-error-messages"})
+    catalog = Catalog.load(with_highlights(tmp_path / "c", highlight(), whatsnew))
+
+    first, second = catalog.python_highlights()
+    assert (first.version, first.pep, first.title["es"]) == (
+        "3.12",
+        695,
+        "Sintaxis de parámetros de tipo",
+    )
+    assert first.url == "https://peps.python.org/pep-0695/"
+    assert second.url == "https://docs.python.org/3/whatsnew/3.12.html#improved-error-messages"
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        (highlight(version="3.99"), "3.99"),
+        (highlight(source={}), "fuente"),
+        (highlight(source={"pep": 695, "whatsnew": "x"}), "fuente"),
+        (highlight(source={"pep": "695"}), "fuente"),
+        (highlight(source={"whatsnew": "Bad#anchor"}), "fuente"),
+        (highlight(title={"en": "Only English"}), "es"),
+        (highlight(summary={"en": "Use `match`", "es": "Usá match"}), "texto plano"),
+        (highlight(title={"en": "<b>x</b>", "es": "x"}), "texto plano"),
+        (highlight(summary={"en": "x" * 241, "es": "x"}), "largo"),
+    ],
+)
+def test_an_invalid_highlight_is_rejected(tmp_path, entry, expected):
+    assert expected in problems(with_highlights(tmp_path / "c", entry))

@@ -1,0 +1,105 @@
+{
+ "8": {
+  "number": 8,
+  "title": "Style Guide for Python Code",
+  "authors": "Guido van Rossum, Barry Warsaw, Alyssa Coghlan",
+  "discussions_to": null,
+  "status": "Active",
+  "type": "Process",
+  "topic": "",
+  "created": "05-Jul-2001",
+  "python_version": null,
+  "post_history": "05-Jul-2001, 01-Aug-2013",
+  "resolution": null,
+  "requires": null,
+  "replaces": null,
+  "superseded_by": null,
+  "author_names": [
+   "Guido van Rossum",
+   "Barry Warsaw",
+   "Alyssa Coghlan"
+  ],
+  "url": "https://peps.python.org/pep-0008/"
+ },
+ "634": {
+  "number": 634,
+  "title": "Structural Pattern Matching: Specification",
+  "authors": "Brandt Bucher, Guido van Rossum",
+  "discussions_to": "python-dev@python.org",
+  "status": "Final",
+  "type": "Standards Track",
+  "topic": "",
+  "created": "12-Sep-2020",
+  "python_version": "3.10",
+  "post_history": "22-Oct-2020, 08-Feb-2021",
+  "resolution": "https://mail.python.org/archives/list/python-committers@python.org/message/SQC2FTLFV5A7DV7RCEAR2I2IKJKGK7W3",
+  "requires": null,
+  "replaces": "622",
+  "superseded_by": null,
+  "author_names": [
+   "Brandt Bucher",
+   "Guido van Rossum"
+  ],
+  "url": "https://peps.python.org/pep-0634/"
+ },
+ "828": {
+  "number": 828,
+  "title": "Supporting 'yield from' in asynchronous generators",
+  "authors": "Peter Bierma",
+  "discussions_to": "https://discuss.python.org/t/106459",
+  "status": "Accepted",
+  "type": "Standards Track",
+  "topic": "",
+  "created": "07-Mar-2026",
+  "python_version": "3.16",
+  "post_history": "`07-Mar-2026 <https://discuss.python.org/t/106430>`__, `09-Mar-2026 <https://discuss.python.org/t/106459>`__",
+  "resolution": "`03-Aug-2026 <https://discuss.python.org/t/106459/74>`__",
+  "requires": null,
+  "replaces": null,
+  "superseded_by": null,
+  "author_names": [
+   "Peter Bierma"
+  ],
+  "url": "https://peps.python.org/pep-0828/"
+ },
+ "223": {
+  "number": 223,
+  "title": "Change the Meaning of ``\\x`` Escapes",
+  "authors": "Tim Peters",
+  "discussions_to": null,
+  "status": "Final",
+  "type": "Standards Track",
+  "topic": "",
+  "created": "20-Aug-2000",
+  "python_version": "2.0",
+  "post_history": "23-Aug-2000",
+  "resolution": null,
+  "requires": null,
+  "replaces": null,
+  "superseded_by": null,
+  "author_names": [
+   "Tim Peters"
+  ],
+  "url": "https://peps.python.org/pep-0223/"
+ },
+ "476": {
+  "number": 476,
+  "title": "Enabling certificate verification by default for stdlib http clients",
+  "authors": "Alex Gaynor",
+  "discussions_to": null,
+  "status": "Final",
+  "type": "Standards Track",
+  "topic": "",
+  "created": "28-Aug-2014",
+  "python_version": "2.7.9, 3.4.3, 3.5",
+  "post_history": null,
+  "resolution": "https://mail.python.org/pipermail/python-dev/2014-October/136676.html",
+  "requires": null,
+  "replaces": null,
+  "superseded_by": null,
+  "author_names": [
+   "Alex Gaynor"
+  ],
+  "url": "https://peps.python.org/pep-0476/"
+ }
+}

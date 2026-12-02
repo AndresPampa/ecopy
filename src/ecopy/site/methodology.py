@@ -53,7 +53,14 @@ TEXTS = {
                     "PyPI download logs. Data starts on {start} and is read once a day, up to the "
                     "previous day in UTC.",
                     "GitHub stars come from each repository's star history, counted per week. "
-                    "Python release and end-of-life dates come from endoflife.date and python.org.",
+                    "Python release and end-of-support dates are kept in the catalog from "
+                    "endoflife.date and python.org.",
+                    "The Python page also reads, once a day, the PEP index at peps.python.org "
+                    "(public domain or CC0: number, title, status and versions; never authors) and "
+                    "endoflife.date (latest patch and end of bug fixes). If endoflife.date "
+                    "disagrees with the catalog, the catalog wins and the update flags it for "
+                    "review. If either source fails, the page keeps the last good copy and says "
+                    "when it was read.",
                 ),
             ),
             (
@@ -107,6 +114,10 @@ TEXTS = {
                     "Version adoption uses closed months only. Shares are calculated over real "
                     "CPython versions; downloads without a version and values that are not a "
                     "version are shown apart.",
+                    "The highlights of each version are written by eco-py from its What's New and "
+                    "link to their source: a PEP or a section of that page. Every PEP a highlight "
+                    "cites is checked against the PEP index. The next version is shown as in "
+                    "development, with only its accepted PEPs.",
                 ),
             ),
             (
@@ -157,7 +168,13 @@ TEXTS = {
                     "una vez por día, hasta el día anterior en UTC.",
                     "Las estrellas de GitHub vienen de la historia de estrellas de cada "
                     "repositorio, contada por semana. Las fechas de lanzamiento y fin de soporte "
-                    "de Python vienen de endoflife.date y python.org.",
+                    "de Python se guardan en el catálogo a partir de endoflife.date y python.org.",
+                    "La página de Python además lee una vez por día el índice de PEPs de "
+                    "peps.python.org (dominio público o CC0: número, título, estado y versiones; "
+                    "nunca autores) y endoflife.date (último parche y fin de correcciones). Si "
+                    "endoflife.date no coincide con el catálogo, manda el catálogo y la "
+                    "actualización lo avisa para revisarlo. Si alguna fuente falla, la página "
+                    "conserva la última copia buena y dice cuándo se leyó.",
                 ),
             ),
             (
@@ -212,6 +229,10 @@ TEXTS = {
                     "La adopción de versiones usa solo meses cerrados. Las cuotas se calculan "
                     "sobre versiones reales de CPython; las descargas sin versión y los valores "
                     "que no son una versión se muestran aparte.",
+                    "Los destacados de cada versión los redacta eco-py a partir de su What's New y "
+                    "enlazan a su fuente: un PEP o una sección de esa página. Cada PEP citado se "
+                    "verifica contra el índice de PEPs. La versión siguiente se muestra en "
+                    "desarrollo, solo con sus PEPs aceptados.",
                 ),
             ),
             (

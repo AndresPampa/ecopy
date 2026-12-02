@@ -24,13 +24,21 @@
 - ✅ **Ajustes visuales de la Etapa 4:** selector de tema, créditos, alineación y comparador vacío.
 - ✅ **Etapa 5 — Publicación del MVP:** EN/ES completo, metodología, CSP/`_headers`, accesibilidad,
   GitHub Actions (cron diario) y despliegue en https://ecopy.pages.dev.
-- 🚧 **Caída del 2026-08-25:** en la rama `investigar-caida-2026-08-25`, sin mergear. Era PyPI, que dejó de
-  contar los `.metadata`; la metodología lo explica y las cuotas de 2026 (y los movers de 2027) llevan †.
 - [ ] **Usuario, desde el 2027-01-08:** cierre de 2026 (`catalog refresh` → revisar diff → `freeze` → commit).
+- 🚧 **Etapa 8a — `/python/` como fuente de información** (rama `etapa-8a-python`; diseño
+  `docs/design/etapa-8-fuente-de-informacion.md`): destacados curados 3.10–3.15 con su fuente, PEPs y ciclos de
+  endoflife.date en la ingesta diaria (`ingest --only reference` para correrla sola), fase y último parche, versión
+  en desarrollo, "Datos hasta" en la portada y metodología con las fuentes nuevas.
+- 📋 **Etapa 8b — Descubrir repos:** búsqueda semanal de GitHub (Python, creados en 90 días, por estrellas), página
+  `/discover/` y bloque en la portada. Diseño de alto nivel en el mismo documento.
+- 📋 **Etapa 8c — Releases recientes del catálogo** (API JSON de PyPI; cadencia a decidir).
+- [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
+- ✅ **Caída del 2026-08-25 explicada** (PR #15, 2026-11-26): era el cambio de conteo de PyPI (deja de contar los
+  `.metadata`); metodología con la causa y † en las cuotas de 2026, en los movers de 2027 y en la portada.
 - ✅ **Estáticos con versión** (PR #14, 2026-11-15): cada URL de `/static/` lleva `?v=` con el hash de su
   contenido y `ecopy serve` manda `Cache-Control: no-cache` (el logo deformado que se vio con `serve`).
 - ✅ **Etapa 7 — Categorías en Libraries y cierre anual** (PR #13, 2026-11-12): bloques por dominio con

@@ -12,7 +12,15 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from statistics import median
 
-from ecopy.models import DailyDownload, DailySeries, DailyTotal, Problem, PythonMinorMonth
+from ecopy.models import (
+    DailyDownload,
+    DailySeries,
+    DailyTotal,
+    PepBatch,
+    Problem,
+    PythonCycleBatch,
+    PythonMinorMonth,
+)
 from ecopy.quality import DayQuality, day_quality
 
 VOLUME_MIN = 0.4
@@ -134,3 +142,65 @@ def check(
         *_python(candidates, totals),
         *_staleness(totals, as_of),
     ]
+
+
+MIN_PEPS = 700
+"""El índice tenía 749 PEPs el 2026-11-27: menos de 700 es una respuesta recortada."""
+MIN_CYCLES = 20
+"""endoflife.date listaba 23 versiones de Python el 2026-11-27."""
+MISSING_GRACE_DAYS = 30
+"""Una versión recién salida puede tardar en aparecer en endoflife.date: no frena la fuente."""
+PEP_STATUSES = frozenset(
+    {
+        "Accepted",
+        "Active",
+        "Deferred",
+        "Draft",
+        "Final",
+        "Provisional",
+        "Rejected",
+        "Superseded",
+        "Withdrawn",
+    }
+)
+PEP_TYPES = frozenset({"Informational", "Process", "Standards Track"})
+
+
+def _size_and_keys(keys: Sequence, minimum: int, dataset: str) -> list[Problem]:
+    problems = []
+    if len(keys) < minimum:
+        problems.append(Problem("reference_too_small", dataset, f"{len(keys)} filas"))
+    repeated = sorted({str(key) for key in keys if keys.count(key) > 1})
+    if repeated:
+        problems.append(Problem("reference_duplicate", dataset, ", ".join(repeated)))
+    return problems
+
+
+def check_peps(batch: PepBatch) -> list[Problem]:
+    """Rechaza el índice entero por problemas de forma. Un estado o tipo nuevo lo rechaza a
+    propósito: mejor el último dato bueno que una etiqueta sin traducir."""
+    problems = _size_and_keys([row.number for row in batch.rows], MIN_PEPS, "peps")
+    for row in batch.rows:
+        if row.status not in PEP_STATUSES or row.type not in PEP_TYPES:
+            detail = f"PEP {row.number}: {row.status} / {row.type}"
+            problems.append(Problem("reference_vocabulary", "peps", detail))
+    return problems
+
+
+def check_cycles(
+    batch: PythonCycleBatch, *, expected: Mapping[str, date], today: date
+) -> list[Problem]:
+    """`expected`: versiones de `python_releases.yaml` con ciclo completo y su fecha de salida.
+
+    Falta una que salió hace más de un mes → la respuesta está recortada. Si salió hace poco,
+    solo la avisa la vista.
+    """
+    versions = [row.version for row in batch.rows]
+    problems = _size_and_keys(versions, MIN_CYCLES, "python_cycles")
+    limit = today - timedelta(days=MISSING_GRACE_DAYS)
+    missing = sorted(
+        v for v, released in expected.items() if v not in versions and released < limit
+    )
+    if missing:
+        problems.append(Problem("reference_missing", "python_cycles", ", ".join(missing)))
+    return problems

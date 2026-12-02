@@ -32,7 +32,8 @@ combinado** que las mezcle.
 - **Fichas de librerías:** un catálogo de 500 paquetes (unión del top 100 de cada año desde 2017
   + lista curada por categoría) con su serie histórica de descargas.
 - **Comparador** de hasta 4 librerías, enlazable y sin servidor.
-- **Releases de Python** en una línea de tiempo.
+- **Versiones de Python:** qué trajo cada una (destacados con su PEP o su "What's New", y todos sus
+  PEPs), fase de soporte, último parche y la versión en desarrollo, junto a la línea de tiempo.
 - **Metodología:** fuentes, fórmulas, sesgos conocidos y versión metodológica de cada ranking.
 - **Estrellas de GitHub** por librería, con su evolución semanal.
 - **Categorías** en dos niveles (Data & AI, Development, Infrastructure & Operations, Multimedia &
@@ -58,9 +59,10 @@ cierre provisional, así el deploy diario no se corta en enero.
 ```mermaid
 flowchart TD
     accTitle: Flujo de datos de ecopy
-    accDescr: Las descargas de ClickPy y las estrellas de GitHub se validan y se guardan como Parquet en data. La API de PyPI da al catálogo la primera versión vigente de cada paquete. Junto con el catálogo alimentan el cálculo de métricas, que genera el sitio estático publicado en Cloudflare Pages.
+    accDescr: Las descargas de ClickPy, el índice de PEPs, los ciclos de endoflife.date y las estrellas de GitHub se validan y se guardan como Parquet en data. La API de PyPI da al catálogo la primera versión vigente de cada paquete. Junto con el catálogo alimentan el cálculo de métricas, que genera el sitio estático publicado en Cloudflare Pages.
 
     clickpy["ClickPy<br/>descargas de PyPI"] --> ingest["ecopy ingest<br/>diario"]
+    reference["peps.python.org y endoflife.date<br/>PEPs y ciclos de Python"] --> ingest
     github["API de GitHub<br/>estrellas"] --> stars["ecopy stars<br/>semanal"]
     ingest --> validate{"¿Pasa la<br/>validación?"}
     validate -->|"no: no escribe datos"| runs[("data/runs/<br/>registro de corridas")]
@@ -79,7 +81,7 @@ flowchart TD
     classDef store fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
     classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
 
-    class clickpy,github,pypi source
+    class clickpy,github,pypi,reference source
     class catalog,raw,runs,frozen store
     class pages output
 ```
@@ -97,7 +99,7 @@ sequenceDiagram
 
     participant cron as Cron o manual
     participant update as Job update
-    participant fuentes as ClickPy y GitHub
+    participant fuentes as ClickPy, PEPs, endoflife.date y GitHub
     participant main as Rama main
     participant deploy as Job deploy
     participant cf as Cloudflare Pages
@@ -128,27 +130,30 @@ las fuentes) son compartidos y no se dibujan para no cargar el diagrama.
 ```mermaid
 flowchart TD
     accTitle: Dependencias entre módulos de ecopy
-    accDescr: El módulo cli coordina a pipeline, store, catalog, metrics y site. Pipeline usa sources, store y validate. El módulo site depende de metrics y no accede al store.
+    accDescr: El módulo cli coordina a pipeline, store, catalog, metrics, python_info y site. Pipeline usa sources, store y validate. El módulo site depende de las vistas de metrics y python_info y no accede al store.
 
     cli["cli<br/>comandos ecopy"]
     pipeline["pipeline<br/>ingesta y corridas"]
-    sources["sources<br/>ClickPy y GitHub"]
+    sources["sources<br/>ClickPy, GitHub, PyPI,<br/>PEPs y endoflife.date"]
     validate["validate<br/>reglas de aceptación"]
     store[("store<br/>Parquet y DuckDB")]
     catalog["catalog<br/>paquetes y taxonomía"]
     metrics["metrics<br/>vistas calculadas"]
+    python_info["python_info<br/>vista de /python/"]
     site["site<br/>HTML, gráficos, i18n"]
 
     cli --> pipeline
     cli --> store
     cli --> catalog
     cli --> metrics
+    cli --> python_info
     cli --> site
     pipeline --> sources
     pipeline --> validate
     pipeline --> store
     metrics --> catalog
     site --> metrics
+    site --> python_info
 
     classDef entry fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#3b0764
     classDef io fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
@@ -189,7 +194,7 @@ flowchart LR
 | Capa | Tecnología | Para qué |
 |---|---|---|
 | Lenguaje y entorno | Python 3.12, [uv](https://docs.astral.sh/uv/) | Todo el pipeline y el generador; dependencias fijadas en `uv.lock` |
-| Fuentes | [ClickPy](https://clickpy.clickhouse.com/) (ClickHouse), API de GitHub, API JSON de PyPI, [httpx](https://www.python-httpx.org/) | Descargas de PyPI y estrellas, con reintentos y límites |
+| Fuentes | [ClickPy](https://clickpy.clickhouse.com/) (ClickHouse), API de GitHub, API JSON de PyPI, índice de PEPs, endoflife.date, [httpx](https://www.python-httpx.org/) | Descargas de PyPI, estrellas, PEPs y ciclos de Python, con reintentos y límites |
 | Almacenamiento | [Parquet](https://parquet.apache.org/) con [PyArrow](https://arrow.apache.org/docs/python/), [DuckDB](https://duckdb.org/) | Archivos append-only versionados en Git y consultas sobre ellos |
 | Catálogo | YAML, [PyYAML](https://pyyaml.org/) | Paquetes, taxonomía, repos y releases de Python, revisables a mano |
 | Sitio | [Jinja2](https://jinja.palletsprojects.com/), CSS y JavaScript propios | HTML pre-generado en EN/ES, tema claro y oscuro, CSP estricta sin inline |
@@ -218,15 +223,22 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   que termina hasta congelarlo a mano en enero.
 - **Estáticos con versión** ✅: cada CSS y JS se pide con `?v=` y el hash de su contenido, así una copia
   vieja en caché nunca se cruza con una página nueva.
-- **Caída del 2026-08-25 explicada** 🚧: PyPI dejó de contar los archivos de metadatos; la metodología lo
+- **Caída del 2026-08-25 explicada** ✅: PyPI dejó de contar los archivos de metadatos; la metodología lo
   explica y las cuotas que mezclan las dos formas de contar llevan †.
+- **Etapa 8a — Novedades de Python** 🚧: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
+  ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada. Siguen 8b (repos de GitHub
+  nuevos con Python) y 8c (releases recientes del catálogo).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos
 
 - Descargas de PyPI (linehaul), consultadas vía [ClickPy](https://clickpy.clickhouse.com/).
 - Estrellas de GitHub: solo conteos, nunca identidades de usuarios.
-- Releases de Python: lista revisada en `catalog/python_releases.yaml`.
+- Releases de Python: lista revisada en `catalog/python_releases.yaml`, que manda; [endoflife.date](https://endoflife.date/python)
+  suma el último parche y el fin de correcciones, y avisa si no coincide.
+- PEPs: índice de [peps.python.org](https://peps.python.org/) (dominio público o CC0): número, título,
+  estado y versiones, nunca autores. Los destacados de cada versión (`catalog/python_highlights.yaml`)
+  los redacta eco-py y enlazan a su PEP o a su "What's New".
 - El dataset público de PyPI en BigQuery queda como respaldo posible; hoy no se usa.
 
 ## Desarrollo

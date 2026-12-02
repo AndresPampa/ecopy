@@ -14,12 +14,47 @@ import pytest
 import yaml
 
 from ecopy.cli import main, make_server
-from ecopy.models import DailyDownload, DailyTotal, DownloadBatch, PypiTotalsBatch, Run
+from ecopy.models import (
+    DailyDownload,
+    DailyTotal,
+    DownloadBatch,
+    PypiTotalsBatch,
+    PythonCycle,
+    PythonCycleBatch,
+    ReferenceReport,
+    Run,
+    SourceOutcome,
+)
 from ecopy.store import Store
+from ecopy.validate import MIN_CYCLES, MIN_PEPS
 
 FIXTURE = Path(__file__).parent / "fixtures" / "clickpy" / "fastapi_2024-01.json"
 NOW = datetime(2024, 2, 1, 1, 0, tzinfo=UTC)
 TAG = re.compile(r"/\* ecopy:(\w+) \*/")
+FIXTURES = Path(__file__).parent / "fixtures"
+
+REFERENCE_HOSTS = {"peps.python.org", "endoflife.date"}
+
+
+def reference_payloads() -> dict[str, dict]:
+    """Índice de PEPs y ciclos con el tamaño mínimo válido, sobre las fixtures reales."""
+    peps = json.loads((FIXTURES / "peps" / "peps.json").read_text())
+    template = peps["634"]
+    for number in range(1000, 1000 + MIN_PEPS):
+        peps[str(number)] = {**template, "number": number, "title": f"PEP {number}"}
+    cycles = json.loads((FIXTURES / "endoflife" / "python.json").read_text())
+    filler = [
+        {**cycles["result"]["releases"][0], "name": f"1.{n}", "latest": None}
+        for n in range(MIN_CYCLES)
+    ]
+    cycles["result"]["releases"] += filler
+    return {"peps.python.org": peps, "endoflife.date": cycles}
+
+
+def reference_response(request: httpx.Request, down: bool = False) -> httpx.Response:
+    if down:
+        return httpx.Response(503)
+    return httpx.Response(200, json=reference_payloads()[request.url.host])
 
 
 def test_version_command_reports_package_name_and_version():
@@ -47,6 +82,8 @@ def clickpy_answering(overrides=None) -> httpx.Client:
     answers = {**SYNTHETIC, **(overrides or {})}
 
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host in REFERENCE_HOSTS:
+            return reference_response(request)
         sql = request.content.decode()
         tag = TAG.search(sql).group(1)
         if tag in exchanges and tag not in answers:
@@ -692,3 +729,130 @@ def test_catalog_starts_writes_the_series_starts_from_pypi(tmp_path, capsys):
     saved = yaml.safe_load((catalog / "series_start.yaml").read_text())
     assert saved == {"starts": {"fastapi": date(2024, 1, 10)}}
     assert "fastapi" in capsys.readouterr().out
+
+
+# --- Fuentes de referencia (PEPs, endoflife.date) ---
+
+
+def options(tmp_path) -> list[str]:
+    catalog = write_catalog(tmp_path / "c", "fastapi")
+    return ["--data", str(tmp_path / "data"), "--catalog", str(catalog)]
+
+
+def clickpy_down_reference_up() -> httpx.Client:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host in REFERENCE_HOSTS:
+            return reference_response(request)
+        return httpx.Response(400, text="no")
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def reference_down() -> httpx.Client:
+    return httpx.Client(transport=httpx.MockTransport(lambda r: reference_response(r, down=True)))
+
+
+def test_a_full_ingest_also_captures_peps_and_cycles(tmp_path):
+    assert main(["ingest", *options(tmp_path)], http=recorded_clickpy(), now=lambda: NOW) == 0
+
+    store = Store(tmp_path / "data")
+    assert store.peps()[634].python_versions == "3.10"
+    assert store.python_cycles()["3.15"].latest == "3.15.2"
+    assert len(store.runs()) == 1
+
+
+def test_reference_is_captured_even_when_clickpy_fails(tmp_path):
+    code = main(["ingest", *options(tmp_path)], http=clickpy_down_reference_up(), now=lambda: NOW)
+
+    assert code == 1
+    assert Store(tmp_path / "data").peps()
+
+
+def test_only_reference_skips_clickpy_and_the_site_status(tmp_path):
+    args = ["ingest", "--only", "reference", *options(tmp_path)]
+
+    assert main(args, http=clickpy_down_reference_up(), now=lambda: NOW) == 0
+
+    store = Store(tmp_path / "data")
+    assert store.peps()
+    assert store.runs() == ()
+    assert not (tmp_path / "data" / "raw" / "clickpy").exists()
+
+
+def test_a_development_ingest_of_some_projects_skips_reference(tmp_path):
+    args = ["ingest", "--project", "fastapi", "--data", str(tmp_path / "data")]
+
+    assert main(args, http=recorded_clickpy(), now=lambda: NOW) == 0
+
+    assert Store(tmp_path / "data").reference_runs() == ()
+
+
+def seed_good_run(data, when: datetime) -> None:
+    ok = SourceOutcome("ok", (), 0, 0)
+    report = ReferenceReport(f"{when:%Y%m%dT%H%M%SZ}", when, {"peps": ok, "endoflife": ok})
+    Store(data).record_reference_run(report)
+
+
+def test_a_reference_failure_is_only_a_warning_within_seven_days(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    args = ["ingest", "--only", "reference", *options(tmp_path)]
+    seed_good_run(tmp_path / "data", NOW - timedelta(days=7))
+
+    assert main(args, http=reference_down(), now=lambda: NOW) == 0
+
+    out = capsys.readouterr()
+    assert "::warning title=Fuente de referencia::" in out.out
+    assert "peps" in out.err
+
+
+def test_more_than_seven_days_without_a_good_capture_fails_the_run(tmp_path, capsys):
+    args = ["ingest", "--only", "reference", *options(tmp_path)]
+    seed_good_run(tmp_path / "data", NOW - timedelta(days=7, minutes=1))
+
+    assert main(args, http=reference_down(), now=lambda: NOW) == 1
+
+    assert "sin captura buena hace más de 7 días: endoflife, peps" in capsys.readouterr().err
+
+
+def test_versions_with_a_full_cycle_in_the_yaml_are_required_from_endoflife(tmp_path, capsys):
+    catalog = write_catalog(tmp_path / "c", "fastapi")
+    releases = [
+        {"version": "3.9", "released": date(2020, 10, 5), "end_of_life": date(2025, 10, 31)}
+    ]
+    (catalog / "python_releases.yaml").write_text(yaml.safe_dump({"releases": releases}))
+    args = [
+        "ingest",
+        "--only",
+        "reference",
+        "--data",
+        str(tmp_path / "data"),
+        "--catalog",
+        str(catalog),
+    ]
+
+    assert main(args, http=recorded_clickpy(), now=lambda: datetime(2026, 11, 30, tzinfo=UTC)) == 0
+
+    assert "reference_missing" in capsys.readouterr().err
+    assert Store(tmp_path / "data").python_cycles() == {}
+
+
+def test_build_warns_when_endoflife_contradicts_the_yaml(tmp_path, capsys, monkeypatch):
+    data = tmp_path / "data"
+    seed(Store(data))
+    catalog = yearly_catalog(tmp_path / "c")
+    releases = [
+        {"version": "3.12", "released": date(2023, 10, 2), "end_of_life": date(2028, 10, 31)}
+    ]
+    (catalog / "python_releases.yaml").write_text(yaml.safe_dump({"releases": releases}))
+    later = PythonCycle("3.12", date(2023, 10, 2), None, date(2028, 11, 30), None, None, None)
+    Store(data).append(PythonCycleBatch("endoflife", (later,)), Run("c", NOW, "observed"))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+
+    args = ["build", "--data", str(data), "--catalog", str(catalog), "--out", str(tmp_path / "s")]
+    assert main(args, now=lambda: NOW) == 0
+
+    captured = capsys.readouterr()
+    assert (
+        "3.12: fin de soporte 2028-10-31 en el YAML, 2028-11-30 en endoflife.date" in captured.err
+    )
+    assert "::warning title=Python::3.12: fin de soporte" in captured.out

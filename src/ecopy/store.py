@@ -20,11 +20,17 @@ from ecopy.models import (
     DailySeries,
     DatasetCounts,
     DownloadBatch,
+    Pep,
+    PepBatch,
     Problem,
     PypiTotalsBatch,
+    PythonCycle,
+    PythonCycleBatch,
     PythonMinorBatch,
+    ReferenceReport,
     Run,
     RunReport,
+    SourceOutcome,
     StarsReport,
     StarTotalsBatch,
     StarWeeksBatch,
@@ -106,6 +112,60 @@ _DATASETS: dict[type, _Dataset] = {
 }
 
 
+@dataclass(frozen=True)
+class _Snapshot:
+    """Filas sin fecha propia (PEPs, ciclos de Python): la versión vigente se busca en todas las
+    particiones y cada archivo va en la del año de su captura."""
+
+    name: str
+    row: type
+    key: tuple[_Column, ...]
+    values: tuple[_Column, ...]
+
+    @property
+    def columns(self) -> tuple[_Column, ...]:
+        return (*self.key, *self.values)
+
+    def key_of(self, row: object) -> tuple:
+        return tuple(column.read(row) for column in self.key)
+
+
+def _columns(types: dict[str, pa.DataType]) -> tuple[_Column, ...]:
+    return tuple(_Column(name, type_, _attr(name)) for name, type_ in types.items())
+
+
+_SNAPSHOTS: dict[type, _Snapshot] = {
+    PepBatch: _Snapshot(
+        "peps",
+        Pep,
+        _columns({"number": pa.int64()}),
+        _columns(
+            {
+                "title": pa.string(),
+                "status": pa.string(),
+                "type": pa.string(),
+                "python_versions": pa.string(),
+            },
+        ),
+    ),
+    PythonCycleBatch: _Snapshot(
+        "python_cycles",
+        PythonCycle,
+        _columns({"version": pa.string()}),
+        _columns(
+            {
+                "released": pa.date32(),
+                "bugfix_until": pa.date32(),
+                "eol": pa.date32(),
+                "latest": pa.string(),
+                "latest_date": pa.date32(),
+                "latest_url": pa.string(),
+            },
+        ),
+    ),
+}
+
+
 def _write_new(table: pa.Table, path: Path) -> None:
     """Escritura atómica que no puede pisar: `link` falla si el destino ya existe."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -160,12 +220,30 @@ def _report_from(data: dict) -> RunReport:
     )
 
 
+def _reference_from(data: dict) -> ReferenceReport:
+    return ReferenceReport(
+        id=data["id"],
+        captured_at=datetime.fromisoformat(data["captured_at"]),
+        sources={
+            name: SourceOutcome(
+                status=outcome["status"],
+                problems=tuple(Problem(**problem) for problem in outcome["problems"]),
+                new_rows=outcome["new_rows"],
+                revised_rows=outcome["revised_rows"],
+            )
+            for name, outcome in data["sources"].items()
+        },
+    )
+
+
 class Store:
     def __init__(self, root: Path) -> None:
         self._root = Path(root)
 
     def append(self, batch: Batch, run: Run) -> AppendResult:
         """Escribe solo las filas nuevas o distintas de la versión vigente, un archivo por año."""
+        if type(batch) in _SNAPSHOTS:
+            return self._append_snapshot(_SNAPSHOTS[type(batch)], batch, run)
         dataset = _DATASETS[type(batch)]
         if list(self._root.glob(f"raw/*/{dataset.name}/year=*/{run.id}.parquet")):
             raise ImmutabilityError(f"la corrida {run.id} ya escribió {dataset.name}")
@@ -186,6 +264,67 @@ class Store:
             _write_new(_table(dataset, rows, batch.source, run), path)
             paths.append(path)
         return AppendResult(paths, new_rows, revised_rows)
+
+    def _append_snapshot(self, snapshot: _Snapshot, batch: Batch, run: Run) -> AppendResult:
+        if list(self._root.glob(f"raw/*/{snapshot.name}/year=*/{run.id}.parquet")):
+            raise ImmutabilityError(f"la corrida {run.id} ya escribió {snapshot.name}")
+        current = self._snapshot_rows(snapshot)
+        rows = []
+        new_rows = revised_rows = 0
+        for row in sorted(batch.rows, key=snapshot.key_of):
+            known = current.get(snapshot.key_of(row))
+            if known == row:
+                continue
+            new_rows += known is None
+            revised_rows += known is not None
+            rows.append(row)
+        if not rows:
+            return AppendResult([], 0, 0)
+        directory = self._root / "raw" / batch.source / snapshot.name
+        path = directory / f"year={run.captured_at.year}" / f"{run.id}.parquet"
+        size = len(rows)
+        table = pa.table(
+            {
+                **{c.name: pa.array([c.read(r) for r in rows], c.type) for c in snapshot.columns},
+                "source": pa.array([batch.source] * size, pa.string()),
+                "acquisition": pa.array([run.acquisition] * size, pa.string()),
+                "captured_at": pa.array([run.captured_at] * size, pa.timestamp("us", tz="UTC")),
+                "ingestion_run_id": pa.array([run.id] * size, pa.string()),
+            }
+        )
+        _write_new(table, path)
+        return AppendResult([path], new_rows, revised_rows)
+
+    def _snapshot_rows(self, snapshot: _Snapshot) -> dict[tuple, object]:
+        """Filas vigentes: por cada clave gana la captura más reciente."""
+        files = sorted(str(f) for f in self._root.glob(f"raw/*/{snapshot.name}/year=*/*.parquet"))
+        if not files:
+            return {}
+        keys = ", ".join(c.name for c in snapshot.key)
+        names = ", ".join(c.name for c in snapshot.columns)
+        rows = (
+            duckdb.connect(":memory:")
+            .execute(
+                f"""SELECT {names} FROM read_parquet(?)
+                    QUALIFY row_number() OVER (
+                        PARTITION BY {keys} ORDER BY captured_at DESC, ingestion_run_id DESC
+                    ) = 1
+                    ORDER BY {keys}""",
+                [files],
+            )
+            .fetchall()
+        )
+        found = (snapshot.row(*row) for row in rows)
+        return {snapshot.key_of(row): row for row in found}
+
+    def peps(self) -> dict[int, Pep]:
+        """PEPs vigentes por número."""
+        return {key[0]: row for key, row in self._snapshot_rows(_SNAPSHOTS[PepBatch]).items()}
+
+    def python_cycles(self) -> dict[str, PythonCycle]:
+        """Ciclos de Python vigentes por versión menor."""
+        snapshot = _SNAPSHOTS[PythonCycleBatch]
+        return {key[0]: row for key, row in self._snapshot_rows(snapshot).items()}
 
     def _files(self, dataset: _Dataset, years: set[int] | None = None) -> list[str]:
         found = self._root.glob(f"raw/*/{dataset.name}/year=*/*.parquet")
@@ -270,6 +409,18 @@ class Store:
         """Va en su propio directorio: `site_status` solo mira las corridas de descargas."""
         text = json.dumps(asdict(report), default=str, indent=1) + "\n"
         _write_text_new(self._root / "runs" / "stars" / f"{report.id}.json", text)
+
+    def record_reference_run(self, report: ReferenceReport) -> None:
+        """En su propio directorio: `runs()` lee cada `runs/*.json` como corrida de descargas."""
+        text = json.dumps(asdict(report), default=str, indent=1) + "\n"
+        _write_text_new(self._root / "runs" / "reference" / f"{report.id}.json", text)
+
+    def reference_runs(self) -> tuple[ReferenceReport, ...]:
+        """Corridas de referencia, de la más vieja a la más nueva."""
+        return tuple(
+            _reference_from(json.loads(path.read_text(encoding="utf-8")))
+            for path in sorted((self._root / "runs" / "reference").glob("*.json"))
+        )
 
     def record_run(self, report: RunReport) -> None:
         """Guarda el registro de una ejecución; igual que los datos, no se reescribe."""

@@ -12,12 +12,17 @@ from ecopy.models import (
     CategoryPage,
     CategoryShare,
     Coverage,
+    DevelopmentVersion,
     DomainPage,
     DomainShare,
+    HighlightItem,
     LibraryRow,
     LibraryView,
     MonthPoint,
     Mover,
+    PepItem,
+    PythonVersionInfo,
+    PythonView,
     ReleaseRow,
     ReleasesView,
     StarPoint,
@@ -77,7 +82,53 @@ def browse(*rows) -> BrowseView:
             ),
         ),
     )
-    return BrowseView(rows=rows, domains=(domain,), releases=releases, tags=("async",))
+    return BrowseView(
+        rows=rows, domains=(domain,), releases=releases, tags=("async",), python=python_view()
+    )
+
+
+def pep_item(number=703, title="Making the GIL optional", status="Final") -> PepItem:
+    return PepItem(
+        number=number, title=title, status=status, url=f"https://peps.python.org/pep-{number:04d}/"
+    )
+
+
+def python_view(**changes) -> PythonView:
+    highlight = HighlightItem(
+        title={"en": "Free-threaded build", "es": "Compilación sin GIL"},
+        summary={"en": "Threads use several cores.", "es": "Los hilos usan varios núcleos."},
+        source="PEP 703",
+        url="https://peps.python.org/pep-0703/",
+    )
+    options = {
+        "versions": (
+            PythonVersionInfo(
+                version="3.13",
+                released=date(2024, 10, 7),
+                end_of_life=date(2029, 10, 31),
+                phase="security",
+                latest="3.13.9",
+                latest_url="https://www.python.org/downloads/release/python-3139/",
+                highlights=(highlight,),
+                peps=(pep_item(), pep_item(744, "<script>alert(1)</script> JIT")),
+            ),
+            PythonVersionInfo(
+                version="3.8",
+                released=date(2019, 10, 14),
+                end_of_life=date(2024, 10, 7),
+                phase="end_of_life",
+            ),
+            PythonVersionInfo(
+                version="2.5", released=date(2006, 9, 19), end_of_life=None, phase="unknown"
+            ),
+        ),
+        "development": DevelopmentVersion(
+            version="3.14", peps=(pep_item(750, "Template strings", "Accepted"),), drafts=4
+        ),
+        "consulted": {"peps": date(2026, 11, 30)},
+        **changes,
+    }
+    return PythonView(**options)
 
 
 def view(project="fastapi", **changes) -> LibraryView:
@@ -205,10 +256,84 @@ def test_the_python_page_lists_versions_with_their_support_status(tmp_path):
 
     english, spanish = read(tmp_path, "python"), read(tmp_path, "python", "es")
 
-    assert "3.13" in english and "2029-10-31" in english
-    assert "Supported" in english and "End of life" in english and "Not published" in english
-    assert "Con soporte" in spanish and "Sin soporte" in spanish
+    assert "3.13" in english and "Oct 31, 2029" in english and "31 oct 2029" in spanish
+    assert "Security fixes only" in english and "End of life" in english
+    assert "Not published" in english
+    assert "Solo seguridad" in spanish and "Sin soporte" in spanish
     assert english.count('class="bar') == 2
+
+
+def test_each_version_with_highlights_shows_them_with_their_source(tmp_path):
+    build(tmp_path)
+
+    english, spanish = read(tmp_path, "python"), read(tmp_path, "python", "es")
+
+    assert "Free-threaded build" in english and "Compilación sin GIL" in spanish
+    assert 'href="https://peps.python.org/pep-0703/">PEP 703</a>' in english
+    assert 'href="https://www.python.org/downloads/release/python-3139/">3.13.9</a>' in english
+
+
+def test_pep_titles_are_escaped_and_marked_as_english(tmp_path):
+    build(tmp_path)
+
+    spanish = read(tmp_path, "python", "es")
+
+    assert "<script>alert(1)" not in spanish
+    assert "&lt;script&gt;alert(1)&lt;/script&gt; JIT" in spanish
+    assert re.search(r'<ul lang="en">\s*<li><a href="https://peps.python.org/pep-0703/">', spanish)
+    assert "PEPs de esta versión (2)" in spanish
+
+
+def test_the_next_version_is_shown_as_in_development(tmp_path):
+    build(tmp_path)
+
+    english, spanish = read(tmp_path, "python"), read(tmp_path, "python", "es")
+
+    assert "In development · may change" in english
+    assert "En desarrollo · puede cambiar" in spanish
+    assert "Template strings" in english and "drafts: 4" in english
+
+
+def test_versions_without_highlights_go_to_the_earlier_versions_table(tmp_path):
+    build(tmp_path)
+
+    english = read(tmp_path, "python")
+    earlier = english[english.index("Earlier versions") :]
+
+    assert "3.8" in earlier and "2.5" in earlier and "3.13" not in earlier
+
+
+def test_the_python_page_credits_its_sources_and_when_they_were_read(tmp_path):
+    build(tmp_path)
+
+    english, spanish = read(tmp_path, "python"), read(tmp_path, "python", "es")
+
+    assert 'href="https://peps.python.org/"' in english and "CC0" in english
+    assert 'href="https://endoflife.date/python"' in english
+    assert 'read on <time datetime="2026-11-30">Nov 30, 2026</time>' in english
+    assert 'consultados el <time datetime="2026-11-30">30 nov 2026</time>' in spanish
+
+
+def test_the_home_page_says_through_which_day_the_data_goes(tmp_path):
+    render_site(
+        [view()],
+        tmp_path,
+        years=(year(),),
+        labels=LABELS,
+        browse=browse(),
+        as_of=date(2026, 11, 25),
+    )
+
+    english, spanish = read(tmp_path, ""), read(tmp_path, "", "es")
+
+    assert (
+        '<p class="as-of">Data through <time datetime="2026-11-25">Nov 25, 2026</time></p>'
+        in english
+    )
+    assert (
+        '<p class="as-of">Datos hasta el <time datetime="2026-11-25">25 nov 2026</time></p>'
+        in spanish
+    )
 
 
 def test_a_year_label_never_collides_with_today_on_the_lifecycle():
@@ -544,3 +669,31 @@ def test_a_whole_series_has_no_trimming_note(tmp_path):
     build(tmp_path)
 
     assert "no longer on PyPI" not in read(tmp_path, "library/fastapi")
+
+
+def test_python_page_dates_are_time_elements_not_escaped_text(tmp_path):
+    build(tmp_path)
+
+    english = read(tmp_path, "python")
+
+    assert 'Released <time datetime="2024-10-07">Oct 7, 2024</time>' in english
+    assert "&lt;time" not in english
+
+
+def test_before_the_first_pep_capture_the_page_omits_the_read_date(tmp_path):
+    data = browse().model_copy(update={"python": python_view(consulted={})})
+    build(tmp_path, data=data)
+
+    english = read(tmp_path, "python")
+
+    assert "endoflife.date</a>." in english and "read on" not in english
+
+
+def test_the_methodology_names_the_new_python_sources(tmp_path):
+    build(tmp_path)
+
+    english = read(tmp_path, "methodology")
+    spanish = read(tmp_path, "methodology", "es")
+
+    assert "peps.python.org" in english and "never authors" in english
+    assert "nunca autores" in spanish and "manda el catálogo" in spanish

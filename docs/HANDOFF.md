@@ -1,12 +1,27 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-11-26 · branch: `investigar-caida-2026-08-25` (desde `main` = `0031bc6`; el bot suma commits
-> `data:` a diario, hacer `git pull` antes de trabajar). Causa de la caída del 2026-08-25 y aviso en cuotas, **sin
-> commit**: lo hace el usuario con `build/caida-commit.txt` y `build/caida-pr.md` · sitio: https://ecopy.pages.dev ·
+> Last updated: 2026-11-30 · branch: Etapa 8a lista en el working tree de `main`, sin commit (el usuario crea
+> `etapa-8a-python`, commitea y abre el PR). El bot suma commits `data:` a diario: `git pull` antes de trabajar ·
+> sitio: https://ecopy.pages.dev ·
 > remoto `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Caída del 2026-08-25 explicada, sin commit** (2026-11-26, rama `investigar-caida-2026-08-25`). Desde el
+- **Etapa 8a lista, sin commit** (2026-11-30). Diseño aprobado: `docs/design/etapa-8-fuente-de-informacion.md`
+  (alcance con `grill-me`, revisado por `design-reviewer`; los cambios durante la implementación están al
+  principio del documento). `/python/` muestra, por versión, destacados curados con su fuente
+  (`catalog/python_highlights.yaml`, 23 para 3.10–3.15; cada PEP citado se verifica contra el índice real), los
+  PEPs de la versión plegados, fase (bugfix, solo seguridad, sin soporte), último parche y la versión en desarrollo
+  (3.16). Variante visual A, elegida por el usuario. La portada dice "Datos hasta <as_of>".
+  `ecopy ingest` captura PEPs (peps.python.org) y ciclos (endoflife.date) después de ClickPy, aunque ClickPy
+  falle; cada fuente por su lado, en `_Snapshot` (store), con registro en `data/runs/reference/`. Si una fuente
+  pasa más de 7 días sin una captura buena, `ingest` sale con 1 (el job `report` se pone en rojo; `update.yml`
+  no cambia). `ingest --only reference` corre solo eso. Primera captura real incluida (749 PEPs, 23 ciclos,
+  22 KB). 571 tests, 31 de 31 mutaciones detectadas con el árbol restaurado, Chrome sin violaciones de CSP
+  (20 combinaciones: portada, `/python/` y metodología en EN/ES, claro/oscuro, 1280/390 px; control positivo con 2
+  violaciones).
+- **PR #15 en producción** (verificado el 2026-11-30): † en `/es/year/2026/` y en la portada, metodología con el
+  enlace al blog de PyPI.
+- **Caída del 2026-08-25 explicada, mergeada** (PR #15, `9514c64`, 2026-11-26; sale con la corrida siguiente). Desde el
   2026-08-24 PyPI deja de contar los `.metadata` (PEP 658) y otros archivos que no son distribuciones
   ([blog de PyPI](https://blog.pypi.org/posts/2026-08-31-download-counts/)); no es retroactivo y el 24 ya mezcla
   las dos cuentas. La baja no es pareja entre paquetes, así que además del volumen afecta las cuotas.
@@ -84,8 +99,21 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario: commit y PR de la caída del 2026-08-25** con `build/caida-commit.txt` y `build/caida-pr.md`.
-      Antes, `git merge origin/main` (solo commits `data:`). Sale a producción con la corrida siguiente al merge.
+- [ ] **Usuario: revisar el texto de los destacados** (`catalog/python_highlights.yaml`), crear la rama y commitear
+      la Etapa 8a con `build/etapa-8a-commit.txt`; PR con `build/etapa-8a-pr.md`.
+- [ ] **Después del merge:** mirar `/python/` en producción y que la corrida diaria deje `data/runs/reference/*.json`
+      con `ok` en las dos fuentes.
+- [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
+      PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
+      "está en endoflife.date y no en python_releases.yaml".
+- [ ] **Etapa 8b (Descubrir repos):** detallar su diseño (abiertos en el documento: descripciones en la historia de
+      git, política de uso aceptable de GitHub, campos `is_template`/`mirror_url`, mitigación de contenido).
+- [ ] **Etapa 8c (releases recientes del catálogo):** diseño y cadencia.
+- [ ] **Octubre de 2027 (salida de 3.16): revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.**
+      Criterios en `docs/design/etapa-8-fuente-de-informacion.md` ("YAML contra endoflife.date"). Hasta entonces,
+      el YAML manda.
+- [ ] **Usuario:** borrar la rama mergeada: `git branch -d investigar-caida-2026-08-25` y
+      `git push origin --delete investigar-caida-2026-08-25`.
 - [ ] **Usuario, desde el 2027-01-08: cierre de 2026.** `uv run ecopy catalog refresh` → revisar `git diff
       catalog/top100.yaml` (categorizar en `libraries.yaml` lo que entre; si no, `Catalog.load` falla y con él
       `build`) → si hubo librerías nuevas, `uv run ecopy catalog starts` y revisar `series_start.yaml` →
@@ -118,12 +146,24 @@
 - [ ] Opcional: activar hooks de Claude Code copiando `.claude/settings.template.json` →
       `.claude/settings.json` (hoy los guards solo corren en Codex).
 
-### Ideas a futuro (pedidas por el usuario, sin fecha ni diseño)
-- [ ] **Más fuentes de datos, incluso con scraping.** A definir cuáles; revisar términos de uso y licencia de cada
-      sitio y sostener lo actual: procedencia por fila, atribución y nunca identidades de usuarios.
-- [ ] **Detalle de las mejoras de cada release de Python:** qué agrega cada versión (novedades y mejoras), junto a la
-      línea de tiempo actual (`catalog/python_releases.yaml` y `/python/`). El texto externo se sigue
-      tratando como no confiable: autoescape, sin `|safe`, sin Markdown externo.
+### Ideas para la próxima etapa (pedidas por el usuario el 2026-11-26, sin diseño)
+Objetivo que planteó el usuario: "la página todavía no funciona como una fuente de información de Python ni como
+fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de tuerca.
+- [ ] **1. Novedades de cada versión de Python** en `/python/`: qué agrega y mejora cada release, junto a la línea
+      de tiempo actual (`catalog/python_releases.yaml`). Ojo con los datos: el usuario dio de ejemplo "3.15 agrega
+      el match", pero `match` (PEP 634) llegó en 3.10; cada novedad necesita fuente (PEP o "What's New" de
+      docs.python.org). El texto externo se trata como no confiable: autoescape, sin `|safe`, sin Markdown externo.
+- [ ] **2. Última actualización visible.** Ya existe en el pie ("Última actualización: <fecha>", de
+      `SiteStatus.last_updated`, `_base.html:44`), pero pasa desapercibida. Falta decidir dónde mostrarla sin
+      molestar (p. ej. bajo el título de la portada) y si se muestra la fecha de la corrida o el último día con datos
+      (hoy difieren en 1 día).
+- [ ] **3. Nuevas fuentes de datos** (API, scraping u otras) para enriquecer releases y librerías. Revisar términos
+      de uso y licencia de cada sitio; sostener procedencia por fila, atribución y nunca identidades de usuarios.
+      Fuentes actuales: ClickPy, API JSON de PyPI, GitHub (`src/ecopy/sources/`).
+- [ ] **4. Sección de repos de GitHub escritos mayormente en Python** para descubrir repos interesantes (lenguaje
+      principal Python). Hoy solo se siguen los repos del catálogo (`catalog/repos.yaml`, estrellas semanales). El
+      presupuesto del `GITHUB_TOKEN` ya usa 18,4 de 25 min los lunes: una búsqueda nueva tiene que entrar ahí o en
+      otro horario.
 
 ## Key Decisions & Why
 - **Cambio de conteo de PyPI (2026-08-24) como corte de cuotas, aviso variante C (usuario, 2026-11-26).** Los datos
@@ -320,6 +360,11 @@
 - `docs/design/etapa-2-datos-completos.md` — diseño y evidencia de la Etapa 2.
 - `docs/design/etapa-3-vista-anual.md` — diseño y evidencia de la Etapa 3.
 - `docs/design/etapa-4-librerias-y-comparador.md` — diseño y evidencia de la Etapa 4.
+- `docs/design/etapa-8-fuente-de-informacion.md` — Etapa 8 (8a detallada; 8b y 8c de alto nivel), evidencia de
+  fuentes y cambios por revisión e implementación.
+- `catalog/python_highlights.yaml` — destacados curados por versión; `src/ecopy/python_info.py` arma la vista.
+- `src/ecopy/sources/peps.py`, `sources/endoflife.py`, `text.py` (`clean_text`) — fuentes de referencia.
+- `build/preview-etapa-8/` (ignorado) — vistas previas A/B/C de `/python/` y capturas finales.
 - `DESIGN.md`, `PRODUCT.md` — sistema visual y contexto para `impeccable`.
 - `build/preview-etapa-4/` (ignorado) — vistas previas de las tres direcciones visuales.
 - `data/frozen/year=YYYY/methodology=N.json` — años cerrados congelados (`ecopy freeze`).
@@ -553,3 +598,22 @@ La sesión del 16/11 había encontrado la causa (blog de PyPI), corregido la dis
 armado tres vistas previas en `build/preview-aviso/`, sin pasar al handoff. Hoy el usuario eligió la C: nota con †
 y marca en columnas, en la vista anual y en la portada, con TDD (5 tests de sitio). Producción verificada: CSS con
 versión, corridas diarias y dos de estrellas (18,4 min). Sin commit: lo hace el usuario.
+
+### 2026-11-26 (2) — PR #15 mergeado; ideas para la próxima etapa
+El usuario mergeó el PR #15 (`bdfaeec`). Pidió planificar cuatro ideas (novedades de cada versión de Python, fecha
+de actualización visible, nuevas fuentes, repos de GitHub en Python), anotadas en *Ideas para la próxima etapa*. La
+fecha de actualización ya está en el pie. Prompt de arranque en `build/proximo-prompt.md`.
+
+### 2026-11-27 — Etapa 8 planificada (sin código)
+Alcance cerrado con `grill-me`: 8a `/python/` (destacados curados 3.10–3.15 + PEPs + endoflife.date, "datos hasta"
+en la portada), 8b `/discover/` (búsqueda de GitHub, jueves), 8c releases del catálogo. Fuentes investigadas con
+evidencia (tabla en el diseño); libraries.io, RSS de PyPI y Hugging Face descartadas; OSV queda para una etapa de
+seguridad. `design-reviewer` pidió REVISE (bloqueante: `runs/reference-*.json` rompía `build`); cambios incorporados.
+Producción todavía sin el PR #15 a la hora de la sesión (sale con la corrida del 27).
+
+### 2026-11-30 — Etapa 8a implementada (sin commit)
+Diseño aprobado; revisión de octubre de 2027 fijada para decidir si endoflife.date pasa a mandar. TDD de punta a
+punta: `_Snapshot` en store (test de esquema de los 5 datasets actuales primero), adaptadores de PEPs y
+endoflife.date, `check_peps`/`check_cycles`, `ingest_reference` con presupuesto de 7 días, destacados en catalog,
+`python_view` puro, variante A elegida entre tres vistas previas y línea "Datos hasta" en la portada. Primera captura
+real versionada. 571 tests, 31/31 mutaciones, CSP limpia en 20 combinaciones. PR #15 confirmado en producción.

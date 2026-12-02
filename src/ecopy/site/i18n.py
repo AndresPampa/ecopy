@@ -67,7 +67,29 @@ TEXTS = {
         "top_libraries": "Most downloaded libraries",
         "in_domain": "Domain",
         "python_page_title": "Python releases",
-        "python_lead": "Every CPython minor version, with its release and end of support.",
+        "python_lead": (
+            "What each CPython version brings, how long it gets bug fixes and its latest patch."
+        ),
+        "phase_bugfix": "Bug fixes",
+        "phase_security": "Security fixes only",
+        "phase_supported": "Supported",
+        "phase_end_of_life": "End of life",
+        "phase_unknown": "Not published",
+        "released_on": "Released {date}",
+        "supported_until": "Supported until {date}",
+        "latest_patch": "Latest patch",
+        "in_development": "In development · may change",
+        "development_summary": "Accepted PEPs so far: {accepted} · drafts: {drafts}.",
+        "version_peps": "PEPs in this version ({n})",
+        "accepted_peps": "Accepted PEPs ({n})",
+        "pep_accepted": "Accepted",
+        "earlier_versions": "Earlier versions",
+        "python_sources": (
+            "PEPs: {peps} (CC0) · Lifecycle: {eol}{read}. Highlights written by eco-py from each "
+            "version's What's New."
+        ),
+        "python_read_on": " · read on {date}",
+        "data_through": "Data through {date}",
         "released": "Released",
         "end_of_support": "End of support",
         "support_supported": "Supported",
@@ -278,7 +300,30 @@ TEXTS = {
         "top_libraries": "Librerías más descargadas",
         "in_domain": "Dominio",
         "python_page_title": "Versiones de Python",
-        "python_lead": "Cada versión menor de CPython, con su lanzamiento y fin de soporte.",
+        "python_lead": (
+            "Qué trae cada versión de CPython, hasta cuándo recibe correcciones y cuál es su "
+            "último parche."
+        ),
+        "phase_bugfix": "Correcciones",
+        "phase_security": "Solo seguridad",
+        "phase_supported": "Con soporte",
+        "phase_end_of_life": "Sin soporte",
+        "phase_unknown": "No publicado",
+        "released_on": "Salió el {date}",
+        "supported_until": "Soporte hasta {date}",
+        "latest_patch": "Último parche",
+        "in_development": "En desarrollo · puede cambiar",
+        "development_summary": "PEPs aceptados hasta hoy: {accepted} · en borrador: {drafts}.",
+        "version_peps": "PEPs de esta versión ({n})",
+        "accepted_peps": "PEPs aceptados ({n})",
+        "pep_accepted": "Aceptado",
+        "earlier_versions": "Versiones anteriores",
+        "python_sources": (
+            "PEPs: {peps} (CC0) · Ciclo de vida: {eol}{read}. Destacados redactados por eco-py a "
+            "partir del What's New de cada versión."
+        ),
+        "python_read_on": " · consultados el {date}",
+        "data_through": "Datos hasta el {date}",
         "released": "Lanzamiento",
         "end_of_support": "Fin de soporte",
         "support_supported": "Con soporte",

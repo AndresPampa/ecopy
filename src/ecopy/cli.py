@@ -35,11 +35,23 @@ from ecopy.metrics import (
     taxonomy_view,
     year_view,
 )
-from ecopy.models import BrowseView, DailySeries, Problem, StarsView, YearView
-from ecopy.pipeline import REOBSERVE_DAYS, ingest, ingest_stars, validate_store
+from ecopy.models import BrowseView, DailySeries, Problem, PythonView, StarsView, YearView
+from ecopy.pipeline import (
+    REFERENCE_STALE_AFTER,
+    REOBSERVE_DAYS,
+    ingest,
+    ingest_reference,
+    ingest_stars,
+    last_good,
+    stale_sources,
+    validate_store,
+)
+from ecopy.python_info import python_view
 from ecopy.site import render_site
 from ecopy.sources.clickpy import ClickPy, SourceError
+from ecopy.sources.endoflife import EndOfLife
 from ecopy.sources.github import GitHub
+from ecopy.sources.peps import PepIndex
 from ecopy.sources.pypi import PyPI
 from ecopy.store import ImmutabilityError, Store
 
@@ -84,13 +96,17 @@ def _parse_headers(text: str) -> list[tuple[str, str]]:
     return [(name, value) for name, value in pairs]
 
 
+REFERENCE_TIMEOUT = 30
+"""Las fuentes de referencia responden en menos de un segundo: no esperar como a ClickPy."""
+
+
 @contextlib.contextmanager
-def _client(http: httpx.Client | None) -> Iterator[httpx.Client]:
+def _client(http: httpx.Client | None, timeout: float = 180) -> Iterator[httpx.Client]:
     """El cliente inyectado no se cierra: es de quien lo creó."""
     if http is not None:
         yield http
         return
-    with httpx.Client(timeout=180) as client:
+    with httpx.Client(timeout=timeout) as client:
         yield client
 
 
@@ -104,6 +120,17 @@ def _print_problems(problems: Sequence[Problem]) -> None:
 
 
 def _ingest(args: argparse.Namespace, http: httpx.Client | None, now: datetime) -> int:
+    """ClickPy y después, siempre, las fuentes de referencia. Con `--project` (un subconjunto,
+    para desarrollo) la referencia no corre; con `--only reference` corre sola."""
+    code = 0
+    if args.only != "reference":
+        code = _ingest_downloads(args, http, now)
+    if args.project:
+        return code
+    return max(code, _ingest_reference(args, http, now))
+
+
+def _ingest_downloads(args: argparse.Namespace, http: httpx.Client | None, now: datetime) -> int:
     projects = _projects(args)
     with _client(http) as client:
         report = ingest(
@@ -115,6 +142,36 @@ def _ingest(args: argparse.Namespace, http: httpx.Client | None, now: datetime) 
     for name, counts in report.datasets.items():
         print(f"{name}: {counts.new_rows} filas nuevas, {counts.revised_rows} corregidas")
     print(f"datos hasta {report.last_day}")
+    return 0
+
+
+def _ingest_reference(args: argparse.Namespace, http: httpx.Client | None, now: datetime) -> int:
+    """Una falla aislada es un aviso; más de `REFERENCE_STALE_AFTER` sin captura buena hace
+    fallar el paso, que en Actions sigue (`continue-on-error`) y pone en rojo el job `report`."""
+    expected = {
+        release.version: release.released
+        for release in Catalog.load(args.catalog).python_releases()
+        if release.end_of_life is not None
+    }
+    store = Store(args.data)
+    with _client(http, REFERENCE_TIMEOUT) as client:
+        report = ingest_reference(
+            PepIndex(client), EndOfLife(client), store, expected=expected, now=now
+        )
+    for name, outcome in report.sources.items():
+        if outcome.status == "ok":
+            print(f"{name}: {outcome.new_rows} filas nuevas, {outcome.revised_rows} corregidas")
+            continue
+        _print_problems(outcome.problems)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::warning title=Fuente de referencia::{name} falló; queda la captura anterior")
+    stale = stale_sources(store.reference_runs(), now=now)
+    if stale:
+        days = REFERENCE_STALE_AFTER.days
+        print(
+            f"ecopy: sin captura buena hace más de {days} días: {', '.join(stale)}", file=sys.stderr
+        )
+        return 1
     return 0
 
 
@@ -179,17 +236,38 @@ def _library_stars(store: Store, catalog: Catalog) -> dict[str, StarsView]:
     return views
 
 
-def _browse(pages, years, catalog: Catalog, as_of: date) -> BrowseView:
+def _warn(title: str, message: str) -> None:
+    print(f"ecopy: {message}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title={title}::{message}")
+
+
+def _python(store: Store, catalog: Catalog, today: date) -> PythonView:
+    view = python_view(
+        releases=catalog.python_releases(),
+        cycles=store.python_cycles(),
+        peps=store.peps(),
+        highlights=catalog.python_highlights(),
+        last_ok=last_good(store.reference_runs()),
+        today=today,
+    )
+    for warning in view.warnings:
+        _warn("Python", warning)
+    return view
+
+
+def _browse(pages, years, catalog: Catalog, as_of: date, python: PythonView) -> BrowseView:
     rows = library_rows(pages)
     return BrowseView(
         rows=rows,
         domains=taxonomy_view(years, rows, catalog),
         releases=releases_view(catalog.python_releases(), as_of=as_of),
         tags=catalog.tags(),
+        python=python,
     )
 
 
-def _build(args: argparse.Namespace) -> int:
+def _build(args: argparse.Namespace, today: date) -> int:
     projects = _projects(args)
     store = Store(args.data)
     series = store.daily_downloads(projects)
@@ -218,7 +296,9 @@ def _build(args: argparse.Namespace) -> int:
         for project, days in sorted(series.items())
     ]
     labels = catalog.labels() if catalog else {}
-    browse = _browse(pages, years, catalog, as_of) if catalog else None
+    browse = (
+        _browse(pages, years, catalog, as_of, _python(store, catalog, today)) if catalog else None
+    )
     render_site(
         pages,
         args.out,
@@ -226,6 +306,7 @@ def _build(args: argparse.Namespace) -> int:
         years=years,
         labels=labels,
         browse=browse,
+        as_of=as_of,
     )
     print(f"sitio en {args.out}: {len(pages)} fichas y {len(years)} años")
     return 0
@@ -350,6 +431,11 @@ def _parser() -> argparse.ArgumentParser:
     ingest_command = commands.add_parser("ingest", help="trae datos de ClickPy al store")
     data_options(ingest_command)
     ingest_command.add_argument("--reobserve-days", type=int, default=REOBSERVE_DAYS)
+    ingest_command.add_argument(
+        "--only",
+        choices=["reference"],
+        help="solo PEPs y ciclos de Python, sin ClickPy ni registro de corrida del sitio",
+    )
 
     data_options(commands.add_parser("validate", help="revisa los últimos días guardados"))
 
@@ -404,7 +490,7 @@ def main(
         if args.command == "validate":
             return _validate(args, now())
         if args.command == "build":
-            return _build(args)
+            return _build(args, now().date())
         if args.command == "freeze":
             return _freeze(args)
         if args.command == "stars":
