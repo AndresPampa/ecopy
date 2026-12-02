@@ -15,6 +15,7 @@ from ecopy.models import (
     DevelopmentVersion,
     DomainPage,
     DomainShare,
+    GuideView,
     HighlightItem,
     LibraryRow,
     LibraryView,
@@ -697,3 +698,46 @@ def test_the_methodology_names_the_new_python_sources(tmp_path):
 
     assert "peps.python.org" in english and "never authors" in english
     assert "nunca autores" in spanish and "manda el catálogo" in spanish
+
+
+def test_the_methodology_says_who_writes_the_library_guides(tmp_path):
+    build(tmp_path)
+
+    assert "written by eco-py" in read(tmp_path, "methodology")
+    assert "las redacta eco-py" in read(tmp_path, "methodology", "es")
+
+
+GUIDE = GuideView(
+    use={"en": "Build HTTP APIs.", "es": "Construir APIs HTTP."},
+    solves={"en": "Validating by hand.", "es": "Validar a mano."},
+    why={"en": "Types become docs.", "es": "Los tipos son la documentación."},
+    example='if n < 3:\n    print("<b>")',
+    docs="https://fastapi.tiangolo.com/",
+)
+
+
+def test_the_library_page_explains_the_library_in_each_language(tmp_path):
+    build(tmp_path, pages=[view(guide=GUIDE)])
+
+    english, spanish = read(tmp_path, "library/fastapi"), read(tmp_path, "library/fastapi", "es")
+
+    assert "What it is for" in english and "Build HTTP APIs." in english
+    assert "Para qué sirve" in spanish and "Construir APIs HTTP." in spanish
+    assert "Validar a mano." in spanish and "Los tipos son la documentación." in spanish
+    assert 'href="https://fastapi.tiangolo.com/" rel="noopener noreferrer"' in spanish
+
+
+def test_the_example_is_shown_as_escaped_code_that_is_not_translated(tmp_path):
+    build(tmp_path, pages=[view(guide=GUIDE)])
+
+    html = read(tmp_path, "library/fastapi", "es")
+
+    code = "if n &lt; 3:\n    print(&#34;&lt;b&gt;&#34;)"
+    assert f'<code lang="en" translate="no">{code}</code>' in html
+    assert "<b>" not in html
+
+
+def test_a_library_without_guide_has_no_guide_section(tmp_path):
+    build(tmp_path)
+
+    assert 'class="guide"' not in read(tmp_path, "library/fastapi")

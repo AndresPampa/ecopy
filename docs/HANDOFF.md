@@ -1,12 +1,28 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-11-30 · branch: Etapa 8a lista en el working tree de `main`, sin commit (el usuario crea
-> `etapa-8a-python`, commitea y abre el PR). El bot suma commits `data:` a diario: `git pull` antes de trabajar ·
+> Last updated: 2026-12-01 · branch: guías de librerías listas en el working tree de `main`, sin commit (el
+> usuario crea `guias-librerias`, commitea y abre el PR). El bot suma commits `data:` a diario: `git pull` antes de trabajar ·
 > sitio: https://ecopy.pages.dev ·
 > remoto `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Etapa 8a lista, sin commit** (2026-11-30). Diseño aprobado: `docs/design/etapa-8-fuente-de-informacion.md`
+- **Guías de librerías listas, sin commit** (2026-12-01). Pedido del usuario antes de seguir con 8b: la ficha
+  explica para qué se usa la librería, qué resuelve, por qué conviene y muestra un ejemplo mínimo, con enlace a la
+  documentación oficial. Contenido curado en `catalog/library_guides.yaml` (31 guías: requests, httpx, aiohttp,
+  fastapi, django, flask, uvicorn, pydantic, attrs, sqlalchemy, alembic, numpy, pandas, polars, pyarrow,
+  matplotlib, scikit-learn, torch, pytest, mypy, click, typer, rich, tqdm, jinja2, pyyaml, beautifulsoup4,
+  pillow, boto3, celery, python-dateutil). `Catalog.load` valida: proyecto del catálogo, una guía por proyecto,
+  `use`/`solves`/`why` EN+ES en texto plano de hasta 240, `example` que parsee con `ast` (≤ 20 líneas de ≤ 79,
+  sin tabs) y `docs` https simple. `Catalog.guide(project)` → `metrics.library_view` lo pasa como
+  `LibraryView.guide` (`GuideView`) → `library.html` dibuja la sección entre la cabecera y los datos, con
+  `<pre tabindex="0"><code lang="en" translate="no">` (autoescape; sin resaltado de sintaxis, la CSP no cambia).
+  Las librerías sin guía no muestran nada. Metodología EN/ES con un párrafo. Verificado: 18 de los 31 ejemplos
+  corridos en entornos aislados (`uv run --with`; mypy da el error que dice el comentario); los de red, servidores,
+  AWS, Celery, Pillow y torch solo se parsean. Los 31 enlaces de documentación responden 200 (uvicorn se mudó a
+  `uvicorn.dev`). 592 tests, 13 de 13 mutaciones, Chrome sin violaciones de CSP en 16 combinaciones (requests,
+  sqlalchemy, flask y metodología; claro/oscuro; 1280/390 px) con control positivo. Capturas en
+  `build/preview-guias/`. No se pasó por `impeccable` ni se mostraron opciones: sigue el estilo de las fichas.
+- **Etapa 8a mergeada** (PR #16, `974fd39`, 2026-12-01). Diseño aprobado: `docs/design/etapa-8-fuente-de-informacion.md`
   (alcance con `grill-me`, revisado por `design-reviewer`; los cambios durante la implementación están al
   principio del documento). `/python/` muestra, por versión, destacados curados con su fuente
   (`catalog/python_highlights.yaml`, 23 para 3.10–3.15; cada PEP citado se verifica contra el índice real), los
@@ -99,10 +115,14 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario: revisar el texto de los destacados** (`catalog/python_highlights.yaml`), crear la rama y commitear
-      la Etapa 8a con `build/etapa-8a-commit.txt`; PR con `build/etapa-8a-pr.md`.
-- [ ] **Después del merge:** mirar `/python/` en producción y que la corrida diaria deje `data/runs/reference/*.json`
-      con `ok` en las dos fuentes.
+- [ ] **Usuario: revisar los textos de `catalog/library_guides.yaml`**, crear la rama `guias-librerias` y commitear
+      con `build/guias-librerias-commit.txt`; PR con `build/guias-librerias-pr.md`.
+- [ ] **Guías: decidir cobertura.** Hoy 31 de 500. Opciones: seguir por el top 100 del año en tandas de ~30
+      (cada tanda revisada por el usuario), o dejarlas solo para las librerías más visitadas. Si se quiere
+      resaltado de sintaxis, hacerlo en el build (p. ej. Pygments a HTML con clases + CSS), nunca con JS.
+- [ ] **Después del merge del PR #16:** mirar `/python/` en producción y que la corrida diaria deje
+      `data/runs/reference/*.json` con `ok` en las dos fuentes.
+- [ ] **Usuario:** borrar la rama mergeada `etapa-8a-python` (local y remota).
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
@@ -362,6 +382,8 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
 - `docs/design/etapa-4-librerias-y-comparador.md` — diseño y evidencia de la Etapa 4.
 - `docs/design/etapa-8-fuente-de-informacion.md` — Etapa 8 (8a detallada; 8b y 8c de alto nivel), evidencia de
   fuentes y cambios por revisión e implementación.
+- `catalog/library_guides.yaml` — guías curadas de las fichas (para qué sirve, ejemplo, docs); se validan en
+  `catalog.py` (`_read_guides`) y se dibujan en `library.html`. `build/preview-guias/` (ignorado): capturas.
 - `catalog/python_highlights.yaml` — destacados curados por versión; `src/ecopy/python_info.py` arma la vista.
 - `src/ecopy/sources/peps.py`, `sources/endoflife.py`, `text.py` (`clean_text`) — fuentes de referencia.
 - `build/preview-etapa-8/` (ignorado) — vistas previas A/B/C de `/python/` y capturas finales.
@@ -617,3 +639,10 @@ punta: `_Snapshot` en store (test de esquema de los 5 datasets actuales primero)
 endoflife.date, `check_peps`/`check_cycles`, `ingest_reference` con presupuesto de 7 días, destacados en catalog,
 `python_view` puro, variante A elegida entre tres vistas previas y línea "Datos hasta" en la portada. Primera captura
 real versionada. 571 tests, 31/31 mutaciones, CSP limpia en 20 combinaciones. PR #15 confirmado en producción.
+
+### 2026-12-01 — Guías de librerías (sin commit)
+El usuario mergeó el PR #16 (Etapa 8a) y pidió, antes de seguir con 8b, que las fichas expliquen cada librería:
+para qué se usa, qué resuelve, por qué sirve y un ejemplo orientativo. TDD: `LibraryGuide` y validación en
+catalog, `GuideView` en la vista, sección en `library.html`, i18n y metodología. 31 guías redactadas por el agente
+(pendientes de revisión del usuario). 592 tests, 13/13 mutaciones, CSP limpia. Prompt de la próxima sesión en
+`build/proximo-prompt.md`.

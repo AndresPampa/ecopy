@@ -25,10 +25,10 @@
 - ✅ **Etapa 5 — Publicación del MVP:** EN/ES completo, metodología, CSP/`_headers`, accesibilidad,
   GitHub Actions (cron diario) y despliegue en https://ecopy.pages.dev.
 - [ ] **Usuario, desde el 2027-01-08:** cierre de 2026 (`catalog refresh` → revisar diff → `freeze` → commit).
-- 🚧 **Etapa 8a — `/python/` como fuente de información** (rama `etapa-8a-python`; diseño
-  `docs/design/etapa-8-fuente-de-informacion.md`): destacados curados 3.10–3.15 con su fuente, PEPs y ciclos de
-  endoflife.date en la ingesta diaria (`ingest --only reference` para correrla sola), fase y último parche, versión
-  en desarrollo, "Datos hasta" en la portada y metodología con las fuentes nuevas.
+- 🚧 **Guías de librerías** (rama `guias-librerias`): sección "Para qué sirve" en la ficha, con para qué se usa,
+  qué resuelve, por qué conviene, un ejemplo mínimo y el enlace a la documentación oficial. Curadas en
+  `catalog/library_guides.yaml` (31 de las más conocidas); `Catalog.load` valida texto plano, largo, que el ejemplo
+  sea Python válido (20 × 79 como máximo) y enlaces https. Ampliar la cobertura es trabajo continuo.
 - 📋 **Etapa 8b — Descubrir repos:** búsqueda semanal de GitHub (Python, creados en 90 días, por estrellas), página
   `/discover/` y bloque en la portada. Diseño de alto nivel en el mismo documento.
 - 📋 **Etapa 8c — Releases recientes del catálogo** (API JSON de PyPI; cadencia a decidir).
@@ -36,6 +36,10 @@
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
+
+- ✅ **Etapa 8a — `/python/` como fuente de información** (PR #16, 2026-12-01): destacados curados 3.10–3.15 con su
+  fuente, PEPs y ciclos de endoflife.date en la ingesta diaria (`ingest --only reference`), fase y último parche,
+  versión en desarrollo, "Datos hasta" en la portada. Diseño en `docs/design/etapa-8-fuente-de-informacion.md`.
 
 - ✅ **Caída del 2026-08-25 explicada** (PR #15, 2026-11-26): era el cambio de conteo de PyPI (deja de contar los
   `.metadata`); metodología con la causa y † en las cuotas de 2026, en los movers de 2027 y en la portada.

@@ -1,0 +1,701 @@
+# Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
+# conviene y un ejemplo mínimo. Borrador redactado por el agente (2026-12-01), para revisar.
+# Reglas (las valida `Catalog.load`):
+# - `project` tiene que estar en libraries.yaml; una guía por proyecto.
+# - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
+# - `example`: Python válido (se parsea), hasta 20 líneas de 79 caracteres, sin tabulaciones.
+#   Orientativo: muestra la idea, no reemplaza la documentación.
+# - `docs` (opcional): enlace https a la documentación oficial.
+guides:
+  - project: requests
+    use:
+      en: Making HTTP requests from scripts and services with a simple API.
+      es: Hacer pedidos HTTP desde scripts y servicios con una API simple.
+    solves:
+      en: The verbosity of urllib for everyday tasks such as JSON, headers, auth and sessions.
+      es: Lo engorroso de urllib para lo cotidiano, como JSON, encabezados, autenticación y sesiones.
+    why:
+      en: It reads like plain English, is extremely well documented and almost every tutorial uses it.
+      es: Se lee casi como texto, está muy bien documentada y casi todos los tutoriales la usan.
+    example: |
+      import requests
+
+      response = requests.get(
+          "https://api.github.com/repos/python/cpython", timeout=10
+      )
+      response.raise_for_status()
+      print(response.json()["stargazers_count"])
+    docs: https://requests.readthedocs.io/
+
+  - project: httpx
+    use:
+      en: HTTP client for synchronous and asynchronous code, with HTTP/2 support.
+      es: Cliente HTTP para código sincrónico y asincrónico, con soporte de HTTP/2.
+    solves:
+      en: Having to choose different libraries for sync and async code, and testing without a network.
+      es: Tener que elegir librerías distintas para código sincrónico y asincrónico, y probar sin red.
+    why:
+      en: Its API is close to requests, it enforces timeouts by default and ships a mock transport for tests.
+      es: Su API se parece a la de requests, trae timeouts por defecto y un transporte simulado para tests.
+    example: |
+      import asyncio
+
+      import httpx
+
+
+      async def main():
+          async with httpx.AsyncClient(timeout=10) as client:
+              response = await client.get("https://pypi.org/pypi/httpx/json")
+              print(response.json()["info"]["version"])
+
+
+      asyncio.run(main())
+    docs: https://www.python-httpx.org/
+
+  - project: aiohttp
+    use:
+      en: Asynchronous HTTP client and server built on asyncio.
+      es: Cliente y servidor HTTP asincrónicos sobre asyncio.
+    solves:
+      en: Handling many simultaneous connections without one thread per request.
+      es: Atender muchas conexiones a la vez sin un hilo por pedido.
+    why:
+      en: It is mature, fast and covers websockets as well as plain HTTP.
+      es: Es madura, rápida y cubre websockets además de HTTP.
+    example: |
+      import asyncio
+
+      import aiohttp
+
+
+      async def main():
+          async with aiohttp.ClientSession() as session:
+              async with session.get("https://pypi.org/simple/") as response:
+                  print(response.status)
+
+
+      asyncio.run(main())
+    docs: https://docs.aiohttp.org/
+
+  - project: fastapi
+    use:
+      en: Building web APIs from type-annotated Python functions.
+      es: Construir APIs web a partir de funciones de Python con anotaciones de tipo.
+    solves:
+      en: Writing request validation, serialization and API documentation by hand.
+      es: Escribir a mano la validación de pedidos, la serialización y la documentación de la API.
+    why:
+      en: Type hints become validation and an interactive OpenAPI page for free, with async support.
+      es: Las anotaciones de tipo se vuelven validación y una página OpenAPI interactiva, con soporte async.
+    example: |
+      from fastapi import FastAPI
+
+      app = FastAPI()
+
+
+      @app.get("/items/{item_id}")
+      def read_item(item_id: int, q: str | None = None):
+          return {"item_id": item_id, "q": q}
+
+      # Se sirve con: uvicorn main:app --reload
+    docs: https://fastapi.tiangolo.com/
+
+  - project: django
+    use:
+      en: Full web framework with ORM, admin, authentication, forms and templates.
+      es: Framework web completo con ORM, panel de administración, autenticación, formularios y plantillas.
+    solves:
+      en: Assembling and securing all the pieces of a database-backed website by yourself.
+      es: Tener que armar y asegurar por cuenta propia todas las piezas de un sitio con base de datos.
+    why:
+      en: Batteries included, secure defaults and two decades of documentation and packages.
+      es: Trae casi todo incluido, con valores seguros por defecto y dos décadas de documentación y paquetes.
+    example: |
+      # models.py: Django crea la tabla, las migraciones y el admin
+      from django.db import models
+
+
+      class Article(models.Model):
+          title = models.CharField(max_length=200)
+          published = models.DateField()
+
+          def __str__(self):
+              return self.title
+    docs: https://docs.djangoproject.com/
+
+  - project: flask
+    use:
+      en: Small web applications and APIs with a minimal core you extend as needed.
+      es: Aplicaciones web y APIs chicas, con un núcleo mínimo que se extiende según haga falta.
+    solves:
+      en: Getting an HTTP endpoint running without adopting a large framework.
+      es: Levantar un endpoint HTTP sin adoptar un framework grande.
+    why:
+      en: Few concepts to learn, explicit code and a large ecosystem of extensions.
+      es: Pocos conceptos para aprender, código explícito y un ecosistema grande de extensiones.
+    example: |
+      from flask import Flask
+
+      app = Flask(__name__)
+
+
+      @app.route("/hello/<name>")
+      def hello(name):
+          return {"message": f"Hello, {name}"}
+
+      # Se sirve con: flask --app main run
+    docs: https://flask.palletsprojects.com/
+
+  - project: uvicorn
+    use:
+      en: Running ASGI applications such as FastAPI or Starlette in development and production.
+      es: Correr aplicaciones ASGI, como FastAPI o Starlette, en desarrollo y en producción.
+    solves:
+      en: Asynchronous frameworks need a server that speaks ASGI; WSGI servers cannot run them.
+      es: Los frameworks asincrónicos necesitan un servidor que hable ASGI; los servidores WSGI no los corren.
+    why:
+      en: It is fast, light, reloads on code changes and is the default choice in the FastAPI docs.
+      es: Es rápido, liviano, se recarga al cambiar el código y es la opción por defecto en la documentación de FastAPI.
+    example: |
+      import uvicorn
+
+
+      async def app(scope, receive, send):
+          await send({"type": "http.response.start", "status": 200,
+                      "headers": [(b"content-type", b"text/plain")]})
+          await send({"type": "http.response.body", "body": b"Hello"})
+
+
+      if __name__ == "__main__":
+          uvicorn.run(app, host="127.0.0.1", port=8000)
+    docs: https://uvicorn.dev/
+
+  - project: pydantic
+    use:
+      en: Validating and parsing data into typed Python objects.
+      es: Validar y convertir datos en objetos de Python con tipos.
+    solves:
+      en: Hand-written checks for JSON, configuration or forms that drift from the real types.
+      es: Los chequeos escritos a mano para JSON, configuración o formularios que se desfasan de los tipos reales.
+    why:
+      en: Declare the shape once with type hints and get validation, clear errors and JSON Schema.
+      es: Se declara la forma una vez con anotaciones y se obtiene validación, errores claros y JSON Schema.
+    example: |
+      from pydantic import BaseModel, ValidationError
+
+
+      class User(BaseModel):
+          name: str
+          age: int
+
+
+      print(User.model_validate({"name": "Ada", "age": "36"}))  # age=36
+      try:
+          User(name="Ada", age="old")
+      except ValidationError as error:
+          print(error.error_count(), "error")
+    docs: https://docs.pydantic.dev/
+
+  - project: attrs
+    use:
+      en: Defining classes that mainly hold data, with less boilerplate.
+      es: Definir clases que sobre todo guardan datos, con menos código repetido.
+    solves:
+      en: Writing __init__, __repr__, __eq__ and validators by hand for every class.
+      es: Escribir a mano __init__, __repr__, __eq__ y validadores para cada clase.
+    why:
+      en: It inspired dataclasses and still adds validators, converters and slotted classes.
+      es: Inspiró a dataclasses y además suma validadores, conversores y clases con slots.
+    example: |
+      from attrs import define, field
+
+
+      @define
+      class Point:
+          x: float = field(converter=float)
+          y: float = field(converter=float)
+
+
+      print(Point("1", 2))  # Point(x=1.0, y=2.0)
+    docs: https://www.attrs.org/
+
+  - project: sqlalchemy
+    use:
+      en: Working with relational databases from Python, with a SQL toolkit and an ORM.
+      es: Trabajar con bases de datos relacionales desde Python, con un kit de SQL y un ORM.
+    solves:
+      en: Writing database-specific SQL strings and mapping rows to objects by hand.
+      es: Escribir SQL atado a cada motor y pasar filas a objetos a mano.
+    why:
+      en: One API for PostgreSQL, MySQL, SQLite and more, with control over the SQL it emits.
+      es: Una sola API para PostgreSQL, MySQL, SQLite y más, con control sobre el SQL que genera.
+    example: |
+      from sqlalchemy import create_engine, select
+      from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+
+      class Base(DeclarativeBase):
+          pass
+
+
+      class User(Base):
+          __tablename__ = "users"
+          id: Mapped[int] = mapped_column(primary_key=True)
+          name: Mapped[str]
+
+
+      engine = create_engine("sqlite://")
+      Base.metadata.create_all(engine)
+      with Session(engine) as session:
+          session.add(User(name="Ada"))
+          print(session.scalars(select(User.name)).all())
+    docs: https://docs.sqlalchemy.org/
+
+  - project: alembic
+    use:
+      en: Versioned schema migrations for databases used through SQLAlchemy.
+      es: Migraciones versionadas del esquema de bases de datos que se usan con SQLAlchemy.
+    solves:
+      en: Changing tables in production by hand and losing track of which change ran where.
+      es: Cambiar tablas en producción a mano y perder la cuenta de qué cambio se aplicó en cada lugar.
+    why:
+      en: Migrations live in the repo, can be generated from models and can be rolled back.
+      es: Las migraciones viven en el repo, se pueden generar a partir de los modelos y se pueden revertir.
+    example: |
+      # versions/1a2b_add_email.py, creado con: alembic revision -m "add email"
+      import sqlalchemy as sa
+      from alembic import op
+
+      revision = "1a2b"
+      down_revision = None
+
+
+      def upgrade():
+          op.add_column("users", sa.Column("email", sa.String(255)))
+
+
+      def downgrade():
+          op.drop_column("users", "email")
+    docs: https://alembic.sqlalchemy.org/
+
+  - project: numpy
+    use:
+      en: Fast numerical arrays and the math on them; the base of scientific Python.
+      es: Arreglos numéricos rápidos y las cuentas sobre ellos; la base del Python científico.
+    solves:
+      en: Python loops over millions of numbers are slow and memory hungry.
+      es: Los bucles de Python sobre millones de números son lentos y gastan mucha memoria.
+    why:
+      en: Vectorized operations run in compiled code, and pandas, SciPy and scikit-learn build on it.
+      es: Las operaciones vectorizadas corren en código compilado, y pandas, SciPy y scikit-learn se apoyan en ella.
+    example: |
+      import numpy as np
+
+      prices = np.array([10.0, 12.5, 9.0, 14.0])
+      print(prices.mean(), prices.max())
+      print(prices * 1.21)  # a todo el arreglo, sin bucle
+      print(prices[prices > 10])  # filtro por condición
+    docs: https://numpy.org/doc/stable/
+
+  - project: pandas
+    use:
+      en: Loading, cleaning, transforming and summarizing tabular data.
+      es: Cargar, limpiar, transformar y resumir datos en tablas.
+    solves:
+      en: Spreadsheet work that does not scale or repeat, and hand-written loops over rows.
+      es: El trabajo en planillas que no escala ni se repite, y los bucles escritos a mano sobre filas.
+    why:
+      en: DataFrames read CSV, Excel, SQL and Parquet, and group, join and reshape in one line.
+      es: Los DataFrames leen CSV, Excel, SQL y Parquet, y agrupan, cruzan y reorganizan en una línea.
+    example: |
+      import pandas as pd
+
+      sales = pd.DataFrame({
+          "city": ["Lima", "Quito", "Lima", "Bogotá"],
+          "amount": [120, 80, 45, 200],
+      })
+      print(sales.groupby("city")["amount"].sum().sort_values())
+    docs: https://pandas.pydata.org/docs/
+
+  - project: polars
+    use:
+      en: DataFrames for analysis with a fast, multi-threaded engine written in Rust.
+      es: DataFrames para análisis con un motor rápido y multihilo escrito en Rust.
+    solves:
+      en: Slow or memory-hungry pipelines over large tables.
+      es: Procesos lentos o que gastan mucha memoria sobre tablas grandes.
+    why:
+      en: Lazy queries are optimized before running, use every core and read only what they need.
+      es: Las consultas diferidas se optimizan antes de correr, usan todos los núcleos y leen solo lo necesario.
+    example: |
+      import polars as pl
+
+      sales = pl.DataFrame({
+          "city": ["Lima", "Quito", "Lima"],
+          "amount": [120, 80, 45],
+      })
+      print(sales.group_by("city").agg(pl.col("amount").sum()))
+    docs: https://docs.pola.rs/
+
+  - project: pyarrow
+    use:
+      en: Columnar data in memory and on disk, including Parquet files.
+      es: Datos en columnas en memoria y en disco, incluidos los archivos Parquet.
+    solves:
+      en: Copying and converting data between tools, and slow text formats such as CSV.
+      es: Copiar y convertir datos entre herramientas, y los formatos de texto lentos como CSV.
+    why:
+      en: Apache Arrow is the shared format behind pandas, Polars, DuckDB and Spark.
+      es: Apache Arrow es el formato que comparten pandas, Polars, DuckDB y Spark.
+    example: |
+      import pyarrow as pa
+      import pyarrow.parquet as pq
+
+      table = pa.table({"year": [2024, 2025], "downloads": [10, 25]})
+      pq.write_table(table, "downloads.parquet")
+      print(pq.read_table("downloads.parquet").to_pylist())
+    docs: https://arrow.apache.org/docs/python/
+
+  - project: matplotlib
+    use:
+      en: Static, animated and interactive charts, from quick plots to publication figures.
+      es: Gráficos estáticos, animados e interactivos, desde un vistazo rápido hasta figuras para publicar.
+    solves:
+      en: Turning numbers into a picture you can tune down to every axis and label.
+      es: Convertir números en una imagen que se puede ajustar hasta el último eje y etiqueta.
+    why:
+      en: It is the reference plotting library; pandas and seaborn draw with it.
+      es: Es la librería de gráficos de referencia; pandas y seaborn dibujan con ella.
+    example: |
+      import matplotlib.pyplot as plt
+
+      years = [2021, 2022, 2023, 2024]
+      users = [3, 5, 8, 13]
+      fig, ax = plt.subplots()
+      ax.plot(years, users, marker="o")
+      ax.set(xlabel="Year", ylabel="Users (millions)")
+      fig.savefig("users.png")
+    docs: https://matplotlib.org/stable/
+
+  - project: scikit-learn
+    use:
+      en: Classic machine learning, such as classification, regression, clustering and evaluation.
+      es: Aprendizaje automático clásico, como clasificación, regresión, agrupamiento y evaluación.
+    solves:
+      en: Implementing and comparing algorithms, preprocessing and validation by hand.
+      es: Implementar y comparar algoritmos, preprocesamiento y validación a mano.
+    why:
+      en: Every model shares the same fit and predict interface, with solid defaults and docs.
+      es: Todos los modelos comparten la misma interfaz fit y predict, con buenos valores por defecto y documentación.
+    example: |
+      from sklearn.datasets import load_iris
+      from sklearn.ensemble import RandomForestClassifier
+      from sklearn.model_selection import train_test_split
+
+      X, y = load_iris(return_X_y=True)
+      X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+      model = RandomForestClassifier(random_state=0).fit(X_train, y_train)
+      print(f"accuracy: {model.score(X_test, y_test):.2f}")
+    docs: https://scikit-learn.org/stable/
+
+  - project: torch
+    use:
+      en: Deep learning with tensors on CPU or GPU and automatic differentiation (PyTorch).
+      es: Aprendizaje profundo con tensores en CPU o GPU y derivación automática (PyTorch).
+    solves:
+      en: Computing gradients by hand and moving heavy math to accelerators.
+      es: Calcular gradientes a mano y llevar las cuentas pesadas a aceleradores.
+    why:
+      en: Models are plain Python code, easy to debug, and most current research is published with it.
+      es: Los modelos son código Python común, fácil de depurar, y la mayor parte de la investigación actual se publica con él.
+    example: |
+      import torch
+
+      x = torch.tensor([1.0, 2.0, 3.0], requires_grad=True)
+      loss = (x ** 2).sum()
+      loss.backward()
+      print(x.grad)  # tensor([2., 4., 6.])
+      device = "cuda" if torch.cuda.is_available() else "cpu"
+      print(x.detach().to(device))
+    docs: https://pytorch.org/docs/stable/
+
+  - project: pytest
+    use:
+      en: Writing and running tests, from small units to whole applications.
+      es: Escribir y correr tests, desde unidades chicas hasta aplicaciones enteras.
+    solves:
+      en: The boilerplate of unittest classes and unclear messages when a check fails.
+      es: El código repetido de las clases de unittest y los mensajes poco claros cuando falla un chequeo.
+    why:
+      en: Tests are plain functions with assert, fixtures share setup and there are plugins for everything.
+      es: Los tests son funciones comunes con assert, los fixtures comparten la preparación y hay plugins para todo.
+    example: |
+      # test_math.py; se corre con: pytest
+      import pytest
+
+
+      def add(a, b):
+          return a + b
+
+
+      @pytest.mark.parametrize(("a", "b", "total"), [(1, 2, 3), (-1, 1, 0)])
+      def test_add(a, b, total):
+          assert add(a, b) == total
+    docs: https://docs.pytest.org/
+
+  - project: mypy
+    use:
+      en: Checking type annotations statically, before the code runs.
+      es: Verificar las anotaciones de tipo de forma estática, antes de correr el código.
+    solves:
+      en: Type errors such as a possible None or a wrong argument that only show up in production.
+      es: Errores de tipo, como un None posible o un argumento equivocado, que solo aparecen en producción.
+    why:
+      en: It is the reference type checker, can be adopted gradually and runs well in CI.
+      es: Es el verificador de tipos de referencia, se adopta de a poco y corre bien en CI.
+    example: |
+      # Se revisa con: mypy app.py
+      def greet(name: str) -> str:
+          return "Hello, " + name
+
+
+      def find(users: dict[int, str], user_id: int) -> str | None:
+          return users.get(user_id)
+
+
+      greet(find({1: "Ada"}, 1))
+      # error: Argument 1 to "greet" has incompatible type "str | None"
+    docs: https://mypy.readthedocs.io/
+
+  - project: click
+    use:
+      en: Building command line programs with options, arguments and subcommands.
+      es: Construir programas de línea de comandos con opciones, argumentos y subcomandos.
+    solves:
+      en: Writing argument parsing, help text and input validation by hand.
+      es: Escribir a mano el análisis de argumentos, la ayuda y la validación de la entrada.
+    why:
+      en: Decorators keep each command readable, and it includes a test runner for CLIs.
+      es: Los decoradores dejan cada comando legible, y trae un ejecutor para probar la CLI.
+    example: |
+      import click
+
+
+      @click.command()
+      @click.option("--count", default=1, help="Number of greetings.")
+      @click.argument("name")
+      def hello(count, name):
+          for _ in range(count):
+              click.echo(f"Hello, {name}!")
+
+
+      if __name__ == "__main__":
+          hello()
+    docs: https://click.palletsprojects.com/
+
+  - project: typer
+    use:
+      en: Command line programs built from type-annotated functions, on top of Click.
+      es: Programas de línea de comandos a partir de funciones con anotaciones de tipo, sobre Click.
+    solves:
+      en: Declaring every option twice, once in the parser and once in the function.
+      es: Declarar cada opción dos veces, una en el analizador y otra en la función.
+    why:
+      en: The function signature is the CLI, with help, completion and validation included.
+      es: La firma de la función es la CLI, con ayuda, autocompletado y validación incluidos.
+    example: |
+      import typer
+
+
+      def main(name: str, count: int = 1):
+          for _ in range(count):
+              print(f"Hello, {name}!")
+
+
+      if __name__ == "__main__":
+          typer.run(main)  # python app.py Ada --count 2
+    docs: https://typer.tiangolo.com/
+
+  - project: rich
+    use:
+      en: Rich terminal output, such as color, tables, progress bars, tracebacks and Markdown.
+      es: Salida enriquecida en la terminal, como color, tablas, barras de progreso, tracebacks y Markdown.
+    solves:
+      en: Plain, hard-to-read console output and escape codes written by hand.
+      es: La salida de consola plana y difícil de leer, y los códigos de escape escritos a mano.
+    why:
+      en: It looks good with little code and degrades cleanly when the output is not a terminal.
+      es: Se ve bien con poco código y se degrada sin problemas cuando la salida no es una terminal.
+    example: |
+      from rich.console import Console
+      from rich.table import Table
+
+      table = Table(title="Downloads")
+      table.add_column("Package")
+      table.add_column("Month", justify="right")
+      table.add_row("requests", "1.2 B")
+      table.add_row("rich", "300 M")
+      Console().print(table)
+    docs: https://rich.readthedocs.io/
+
+  - project: tqdm
+    use:
+      en: Progress bars for loops and long tasks, in the terminal or in notebooks.
+      es: Barras de progreso para bucles y tareas largas, en la terminal o en notebooks.
+    solves:
+      en: Not knowing how far along a long job is or how much time it has left.
+      es: No saber cuánto avanzó un trabajo largo ni cuánto le falta.
+    why:
+      en: Wrapping any iterable is enough, and the overhead is tiny.
+      es: Alcanza con envolver cualquier iterable, y casi no agrega costo.
+    example: |
+      import time
+
+      from tqdm import tqdm
+
+      for _ in tqdm(range(100), desc="Processing"):
+          time.sleep(0.01)
+    docs: https://tqdm.github.io/
+
+  - project: jinja2
+    use:
+      en: Rendering text from templates, such as HTML pages, emails or configuration files.
+      es: Generar texto a partir de plantillas, como páginas HTML, correos o archivos de configuración.
+    solves:
+      en: Building output by concatenating strings, and HTML injection when the data is not escaped.
+      es: Armar la salida concatenando cadenas, y la inyección de HTML cuando los datos no se escapan.
+    why:
+      en: Clear syntax, template inheritance and autoescape; Flask, Ansible and this site use it.
+      es: Sintaxis clara, herencia de plantillas y autoescape; la usan Flask, Ansible y este sitio.
+    example: |
+      from jinja2 import Environment
+
+      env = Environment(autoescape=True)
+      template = env.from_string(
+          "{% for p in packages %}{{ p.name }}: {{ p.stars }}\n{% endfor %}"
+      )
+      print(template.render(packages=[{"name": "flask", "stars": 70000}]))
+    docs: https://jinja.palletsprojects.com/
+
+  - project: pyyaml
+    use:
+      en: Reading and writing YAML, a common format for configuration files.
+      es: Leer y escribir YAML, un formato común para archivos de configuración.
+    solves:
+      en: Python has no YAML parser in its standard library.
+      es: Python no trae un lector de YAML en su biblioteca estándar.
+    why:
+      en: It is the long-standing default; use safe_load so a file cannot build arbitrary objects.
+      es: Es la opción de siempre; con safe_load un archivo no puede construir objetos arbitrarios.
+    example: |
+      import yaml
+
+      config = yaml.safe_load("""
+      name: my-app
+      ports: [8000, 8001]
+      debug: false
+      """)
+      print(config["ports"][0])
+      print(yaml.safe_dump(config, sort_keys=False))
+    docs: https://pyyaml.org/wiki/PyYAMLDocumentation
+
+  - project: beautifulsoup4
+    use:
+      en: Extracting data from HTML and XML pages, even when the markup is broken.
+      es: Extraer datos de páginas HTML y XML, incluso cuando el marcado está roto.
+    solves:
+      en: Parsing real-world HTML with regular expressions, which breaks easily.
+      es: Analizar HTML real con expresiones regulares, que se rompe con facilidad.
+    why:
+      en: Its search API is forgiving and readable, and it works with several parsers.
+      es: Su API de búsqueda es tolerante y legible, y funciona con varios analizadores.
+    example: |
+      from bs4 import BeautifulSoup
+
+      html = '<ul><li><a href="/a">A</a></li><li><a href="/b">B</a></li></ul>'
+      soup = BeautifulSoup(html, "html.parser")
+      for link in soup.find_all("a"):
+          print(link.get_text(), link["href"])
+    docs: https://www.crummy.com/software/BeautifulSoup/bs4/doc/
+
+  - project: pillow
+    use:
+      en: Opening, editing and saving images, such as resizing, cropping, converting and drawing.
+      es: Abrir, editar y guardar imágenes, como redimensionar, recortar, convertir y dibujar.
+    solves:
+      en: Python cannot read or write image formats such as PNG, JPEG or WebP by itself.
+      es: Python solo no puede leer ni escribir formatos de imagen como PNG, JPEG o WebP.
+    why:
+      en: It is the maintained fork of PIL, supports dozens of formats and has a simple API.
+      es: Es la continuación mantenida de PIL, soporta decenas de formatos y tiene una API simple.
+    example: |
+      from PIL import Image
+
+      with Image.open("photo.jpg") as image:
+          image.thumbnail((400, 400))
+          image.convert("L").save("thumb.png")  # en escala de grises
+    docs: https://pillow.readthedocs.io/
+
+  - project: boto3
+    use:
+      en: Using AWS services from Python, such as S3, EC2, Lambda and DynamoDB.
+      es: Usar los servicios de AWS desde Python, como S3, EC2, Lambda y DynamoDB.
+    solves:
+      en: Signing and sending AWS API requests by hand.
+      es: Firmar y enviar a mano los pedidos a la API de AWS.
+    why:
+      en: It is the official SDK, covers every service and reads credentials from the usual places.
+      es: Es el SDK oficial, cubre todos los servicios y lee las credenciales de los lugares habituales.
+    example: |
+      import boto3
+
+      s3 = boto3.client("s3")
+      s3.upload_file("report.csv", "my-bucket", "reports/report.csv")
+      for item in s3.list_objects_v2(Bucket="my-bucket").get("Contents", []):
+          print(item["Key"], item["Size"])
+    docs: https://boto3.amazonaws.com/v1/documentation/api/latest/index.html
+
+  - project: celery
+    use:
+      en: Running tasks in the background or on a schedule, distributed across workers.
+      es: Correr tareas en segundo plano o programadas, repartidas entre varios procesos.
+    solves:
+      en: Slow work, such as emails or reports, blocking a web request.
+      es: Que un trabajo lento, como correos o reportes, bloquee un pedido web.
+    why:
+      en: It handles retries, scheduling and results, and works with Redis or RabbitMQ.
+      es: Resuelve reintentos, programación y resultados, y funciona con Redis o RabbitMQ.
+    example: |
+      # tasks.py; worker: celery -A tasks worker
+      from celery import Celery
+
+      app = Celery("tasks", broker="redis://localhost:6379/0")
+
+
+      @app.task(autoretry_for=(ConnectionError,), max_retries=3)
+      def send_welcome(email):
+          print(f"sending to {email}")
+
+
+      # Desde la app web, sin esperar: send_welcome.delay("ada@example.com")
+    docs: https://docs.celeryq.dev/
+
+  - project: python-dateutil
+    use:
+      en: Parsing dates from text and doing calendar arithmetic beyond the standard library.
+      es: Leer fechas desde texto y hacer cuentas de calendario más allá de la biblioteca estándar.
+    solves:
+      en: Adding months or years correctly and parsing dates in many formats.
+      es: Sumar meses o años bien y leer fechas en muchos formatos.
+    why:
+      en: relativedelta and the flexible parser cover what datetime leaves out, and pandas depends on it.
+      es: relativedelta y el lector flexible cubren lo que datetime deja afuera, y pandas depende de ella.
+    example: |
+      from datetime import date
+
+      from dateutil.parser import parse
+      from dateutil.relativedelta import relativedelta
+
+      print(parse("March 3, 2025 14:30"))
+      print(date(2025, 1, 31) + relativedelta(months=1))  # 2025-02-28
+    docs: https://dateutil.readthedocs.io/

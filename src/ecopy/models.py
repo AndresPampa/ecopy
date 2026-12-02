@@ -396,6 +396,18 @@ class StarsView(BaseModel):
     """Otros paquetes del catálogo que publican desde el mismo repo."""
 
 
+class GuideView(BaseModel):
+    """Guía curada de la ficha: textos EN/ES por idioma y un ejemplo de código."""
+
+    model_config = ConfigDict(frozen=True)
+
+    use: dict[str, str]
+    solves: dict[str, str]
+    why: dict[str, str]
+    example: str
+    docs: str | None = None
+
+
 class LibraryView(BaseModel):
     """Lo que necesita la ficha de una librería, ya calculado."""
 
@@ -417,6 +429,7 @@ class LibraryView(BaseModel):
     renamed_from: str | None = None
     renamed_to: str | None = None
     stars: StarsView | None = None
+    guide: GuideView | None = None
 
 
 class LibraryRow(BaseModel):

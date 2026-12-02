@@ -1,6 +1,7 @@
 """Catálogo: YAML de ejemplo → librerías, categorías, validaciones y top 100."""
 
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 import pytest
 import yaml
@@ -441,3 +442,77 @@ def test_highlights_keep_their_order_texts_and_source_link(tmp_path):
 )
 def test_an_invalid_highlight_is_rejected(tmp_path, entry, expected):
     assert expected in problems(with_highlights(tmp_path / "c", entry))
+
+
+def guide(**changes) -> dict:
+    entry = {
+        "project": "fastapi",
+        "use": {"en": "Build HTTP APIs.", "es": "Construir APIs HTTP."},
+        "solves": {"en": "Validation by hand.", "es": "Validar a mano."},
+        "why": {"en": "Type hints become docs.", "es": "Los tipos se vuelven documentación."},
+        "example": "from fastapi import FastAPI\n\napp = FastAPI()\n",
+        "docs": "https://fastapi.tiangolo.com/",
+    }
+    return {**entry, **changes}
+
+
+def with_guides(root, *entries):
+    write(root)
+    (root / "library_guides.yaml").write_text(
+        yaml.safe_dump({"guides": list(entries)}, allow_unicode=True)
+    )
+    return root
+
+
+def test_without_guides_file_no_library_has_a_guide(tmp_path):
+    assert Catalog.load(write(tmp_path / "c")).guide("fastapi") is None
+
+
+def test_a_guide_is_read_by_project_with_its_texts_example_and_docs(tmp_path):
+    catalog = Catalog.load(with_guides(tmp_path / "c", guide()))
+
+    found = catalog.guide("fastapi")
+    assert found.use == {"en": "Build HTTP APIs.", "es": "Construir APIs HTTP."}
+    assert found.solves["es"] == "Validar a mano."
+    assert found.why["en"] == "Type hints become docs."
+    assert found.example == "from fastapi import FastAPI\n\napp = FastAPI()"
+    assert found.docs == "https://fastapi.tiangolo.com/"
+    assert catalog.guide("pytest") is None
+
+
+def test_docs_link_is_optional(tmp_path):
+    entry = guide()
+    del entry["docs"]
+    assert Catalog.load(with_guides(tmp_path / "c", entry)).guide("fastapi").docs is None
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        (guide(project="flask"), "fuera del catálogo"),
+        (guide(use={"en": "Only English"}), "use en es"),
+        (guide(solves={"en": "Use `x`", "es": "x"}), "texto plano"),
+        (guide(why={"en": "x" * 241, "es": "x"}), "largo"),
+        (guide(example=""), "ejemplo"),
+        (guide(example="def broken(:\n"), "no es Python válido"),
+        (guide(example="x = 1\n" * 21), "más de 20 líneas"),
+        (guide(example="x = '" + "a" * 74 + "'\n"), "más de 79"),
+        (guide(example="if x:\n\ty = 1\n"), "tabulaciones"),
+        (guide(docs="http://fastapi.tiangolo.com/"), "https"),
+        (guide(docs='https://x.org/"><script>'), "https"),
+    ],
+)
+def test_an_invalid_guide_is_rejected(tmp_path, entry, expected):
+    assert expected in problems(with_guides(tmp_path / "c", entry))
+
+
+def test_a_project_with_two_guides_is_rejected(tmp_path):
+    assert "guía duplicada" in problems(with_guides(tmp_path / "c", guide(), guide()))
+
+
+def test_the_real_guides_are_valid_and_cover_the_best_known_libraries():
+    """Datos reales: `catalog/library_guides.yaml` pasa todas las reglas de `Catalog.load`."""
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    for project in ("requests", "numpy", "pandas", "django", "fastapi", "pytest"):
+        assert catalog.guide(project) is not None, project

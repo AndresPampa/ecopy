@@ -27,6 +27,22 @@
 {%- if view.renamed_to %}<span>{{ t.renamed_to }}: <a href="/{{ lang }}/library/{{ view.renamed_to|slug }}/">{{ view.renamed_to }}</a></span>{% endif %}
 </p>
 {%- endif %}
+{%- if view.guide %}
+<section class="guide">
+<h2>{{ t.guide_title }}</h2>
+<dl class="guide-points">
+<div><dt>{{ t.guide_use }}</dt><dd>{{ view.guide.use[lang] }}</dd></div>
+<div><dt>{{ t.guide_solves }}</dt><dd>{{ view.guide.solves[lang] }}</dd></div>
+<div><dt>{{ t.guide_why }}</dt><dd>{{ view.guide.why[lang] }}</dd></div>
+</dl>
+<figure class="example">
+<figcaption>{{ t.guide_example }}</figcaption>
+<pre tabindex="0"><code lang="en" translate="no">{{ view.guide.example }}</code></pre>
+</figure>
+<p class="note">{{ t.guide_note }}
+{%- if view.guide.docs %} <a href="{{ view.guide.docs }}" rel="noopener noreferrer">{{ t.guide_docs }}</a>{% endif %}</p>
+</section>
+{%- endif %}
 <dl class="facts">
 <div><dt>{{ t.first_data }}</dt><dd><time datetime="{{ view.first_date }}">{{ view.first_date }}</time></dd></div>
 {%- if view.last_closed_month %}

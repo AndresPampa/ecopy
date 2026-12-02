@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from ecopy.catalog import FIRST_RANKED_YEAR, Catalog, PythonRelease
+from ecopy.catalog import FIRST_RANKED_YEAR, Catalog, LibraryGuide, PythonRelease
 from ecopy.models import (
     CategoryPage,
     CategoryShare,
@@ -15,6 +15,7 @@ from ecopy.models import (
     DailySeries,
     DomainPage,
     DomainShare,
+    GuideView,
     LibraryRow,
     LibraryView,
     MonthPoint,
@@ -137,6 +138,7 @@ def library_view(
             "repo": library.repo,
             "renamed_from": library.renamed_from,
             "renamed_to": catalog.renamed_to(project),
+            "guide": _guide(catalog.guide(project)),
         }
     return LibraryView(
         project=project,
@@ -148,6 +150,18 @@ def library_view(
         discontinuities=tuple(d for d in DISCONTINUITIES if first_date <= d <= as_of),
         stars=stars,
         **place,
+    )
+
+
+def _guide(guide: LibraryGuide | None) -> GuideView | None:
+    if guide is None:
+        return None
+    return GuideView(
+        use=dict(guide.use),
+        solves=dict(guide.solves),
+        why=dict(guide.why),
+        example=guide.example,
+        docs=guide.docs,
     )
 
 
