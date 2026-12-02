@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from ecopy.catalog import Catalog, Domain, Library, PythonRelease
+from ecopy.catalog import Catalog, Domain, Library, LibraryGuide, PythonRelease
 from ecopy.metrics import library_rows, library_view, releases_view, stars_view, taxonomy_view
 from ecopy.models import CategoryShare, Coverage, DomainShare, VolumeView, YearView
 
@@ -16,7 +16,22 @@ def catalog() -> Catalog:
         "new": Library("new", "testing", (), None, "old"),
     }
     domain_of = {"web": "development", "testing": "development"}
-    return Catalog(libraries, domain_of, domains=(Domain("development", ("web", "testing")),))
+    return Catalog(
+        libraries,
+        domain_of,
+        domains=(Domain("development", ("web", "testing")),),
+        guides={"fastapi": GUIDE},
+    )
+
+
+GUIDE = LibraryGuide(
+    "fastapi",
+    use={"en": "APIs.", "es": "APIs."},
+    solves={"en": "Boilerplate.", "es": "Código repetido."},
+    why={"en": "Types.", "es": "Tipos."},
+    example="app = 1",
+    docs="https://fastapi.tiangolo.com/",
+)
 
 
 def months(*pairs, year=2024) -> dict[date, int]:
@@ -47,6 +62,15 @@ def test_the_view_takes_its_place_in_the_catalog():
 
     assert (view.category, view.domain, view.tags) == ("web", "development", ("async",))
     assert view.repo == "fastapi/fastapi"
+
+
+def test_the_view_carries_the_guide_of_the_library_when_it_has_one():
+    with_guide = library_view("fastapi", months((1, 1)), as_of=AS_OF, catalog=catalog())
+    without = library_view("flask", months((1, 1)), as_of=AS_OF, catalog=catalog())
+
+    assert with_guide.guide.solves["es"] == "Código repetido."
+    assert (with_guide.guide.example, with_guide.guide.docs) == ("app = 1", GUIDE.docs)
+    assert without.guide is None
 
 
 def test_a_rename_is_visible_from_both_names():

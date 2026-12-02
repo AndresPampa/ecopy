@@ -85,6 +85,10 @@ TEXTS = {
                     "survivors.",
                     "Each library has one main category; tags are only for browsing. Renamed "
                     "packages are linked, never added together.",
+                    "Some library pages explain what the library is for, what it solves and why it "
+                    "helps, with a minimal code example. These guides are written by eco-py as a "
+                    "starting point and link to the official documentation; they do not rank or "
+                    "recommend anything.",
                     "A name on PyPI can carry downloads from before the library existed: releases "
                     "deleted later, or a name another project used first. When a name had fewer "
                     "than 100 downloads per day before its first release still on PyPI, its series "
@@ -198,6 +202,10 @@ TEXTS = {
                     "a las sobrevivientes de hoy.",
                     "Cada librería tiene una categoría principal; los tags son solo para navegar. "
                     "Los paquetes renombrados se enlazan, nunca se suman.",
+                    "Algunas fichas explican para qué sirve la librería, qué resuelve y por qué "
+                    "conviene, con un ejemplo mínimo de código. Esas guías las redacta eco-py como "
+                    "punto de partida y enlazan a la documentación oficial; no ordenan ni "
+                    "recomiendan nada.",
                     "Un nombre de PyPI puede traer descargas de antes de que la librería "
                     "existiera: versiones borradas después, o un nombre que antes usó otro "
                     "proyecto. Cuando un nombre tuvo menos de 100 descargas por día antes de su "

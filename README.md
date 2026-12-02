@@ -30,7 +30,8 @@ combinado** que las mezcle.
   de Python, línea de tiempo del lenguaje y volumen total (con advertencia sobre inflación por CI).
   El año en curso se compara como YTD contra el mismo período del año anterior.
 - **Fichas de librerías:** un catálogo de 500 paquetes (unión del top 100 de cada año desde 2017
-  + lista curada por categoría) con su serie histórica de descargas.
+  + lista curada por categoría) con su serie histórica de descargas. Las más conocidas (31 hoy) traen
+  además una guía: para qué se usan, qué resuelven, por qué convienen y un ejemplo mínimo de código.
 - **Comparador** de hasta 4 librerías, enlazable y sin servidor.
 - **Versiones de Python:** qué trajo cada una (destacados con su PEP o su "What's New", y todos sus
   PEPs), fase de soporte, último parche y la versión en desarrollo, junto a la línea de tiempo.
@@ -225,9 +226,11 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   vieja en caché nunca se cruza con una página nueva.
 - **Caída del 2026-08-25 explicada** ✅: PyPI dejó de contar los archivos de metadatos; la metodología lo
   explica y las cuotas que mezclan las dos formas de contar llevan †.
-- **Etapa 8a — Novedades de Python** 🚧: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
-  ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada. Siguen 8b (repos de GitHub
-  nuevos con Python) y 8c (releases recientes del catálogo).
+- **Etapa 8a — Novedades de Python** ✅: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
+  ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada.
+- **Guías de librerías** 🚧: sección "Para qué sirve" en las fichas, curada en
+  `catalog/library_guides.yaml` (31 librerías). Siguen 8b (repos de GitHub nuevos con Python) y 8c
+  (releases recientes del catálogo).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

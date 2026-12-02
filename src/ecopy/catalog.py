@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -73,7 +74,9 @@ _MARKUP = set("`<>")
 HIGHLIGHT_LIMITS = {"title": 80, "summary": 240}
 
 
-def _texts(entry: dict, field: str, where: str, problems: list[str]) -> dict[str, str]:
+def _texts(
+    entry: dict, field: str, where: str, problems: list[str], limits: Mapping[str, int]
+) -> dict[str, str]:
     texts = entry.get(field) or {}
     for lang in ("en", "es"):
         text = texts.get(lang)
@@ -81,7 +84,7 @@ def _texts(entry: dict, field: str, where: str, problems: list[str]) -> dict[str
             problems.append(f"{where}: falta {field} en {lang}")
         elif _MARKUP & set(text):
             problems.append(f"{where}: {field} en {lang} tiene que ser texto plano")
-        elif len(text) > HIGHLIGHT_LIMITS[field]:
+        elif len(text) > limits[field]:
             problems.append(f"{where}: {field} en {lang} es demasiado largo")
     return {lang: texts.get(lang, "") for lang in ("en", "es")}
 
@@ -104,10 +107,71 @@ def _read_highlights(
         valid_anchor = pep is None and isinstance(anchor, str) and _ANCHOR.fullmatch(anchor)
         if not (valid_pep or valid_anchor):
             problems.append(f"{where}: la fuente tiene que ser un PEP o un ancla del What's New")
-        title = _texts(entry, "title", where, problems)
-        summary = _texts(entry, "summary", where, problems)
+        title = _texts(entry, "title", where, problems, HIGHLIGHT_LIMITS)
+        summary = _texts(entry, "summary", where, problems, HIGHLIGHT_LIMITS)
         found.append(PythonHighlight(version, pep, anchor, title, summary))
     return tuple(found)
+
+
+@dataclass(frozen=True)
+class LibraryGuide:
+    """Para qué sirve una librería, qué resuelve, por qué conviene y un ejemplo corto."""
+
+    project: str
+    use: Mapping[str, str]
+    solves: Mapping[str, str]
+    why: Mapping[str, str]
+    example: str
+    docs: str | None
+
+
+GUIDE_LIMITS = {"use": 240, "solves": 240, "why": 240}
+EXAMPLE_LINES = 20
+EXAMPLE_WIDTH = 79
+_DOCS = re.compile(r"https://[A-Za-z0-9.-]+(?:/[A-Za-z0-9._~/#-]*)?")
+
+
+def _check_example(code: str, where: str, problems: list[str]) -> None:
+    if "\t" in code:
+        problems.append(f"{where}: el ejemplo usa tabulaciones")
+    lines = code.splitlines()
+    if len(lines) > EXAMPLE_LINES:
+        problems.append(f"{where}: el ejemplo tiene más de {EXAMPLE_LINES} líneas")
+    if any(len(line) > EXAMPLE_WIDTH for line in lines):
+        problems.append(f"{where}: el ejemplo tiene líneas de más de {EXAMPLE_WIDTH} caracteres")
+    try:
+        ast.parse(code)
+    except SyntaxError:
+        problems.append(f"{where}: el ejemplo no es Python válido")
+
+
+def _read_guides(path: Path, projects: set[str], problems: list[str]) -> dict[str, LibraryGuide]:
+    """Guías curadas por librería; el archivo es opcional."""
+    if not path.exists():
+        return {}
+    found: dict[str, LibraryGuide] = {}
+    for number, entry in enumerate((_read(path, problems) or {}).get("guides") or [], 1):
+        project = str(entry.get("project"))
+        where = f"guía {number} ({project})"
+        if project not in projects:
+            problems.append(f"{where}: {project} está fuera del catálogo")
+        if project in found:
+            problems.append(f"{where}: guía duplicada")
+        texts = {
+            field: _texts(entry, field, where, problems, GUIDE_LIMITS) for field in GUIDE_LIMITS
+        }
+        example = entry.get("example")
+        if not isinstance(example, str) or not example.strip():
+            problems.append(f"{where}: falta el ejemplo")
+            example = ""
+        else:
+            example = example.strip("\n")
+            _check_example(example, where, problems)
+        docs = entry.get("docs")
+        if docs is not None and not (isinstance(docs, str) and _DOCS.fullmatch(docs)):
+            problems.append(f"{where}: la documentación tiene que ser un enlace https simple")
+        found[project] = LibraryGuide(project, example=example, docs=docs, **texts)
+    return found
 
 
 _STARTS_HEADER = """\
@@ -250,8 +314,10 @@ class Catalog:
         tags: Sequence[str] = (),
         starts: Mapping[str, date] | None = None,
         highlights: Sequence[PythonHighlight] = (),
+        guides: Mapping[str, LibraryGuide] | None = None,
     ) -> None:
         self._highlights = tuple(highlights)
+        self._guides = dict(guides or {})
         self._libraries = libraries
         self._domain_of = domain_of
         self._top = top or {}
@@ -294,6 +360,7 @@ class Catalog:
         starts = _read_starts(root / "series_start.yaml", set(libraries), problems)
         versions = {release.version for release in releases}
         highlights = _read_highlights(root / "python_highlights.yaml", versions, problems)
+        guides = _read_guides(root / "library_guides.yaml", set(libraries), problems)
         if problems:
             raise CatalogError(problems)
         libraries = {p: replace(lib, repo=repos[p]) for p, lib in libraries.items()}
@@ -308,6 +375,7 @@ class Catalog:
             tags=vocabulary,
             starts=starts,
             highlights=highlights,
+            guides=guides,
         )
 
     def library(self, project: str) -> Library:
@@ -352,6 +420,10 @@ class Catalog:
     def python_highlights(self) -> tuple[PythonHighlight, ...]:
         """Novedades curadas por versión, en el orden del archivo."""
         return self._highlights
+
+    def guide(self, project: str) -> LibraryGuide | None:
+        """La guía curada de la librería, si tiene."""
+        return self._guides.get(project)
 
     def labels(self) -> Mapping[str, Mapping[str, str]]:
         """Etiquetas EN/ES de dominios, categorías y tags, por slug."""
