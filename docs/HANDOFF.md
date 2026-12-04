@@ -1,21 +1,15 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-03 · branch: `etapa-8b-descubrir` (8b implementada, sin commit: el usuario commitea y abre el
-> PR). El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
+> Last updated: 2026-12-04 · branch: `main` (8b mergeada en el PR #21 y en producción). El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Etapa 8b implementada, sin commit** (2026-12-03, rama `etapa-8b-descubrir`): `/discover/` EN/ES con los 50 repos
-  nuevos de Python que ganan estrellas y bloque de 5 en la portada. Módulos: `sources/github.py` (cuota por recurso
-  `core`/`search` y `search_repositories` con tipos estrictos), `discover.py` (puro: consulta, filtros, tope de 2 por
-  dueño, limpieza, autocontrol de 7 días y umbral de 10), `pipeline.ingest_discover`, `store` (`discover_stars`
-  append-only, `data/discover/latest.json` reemplazable, `runs/discover/`), `catalog/repos_excluded.yaml`,
-  `metrics.discover_view`, `ecopy discover [--force] [--prune]`, paso diario en `update.yml` y enmienda del PRD
-  (historia 46). Cambios respecto del diseño: al principio de la sección 8b del documento. 753 tests, 30 de 30
-  mutaciones en rojo con el árbol restaurado (2 sobrevivientes arreglados reforzando los tests), Chrome sin violaciones
-  de CSP (control con 2), sin desborde a 1280/390 px. Prueba real sin token: 50 elegidos de 200, igual que la evidencia.
-  **Todavía no hay `data/discover/` en el repo:** la primera búsqueda la hace Actions (con token) al día siguiente del
-  merge, o a mano con el input `discover`.
+- **Etapa 8b en producción** (PR #21, `aba60af`, 2026-12-04): `/discover/` EN/ES con los 50 repos nuevos de Python
+  que ganan estrellas y bloque de 5 en la portada. Primera búsqueda real con `discover` a mano: corrida
+  `data/runs/discover/20261204T022653Z.json` ok (2 consultas, 200 candidatos, 3 muy nuevos, 4 por tope de dueño, 50
+  elegidos); `data/discover/latest.json` en `main` desde `f393eb4`. Módulos y cambios respecto del diseño: sección 8b de
+  `docs/design/etapa-8-fuente-de-informacion.md`. Pedidos de retiro con la plantilla `.github/ISSUE_TEMPLATE/retiro.yml`
+  (visible en Issues → New issue); la etiqueta `retiro` todavía no existe en el repo, así que los pedidos llegan sin ella.
 - **Guías, ronda 2 mergeada** (PR #19, `094da6d`, 2026-12-03): 101 guías, al menos una por categoría. En producción con
   la corrida siguiente al merge.
 - **Guías, tanda 1 + resaltado mergeados** (PR #18, `63923e6`, 2026-12-02): 30 guías de uso directo y resaltado en el
@@ -118,12 +112,11 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario: revisar y commitear 8b** en `etapa-8b-descubrir` con `build/etapa-8b-commit.txt` y abrir el PR con
-      `build/etapa-8b-pr.md`.
-- [ ] **Después del merge de 8b: primera búsqueda real.** Actions → update → Run workflow con `discover` tildado (o
-      esperar al cron). Revisar `data/discover/latest.json` y `/discover/`: si algo se ve mal, su `repo_id` va a
-      `catalog/repos_excluded.yaml` con `reason` y el build siguiente ya no lo muestra (`ecopy discover --prune` lo saca
-      del JSON sin red). Crear la etiqueta `retiro` en el repo: la plantilla `.github/ISSUE_TEMPLATE/retiro.yml` la aplica solo si existe (quien no es colaborador no puede etiquetar a mano).
+- [ ] **Usuario (opcional): crear la etiqueta `retiro`** en https://github.com/AndresPampa/ecopy/labels para que la
+      plantilla la ponga sola; sin ella los pedidos llegan igual, sin etiqueta.
+- [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
+      --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
+- [ ] **Próxima búsqueda automática:** el 2026-12-11 (7 días desde la del 2026-12-04); revisar que el registro salga ok.
 - [ ] **Verificar en producción las guías de la ronda 2** después de la próxima corrida (`/es/library/pygame/`).
 - [ ] **Guías, ronda 3:** la siguiente sin guía de cada categoría (foundations: urllib3; dev-tools: pip; …), hasta 10
       por categoría y luego hasta el 80 % del catálogo (400 de 500); el 20 % restante, a criterio. Ranking: descargas de
@@ -191,6 +184,10 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
       otro horario.
 
 ## Key Decisions & Why
+- **8b: Descubrir no se cura por contenido** (2026-12-04, decisión del usuario). La lista muestra lo que dan los datos
+  de GitHub, sin censura ni promoción; aunque haya repos discutibles (la primera búsqueda trajo, por ejemplo, un skill
+  NSFW y una herramienta de extracción de credenciales), no se excluyen. `repos_excluded.yaml` es para pedidos de retiro
+  de los dueños.
 - **8b: la lista de Descubrir se reemplaza; sus números no** (2026-12-03). El texto de terceros (descripciones,
   `full_name`) vive en `data/discover/latest.json`, fuera de `raw/`, para que un pedido de retiro lo saque de `HEAD`;
   las estrellas de los elegidos van append-only en `discover_stars`. Lo que ya se commiteó queda en la historia de git
@@ -701,3 +698,8 @@ vista/sitio → PRD). Fixture de búsqueda recortado de una respuesta real y ano
 Prueba real sin token en el scratchpad: 2 páginas, 200 candidatos, 50 elegidos. La navegación en móvil baja de línea con
 5 entradas (antes desbordaba 7 px en español). 753 tests, ruff limpio, 30 de 30 mutaciones en rojo.
 
+### 2026-12-04 — 8b mergeada (PR #21) y primera búsqueda real
+El usuario mergeó el PR #21 y corrió `update` con `discover`. Hubo dos búsquedas buenas (01:38 y 02:26 UTC, el workflow
+se disparó dos veces); la tercera corrida en cola no busca porque la lista es fresca. Producción: `/en/discover/`,
+`/es/discover/` y el bloque de la portada con la lista. Revisados los 50 repos: el usuario decidió no excluir ninguno
+por contenido. Etiqueta `retiro` pendiente (opcional); la plantilla ya se ve al abrir un issue.
