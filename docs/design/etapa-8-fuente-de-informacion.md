@@ -1,7 +1,7 @@
 # Diseño — Etapa 8: eco-py como fuente de información e insights
 
 > Fecha: 2026-11-27 · Estado: **aprobado por el usuario (2026-11-30); revisado por `design-reviewer` (REVISE → cambios incorporados);
-> 8a mergeada (PR #16); 8b detallado el 2026-12-02 y revisado por `design-reviewer` (REVISE → cambios incorporados), pendiente de aprobación** · Ramas `etapa-8a-python`,
+> 8a mergeada (PR #16); 8b detallado el 2026-12-02, revisado por `design-reviewer` (REVISE → cambios incorporados) y aprobado por el usuario el mismo día** · Ramas `etapa-8a-python`,
 > `etapa-8b-descubrir`, `etapa-8c-releases` (una rama, un commit y un PR por sub-etapa).
 > Alcance y prioridades cerrados con el usuario (`grill-me`, 2026-11-27). Interfaces previas:
 > `docs/design/etapa-4-librerias-y-comparador.md`. Vocabulario: módulo, interfaz, seam, adaptador
@@ -311,7 +311,7 @@ corrige para incluir `python_info`.
 
 ---
 
-## 8b — Descubrir repos (detallado el 2026-12-02; pendiente de aprobación)
+## 8b — Descubrir repos (detallado y aprobado el 2026-12-02)
 
 Qué cambia respecto del alto nivel (decisiones 6 a 9 del resumen):
 - Se piden **2 páginas, no 10**.
@@ -530,9 +530,9 @@ GET /search/repositories
 - **Contenido malicioso o inflado:** la antigüedad mínima, el tope por dueño, la nota y `nofollow ugc` bajan el
   riesgo pero no lo eliminan; estrellas compradas no se detectan en una semana. La lista de exclusión actúa en el
   `build` siguiente. Más adelante, el impulso sobre `discover_stars` puede marcar saltos raros.
-- **Pedidos de retiro** `[NEEDS-HUMAN: usuario]`: hace falta un canal publicado en la metodología. Opción
-  recomendada: abrir un issue en el repo con una etiqueta `retiro` (el flujo del proyecto no usa issues para el
-  trabajo, pero sirve como buzón público). Alternativa: un correo; exige publicar una dirección.
+- **Pedidos de retiro** (decidido por el usuario, 2026-12-02): un issue en `AndresPampa/ecopy` con la etiqueta
+  `retiro`, publicado en la metodología. El flujo del proyecto no usa issues para el trabajo, pero sirve como buzón
+  público y no expone una dirección de correo.
 - **Cambios en la búsqueda de GitHub:** un campo que falta rechaza la corrida y queda la lista anterior, con aviso a
   los 10 días.
 - **Texto de terceros en la historia de git:** aceptado y documentado (arriba).

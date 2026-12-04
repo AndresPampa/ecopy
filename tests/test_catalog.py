@@ -557,3 +557,55 @@ def test_the_first_batch_of_guides_is_there():
     catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
 
     assert [p for p in FIRST_BATCH if catalog.guide(p) is None] == []
+
+
+# Ronda 2 (2026-12-02): la primera librería sin guía de cada una de las 40 categorías.
+SECOND_ROUND = [
+    "packaging",
+    "setuptools",
+    "botocore",
+    "pluggy",
+    "pydantic-core",
+    "anyio",
+    "grpcio-status",
+    "markupsafe",
+    "opentelemetry-api",
+    "colorama",
+    "soupsieve",
+    "litellm",
+    "oauthlib",
+    "psycopg2-binary",
+    "docutils",
+    "threadpoolctl",
+    "kiwisolver",
+    "snowflake-connector-python",
+    "mpmath",
+    "aiofiles",
+    "babel",
+    "narwhals",
+    "pypdf",
+    "databricks-sdk",
+    "pyzmq",
+    "shapely",
+    "faker",
+    "numba",
+    "nltk",
+    "opencv-python",
+    "statsmodels",
+    "omegaconf",
+    "mlflow",
+    "av",
+    "streamlit",
+    "yfinance",
+    "pyserial",
+    "prophet",
+    "pyqt6",
+    "pygame",
+]
+
+
+def test_the_second_round_gives_every_category_a_guide():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in SECOND_ROUND if catalog.guide(p) is None] == []
+    assert len(SECOND_ROUND) == 40

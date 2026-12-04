@@ -1,29 +1,21 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-02 · branch: tanda 1 de guías + resaltado + diseño de 8b en el working tree de `main`, sin
-> commit (el usuario crea `guias-tanda-1`, commitea y abre el PR). El bot suma commits `data:` a diario: `git pull` antes
-> de trabajar · sitio: https://ecopy.pages.dev · remoto `origin` = https://github.com/AndresPampa/ecopy.git
+> Last updated: 2026-12-02 · branch: ronda 2 de guías en el working tree de `main`, sin commit (el usuario crea
+> `guias-ronda-2`, commitea y abre el PR; después sigue 8b). El bot suma commits `data:` a diario: `git pull` antes de
+> trabajar · sitio: https://ecopy.pages.dev · remoto `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Guías, tanda 1 + resaltado de sintaxis, sin commit** (2026-12-02). Cobertura cerrada con `grill-me`:
-  tanda 1 = 30 librerías de uso directo (tabla elegida por el usuario: cryptography, pyjwt, python-dotenv, starlette,
-  websockets, jsonschema, pydantic-settings, lxml, orjson, pygments, markdown, scipy, tenacity, opentelemetry-sdk,
-  psutil, coverage, openai, huggingface-hub, openpyxl, networkx, redis, psycopg, textual, tabulate, joblib, sympy,
-  rapidfuzz, ipython, plotly, seaborn) → 61 guías. Resaltado en el build: `src/ecopy/site/code.py` (`tokens()` con
-  Pygments → `(clase, texto)`; 5 clases `k/s/c/n/f`; si Pygments altera el texto, p. ej. `\r`, sale sin color), filtro
-  `code_tokens` en `render.py`, `library.html` escribe cada token con autoescape (sin `Markup`), colores
-  `--code-*` en los tres bloques de tema de `site.css` (variante C "dos tintas", elegida por el usuario entre A/B/C;
-  todas AA ≥ 4,94:1). `pygments>=2.21` pasa a dependencia. 26 ejemplos corridos en entornos aislados (`uv run
-  --no-project --with … python -I`, con `-W error` en los corregidos); openai, huggingface-hub, redis y psycopg solo
-  importan (red o servidor); textual corrió con `run_test`. 30 enlaces de docs con 200 (starlette se mudó a
-  `starlette.dev`; pydantic-settings y openai, a su URL final). 600 tests, 11 de 11 mutaciones, Chrome sin violaciones
-  de CSP en 24 combinaciones (6 páginas × claro/oscuro × 1280/390 px) con control positivo (3 por combinación).
-  Capturas: `build/preview-resaltado/` (variantes `a/b/c.png`, finales en `final/`).
-- **Etapa 8b: diseño detallado, pendiente de aprobación** (2026-12-02). `docs/design/etapa-8-fuente-de-informacion.md`,
-  sección 8b, revisada por `design-reviewer` (REVISE → incorporado: cuota por recurso en `GitHub`, `discover_stars`
-  sin tocar `_Dataset`, enmienda del PRD sobre `full_name`, `pipeline.ingest_discover`, paso diario con autocontrol de
-  7 días, umbral de 10 días, exclusión resuelta en `build` + `--prune`). Abierto `[NEEDS-HUMAN]`: canal de pedidos de
-  retiro (recomendado: issue con etiqueta `retiro`).
+- **Guías, ronda 2, sin commit** (2026-12-02): la primera librería sin guía de cada una de las 40 categorías → 101
+  guías; todas las categorías tienen al menos una. 13 son de soporte (botocore, pluggy, pydantic-core, anyio,
+  grpcio-status, markupsafe, opentelemetry-api, soupsieve, oauthlib, docutils, threadpoolctl, kiwisolver, mpmath) y lo
+  dicen en "use", con la librería que las usa. Test `SECOND_ROUND` en `tests/test_catalog.py`. 34 ejemplos corridos en
+  entornos aislados con `-W error` (av con un clip generado; streamlit con `AppTest`; PyQt6 en `offscreen`; pygame con
+  el driver `dummy`); litellm, psycopg2-binary, snowflake, databricks-sdk y yfinance solo importan (red o servicio). Los
+  40 enlaces dan 200 (OpenCV bloquea agentes mínimos: probar con cabeceras de navegador). 601 tests.
+- **Guías, tanda 1 + resaltado mergeados** (PR #18, `63923e6`, 2026-12-02): 30 guías de uso directo y resaltado en el
+  build (`site/code.py`, variante C).
+- **Etapa 8b: diseño aprobado por el usuario** (2026-12-02), con retiros por issue con la etiqueta `retiro`.
+  `docs/design/etapa-8-fuente-de-informacion.md`, sección 8b. Se implementa después de commitear la ronda 2.
 - **Guías de librerías mergeadas** (PR #17, `db73b63`, 2026-12-01): 31 guías y la sección "Para qué sirve".
 - **Producción sin verificar** (2026-12-02 21:46 UTC): los PR #16 y #17 se mergearon después de la última corrida de
   `update` (00:02 UTC) y ese día no hubo corrida programada; producción todavía no tiene `/python/` nuevo ni las guías.
@@ -120,18 +112,17 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario: revisar las 30 guías nuevas** (`catalog/library_guides.yaml`, desde "Tanda 1"), crear la rama
-      `guias-tanda-1`, commitear con `build/guias-tanda-1-commit.txt` y abrir el PR con `build/guias-tanda-1-pr.md`.
+- [ ] **Usuario: revisar las 40 guías de la ronda 2** (`catalog/library_guides.yaml`, desde "Ronda 2"), crear la rama
+      `guias-ronda-2`, commitear con `build/guias-ronda-2-commit.txt` y abrir el PR con `build/guias-ronda-2-pr.md`.
+- [ ] **Etapa 8b: implementar** en `etapa-8b-descubrir` (TDD), siguiendo el orden interno del diseño: cuota por recurso
+      en `GitHub` → `select` y limpieza → store e `ingest_discover` → CLI y workflow → vista y sitio → PRD y metodología.
 - [ ] **Verificar producción después de la próxima corrida de `update`** (o Actions → update → Run workflow): `/python/`
       con destacados y fases, "Para qué sirve" con resaltado en `/es/library/requests/`, y
       `data/runs/reference/*.json` con `ok` en `peps` y `endoflife` hecho en Actions.
-- [ ] **Guías, ronda 2:** la siguiente de cada categoría (una por categoría, empezando por las que no tienen ninguna:
-      foundations, dev-tools, cloud-devops, …). Las de soporte (`packaging`, `certifi`, `pycparser`…) dicen que lo
-      son y qué librería las usa. Seguir hasta 10 por categoría y luego hasta el 80 % del catálogo (400 de 500); el
-      20 % restante se decide a criterio al llegar. Ranking: descargas de 2026 de `data/raw/clickpy` (sin duplicados).
-- [ ] **Usuario: aprobar el diseño de 8b** y elegir el canal de pedidos de retiro. Después, implementar en
-      `etapa-8b-descubrir` siguiendo el orden interno del documento.
-- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python` y `guias-librerias` (local y remota).
+- [ ] **Guías, ronda 3:** la siguiente sin guía de cada categoría (foundations: urllib3; dev-tools: pip; …), hasta 10
+      por categoría y luego hasta el 80 % del catálogo (400 de 500); el 20 % restante, a criterio. Ranking: descargas de
+      2026 de `data/raw/clickpy` sin duplicados (consulta en el Session Log del 2026-12-02).
+- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python`, `guias-librerias` y `guias-tanda-1` (local y remota).
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
@@ -675,3 +666,10 @@ tanda 1 de 30 de uso directo, objetivo de 10 por categoría y 80 % del catálogo
 el usuario eligió C. 30 guías redactadas, ejemplos corridos aislados y enlaces verificados. 600 tests, 11/11
 mutaciones, CSP limpia en 24 combinaciones. 8b: evidencia (búsqueda real, AUP y términos de GitHub), diseño detallado,
 `design-reviewer` REVISE → incorporado. README y ROADMAP actualizados.
+
+### 2026-12-02 (2) — PR #18 mergeado; 8b aprobado; ronda 2 de guías (sin commit)
+El usuario aprobó el diseño de 8b y eligió el canal de retiros (issue con la etiqueta `retiro`); el documento lo dice.
+Ronda 2: 40 guías, una por categoría, con TDD (`SECOND_ROUND`). Ranking por descargas de 2026: DuckDB sobre
+`data/raw/clickpy/downloads_daily/year=2026/*.parquet`, la captura más reciente por (paquete, día), agrupado por la
+categoría de `libraries.yaml` y salteando las que ya tienen guía. Al probar streamlit con `AppTest`, un `narwhals.py`
+de ejemplos en el mismo directorio tapó la librería real: correr cada ejemplo desde un directorio propio.

@@ -230,8 +230,8 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - **Etapa 8a — Novedades de Python** ✅: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
   ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada.
 - **Guías de librerías** ✅ / 🚧: sección "Para qué sirve" en las fichas, curada en
-  `catalog/library_guides.yaml` (61 librerías, con el ejemplo resaltado). Se amplía por rondas, una guía por
-  categoría, hasta cubrir el 80 % del catálogo. Siguen 8b (repos de GitHub nuevos con Python) y 8c (releases
+  `catalog/library_guides.yaml` (101 librerías, al menos una por categoría, con el ejemplo resaltado). Se amplía
+  por rondas, una guía por categoría, hasta cubrir el 80 % del catálogo. Siguen 8b (repos de GitHub nuevos con Python) y 8c (releases
   recientes del catálogo).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
