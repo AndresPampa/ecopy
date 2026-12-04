@@ -241,7 +241,7 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - **Guías de librerías** ✅: sección "Para qué sirve" en las fichas, curada en
   `catalog/library_guides.yaml` (101 librerías, al menos una por categoría, con el ejemplo resaltado). Se amplía
   por rondas, una guía por categoría, hasta cubrir el 80 % del catálogo.
-- **Etapa 8b — Descubrir** 🚧: `/discover/` y bloque en la portada con los repos nuevos de Python que ganan
+- **Etapa 8b — Descubrir** ✅: `/discover/` y bloque en la portada con los repos nuevos de Python que ganan
   estrellas. Sigue 8c (releases recientes del catálogo).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
