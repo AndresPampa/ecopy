@@ -1,0 +1,16 @@
+{
+ "id": "20261204T022653Z",
+ "captured_at": "2026-12-04 02:26:53.686200+00:00",
+ "kind": "search",
+ "status": "ok",
+ "requests": 2,
+ "pages": 2,
+ "candidates": 200,
+ "dropped": {
+  "too_young": 3,
+  "per_owner": 4
+ },
+ "chosen": 50,
+ "new_rows": 0,
+ "problems": []
+}
