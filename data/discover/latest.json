@@ -1,0 +1,643 @@
+{
+ "captured_at": "2026-12-04T01:38:13.362796+00:00",
+ "run_id": "20261204T013813Z",
+ "source": "github",
+ "query": "language:Python created:>=2026-09-05 stars:>=50 fork:false archived:false template:false",
+ "repos": [
+  {
+   "repo_id": 1423101235,
+   "full_name": "Gathin23/cleanyourtv",
+   "description": "Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home.",
+   "created_at": "2026-10-17T08:12:35+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "adb",
+    "adblock",
+    "android-tv",
+    "android-tv-launcher",
+    "apple-tv"
+   ],
+   "stars": 62789
+  },
+  {
+   "repo_id": 1375382253,
+   "full_name": "NandhaKishorM/laya",
+   "description": "Non-autoregressive System 1 decision engine. Typed choice, score and yes/no decisions over any text in a single forward pass, in 100+ languages, with a router that picks the right checkpoint per requ…",
+   "created_at": "2026-09-18T04:46:33+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "calibration",
+    "classification",
+    "decision-model",
+    "huggingface",
+    "jev"
+   ],
+   "stars": 36168
+  },
+  {
+   "repo_id": 1421825221,
+   "full_name": "deepseek-ai/DeepInfer",
+   "description": "DeepInfer: High-performance, large-scale inference framework for DeepSeek models",
+   "created_at": "2026-10-16T07:47:23+00:00",
+   "license": "Apache-2.0",
+   "topics": [],
+   "stars": 27675
+  },
+  {
+   "repo_id": 1407951147,
+   "full_name": "google-research/harness2",
+   "description": null,
+   "created_at": "2026-10-06T21:48:11+00:00",
+   "license": "Apache-2.0",
+   "topics": [],
+   "stars": 26803
+  },
+  {
+   "repo_id": 1373655162,
+   "full_name": "browser-use/jev-ultrafast",
+   "description": "Fastest and cheapest web agent",
+   "created_at": "2026-09-16T21:30:12+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 24848
+  },
+  {
+   "repo_id": 1368596582,
+   "full_name": "google/elephant-goldfish-model",
+   "description": "Open-source plugin for designing and reviewing software with agents",
+   "created_at": "2026-09-13T16:31:06+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "antigravity",
+    "claude-code",
+    "claude-code-plugin"
+   ],
+   "stars": 24740
+  },
+  {
+   "repo_id": 1438661890,
+   "full_name": "JuneYaooo/rea-video",
+   "description": "Reverse-engineer any video, shot by shot: filmed, AI-generated or coded, and how to remake it. Breakdowns in the open VIDEO.md format. 逆向一切视频，逐个镜头看是拍的、AI 生成的还是代码做的，再告诉你怎么复刻；拆解结果按 VIDEO.md 格式输出。",
+   "created_at": "2026-10-29T16:15:01+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "agent-skills",
+    "ai-video",
+    "aigc-detection",
+    "claude-code",
+    "codex"
+   ],
+   "stars": 15992
+  },
+  {
+   "repo_id": 1368447577,
+   "full_name": "Jakeschincariol/instagram-agent-skill",
+   "description": "Thirteen Claude skills that run an Instagram account: Reels off 26 scored hook formulas, a viral research skill, a caption linter, and a humanizer. Free, MIT.",
+   "created_at": "2026-09-13T14:09:50+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 11776
+  },
+  {
+   "repo_id": 1403115747,
+   "full_name": "Jakeschincariol/replica-skill",
+   "description": "Eleven free Claude skills that clone any app: reverse-engineer it, rebuild it, test it for bugs, then fix what its users hate. Free, MIT.",
+   "created_at": "2026-10-03T12:07:49+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent",
+    "agent-skills",
+    "app-clone",
+    "claude",
+    "claude-code"
+   ],
+   "stars": 11374
+  },
+  {
+   "repo_id": 1375069862,
+   "full_name": "jaredpalmer/kev",
+   "description": "Jev-like family of decision models built on top of Qwen3.5/3.8 you can train and run on your own",
+   "created_at": "2026-09-17T20:49:39+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "decision-model",
+    "jev",
+    "qwen3"
+   ],
+   "stars": 10222
+  },
+  {
+   "repo_id": 1397016507,
+   "full_name": "rehan-remade/universal-modder",
+   "description": "Point Claude at any game. Skills, tools and the fal MCP that let Claude Code mod almost any PC game you own: recon, reverse engineering, fal-generated art/3D/audio, in-game testing, showcase videos.",
+   "created_at": "2026-09-30T05:00:35+00:00",
+   "license": "MIT",
+   "topics": [
+    "age-of-empires",
+    "claude-code",
+    "claude-code-plugin",
+    "fal",
+    "game-assets"
+   ],
+   "stars": 10025
+  },
+  {
+   "repo_id": 1424183124,
+   "full_name": "xiaoyang111222/cn-math-taxonomy",
+   "description": "中小学 11 学科知识图谱数据集（JSON）：4,234 知识点、6,671 条先修关系、17,104 道题；对齐国家课程标准与人教版/统编版教材，含沪教版等版本映射。CC BY-NC 4.0。",
+   "created_at": "2026-10-18T09:04:43+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "china",
+    "chinese",
+    "curriculum",
+    "curriculum-standards",
+    "dataset"
+   ],
+   "stars": 9904
+  },
+  {
+   "repo_id": 1431851693,
+   "full_name": "rddmwmddr/android-ad-cleaner",
+   "description": "关掉国产安卓手机系统里的广告、热搜、资讯推荐和营销推送。不 root，可还原，支持 AI 智能体一键执行。",
+   "created_at": "2026-10-24T05:35:47+00:00",
+   "license": "MIT",
+   "topics": [
+    "adb",
+    "ai-agent",
+    "android",
+    "coloros",
+    "debloat"
+   ],
+   "stars": 9307
+  },
+  {
+   "repo_id": 1416442720,
+   "full_name": "microsoft/TokenEconomizer",
+   "description": "Experience-Driven Black-Box Cost Control for Coding Agents",
+   "created_at": "2026-10-13T04:16:50+00:00",
+   "license": "MIT",
+   "topics": [
+    "agentic-ai",
+    "agentic-coding",
+    "ai-coding",
+    "ai-coding-assistant",
+    "anthropic"
+   ],
+   "stars": 8345
+  },
+  {
+   "repo_id": 1375615157,
+   "full_name": "Oldcircle/geo-sleuth",
+   "description": "An agent skill that finds where a photo was taken — OpenStreetMap geometry, elevation skylines, satellite imagery and street view — and shows its work. Works with Claude Code, Codex, Cursor, Gemini C…",
+   "created_at": "2026-09-18T08:51:34+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "computer-vision"
+   ],
+   "stars": 8142
+  },
+  {
+   "repo_id": 1458720005,
+   "full_name": "Hut-hzf/ung220z-tool",
+   "description": "ung220z-tool 是一个针对 UNG220Z，另含中兴/烽火/华为/九联多厂商适配、固件指纹识别与分家族排障建议的一键凭据提取工具，仅限在你自己的设备上用于找回忘记的管理密码、迁移宽带配置或安全自查。",
+   "created_at": "2026-11-15T11:16:46+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 7144
+  },
+  {
+   "repo_id": 1377211520,
+   "full_name": "mizorewww/laya-mlx",
+   "description": "Native MLX runtime for Laya typed decision models — 7–14 ms short decisions on M3 Max. No text generation, PyTorch, or cloud API.",
+   "created_at": "2026-09-19T13:50:26+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "apple-silicon",
+    "decision-model",
+    "inference",
+    "laya",
+    "local-ai"
+   ],
+   "stars": 7142
+  },
+  {
+   "repo_id": 1363417187,
+   "full_name": "yi1108/printfilm",
+   "description": "PRINTFILM: AI short-video marketing and AI short-drama creation platform",
+   "created_at": "2026-09-10T02:08:47+00:00",
+   "license": "MIT",
+   "topics": [
+    "ai",
+    "ai-video",
+    "short-drama",
+    "short-video"
+   ],
+   "stars": 7094
+  },
+  {
+   "repo_id": 1420305104,
+   "full_name": "Leonxlnx/earshot",
+   "description": "Sound effects for coding agents: ask in plain words and earshot renders the sound in code. CPU-only, no audio model, open source.",
+   "created_at": "2026-10-15T06:52:46+00:00",
+   "license": "MIT",
+   "topics": [
+    "ai-agents",
+    "audio",
+    "claude-code",
+    "mcp",
+    "sfx"
+   ],
+   "stars": 6408
+  },
+  {
+   "repo_id": 1368913638,
+   "full_name": "FlashML-org/FreeVideo",
+   "description": "Make videos on the computer you already own. FreeVideo runs MiniMax H3 in as little as 8 GB of VRAM and 16 GB of RAM, and adapts its acceleration path to your hardware.",
+   "created_at": "2026-09-13T21:25:08+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "diffusion-models",
+    "inference",
+    "minimax-h3",
+    "video-generation"
+   ],
+   "stars": 5787
+  },
+  {
+   "repo_id": 1433297111,
+   "full_name": "interplains/Zero-Breach-Toolkit",
+   "description": "Free, offline checks for known mercenary spyware on Windows, Mac, Linux, iPhone and Android - plus the doors left open, suspicious links, emails, files and QR codes, your accounts, home network and n…",
+   "created_at": "2026-10-25T14:41:34+00:00",
+   "license": "Apache-2.0",
+   "topics": [],
+   "stars": 5417
+  },
+  {
+   "repo_id": 1422883896,
+   "full_name": "aicodeking/leanrea",
+   "description": "One 8 KB skill that replaces REA (Reverse Engineer Anything): plain CLI tools, no MCP. Benchmarked: 38% faster, 35% cheaper.",
+   "created_at": "2026-10-17T02:53:24+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 5336
+  },
+  {
+   "repo_id": 1438326535,
+   "full_name": "BryceYuuu/RUN",
+   "description": "RUN · 润：中国护照持有人的海外移居手册。欧洲 36 国 110 条移民路线 + 13 个主要移民地区：数字游民签证、欧盟蓝卡、技术移民、留学转工作、创业自雇、投资居留，每条附官方来源，持续更新。",
+   "created_at": "2026-10-29T11:28:43+00:00",
+   "license": "CC-BY-SA-4.0",
+   "topics": [
+    "china",
+    "chinese",
+    "digital-nomad",
+    "digital-nomad-visa",
+    "emigration"
+   ],
+   "stars": 5185
+  },
+  {
+   "repo_id": 1407504032,
+   "full_name": "zhongerxin/iPhone-use",
+   "description": "让 Codex 通过 USB 操作真实 iPhone：引导安装、App 自动化、实时屏幕与截图回退。",
+   "created_at": "2026-10-06T15:09:33+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 5149
+  },
+  {
+   "repo_id": 1416386910,
+   "full_name": "Arekejoker/qwen21-nsfw-pose-skill",
+   "description": "Qwen-Image 2.1 NSFW/姿势出图 skill：作者级提示词 + NSFW LoRA + 136 个 VNCCS 3D 姿势 + 288 组在线姿势参考 + 12 库角色参考（5,703 条，按需下载）",
+   "created_at": "2026-10-13T03:09:42+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "agent-skill",
+    "character-reference",
+    "comfyui",
+    "image-generation",
+    "openclaw"
+   ],
+   "stars": 5007
+  },
+  {
+   "repo_id": 1372482979,
+   "full_name": "TheoLeeCJ/SemIf-OpenJev",
+   "description": "Semantic ifs from open models, on a 3090 at home. Independent; not affiliated with Jev or TypeSafe.",
+   "created_at": "2026-09-16T03:51:21+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 4998
+  },
+  {
+   "repo_id": 1388594776,
+   "full_name": "feitangyuan/onetake",
+   "description": "Motion films that never cut to the next slide: every beat grows out of the one before, one continuous camera, continuity measured by an oracle. Product launch films and feature demos, made with a cod…",
+   "created_at": "2026-09-26T05:35:17+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "agent-skill",
+    "animation",
+    "canvas",
+    "claude-skill",
+    "launch-video"
+   ],
+   "stars": 4762
+  },
+  {
+   "repo_id": 1413495967,
+   "full_name": "ChiefGyk3D/Clouds-Against-Humanity",
+   "description": "Learn cloud security by building it! An open-source homelab teaching Zero Trust, DevSecOps, IaC, and cloud architecture from the ground up.",
+   "created_at": "2026-10-10T17:50:27+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "aws",
+    "azure",
+    "cloud-computing",
+    "cloud-security",
+    "cybersecurity"
+   ],
+   "stars": 4713
+  },
+  {
+   "repo_id": 1419708427,
+   "full_name": "EL4CTEO/blender-skills",
+   "description": "Professional Blender 5.3 workflows as Agent Skills for Claude Code, Codex, Gemini CLI, Copilot and Cursor: modeling, UVs, PBR, baking, rigging, animation, export and QA.",
+   "created_at": "2026-10-14T19:08:14+00:00",
+   "license": "MIT",
+   "topics": [
+    "3d",
+    "agent-skills",
+    "ai-agents",
+    "blender",
+    "blender-python"
+   ],
+   "stars": 4673
+  },
+  {
+   "repo_id": 1434992606,
+   "full_name": "toyxyz/toyxyz_RGBMocap",
+   "description": "Native Windows video motion capture, contact correction, humanoid retargeting, and FBX/VMD export.",
+   "created_at": "2026-10-26T22:26:28+00:00",
+   "license": "NOASSERTION",
+   "topics": [],
+   "stars": 4585
+  },
+  {
+   "repo_id": 1431830406,
+   "full_name": "t3dotgg/tstack",
+   "description": "The agent skills I use every day. Works with Claude Code and Codex.",
+   "created_at": "2026-10-24T05:00:20+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 4504
+  },
+  {
+   "repo_id": 1394045721,
+   "full_name": "nykooi1/vibe-wise",
+   "description": "A Claude Code / Codex plugin that helps you learn how to build while AI writes the code.",
+   "created_at": "2026-09-29T01:29:57+00:00",
+   "license": "MIT",
+   "topics": [
+    "claude-code-plugin",
+    "codex-plugin"
+   ],
+   "stars": 4493
+  },
+  {
+   "repo_id": 1401461555,
+   "full_name": "Vincentwei1021/mg-styles-15",
+   "description": "15 motion design styles, each made by Claude Opus 5.5 writing code from one prompt: watch the films, copy the prompts, read the full source.",
+   "created_at": "2026-10-02T09:43:06+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 4443
+  },
+  {
+   "repo_id": 1405117672,
+   "full_name": "SoMarkAI/OXR",
+   "description": "An open-source document parsing model with SOTA accuracy and speed, using an RSI loop during post-training.",
+   "created_at": "2026-10-05T04:28:31+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "agent",
+    "llm-tools",
+    "ocr",
+    "oxr",
+    "rsi"
+   ],
+   "stars": 4399
+  },
+  {
+   "repo_id": 1396939768,
+   "full_name": "oil-oil/oil-ui",
+   "description": "UI design skill for Claude Code, Codex and other AI agents: explore distinct directions, compare them side by side, refine against real screenshots. 给 AI Agent 用的 UI 设计 Skill。",
+   "created_at": "2026-09-30T03:55:35+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent-skills",
+    "ai-design",
+    "claude-code",
+    "claude-code-skill",
+    "claude-skills"
+   ],
+   "stars": 4247
+  },
+  {
+   "repo_id": 1443650212,
+   "full_name": "shanselman/gputaskman",
+   "description": "A GPU task manager for Windows, Linux, and WSL: per-process VRAM, GPU activity, and LLM model/KV-cache insights for NVIDIA, AMD, and Intel GPUs (plus Huawei Ascend on Linux).",
+   "created_at": "2026-11-03T00:49:34+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 3999
+  },
+  {
+   "repo_id": 1421473933,
+   "full_name": "reacher-z/Awesome-REA",
+   "description": "Curated tools, case studies and papers for reverse engineering websites, games, apps, binaries, firmware and protocols. Source-reviewed, English and Chinese.",
+   "created_at": "2026-10-16T00:42:04+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent-skills",
+    "ai-agents",
+    "android-reverse-engineering",
+    "awesome",
+    "awesome-list"
+   ],
+   "stars": 3902
+  },
+  {
+   "repo_id": 1397771878,
+   "full_name": "nanaism/yomiyasu",
+   "description": "AI生成の日本語を自然な日本語へ推敲するAgent Skill / Agent Skill for Refining AI-Generated Japanese into Natural Japanese",
+   "created_at": "2026-09-30T11:49:32+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent-skills",
+    "ai-writing",
+    "antigravity",
+    "claude-code",
+    "codex"
+   ],
+   "stars": 3647
+  },
+  {
+   "repo_id": 1444112593,
+   "full_name": "sarpstar/cinecode",
+   "description": "Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.",
+   "created_at": "2026-11-03T10:08:16+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 3349
+  },
+  {
+   "repo_id": 1456590729,
+   "full_name": "opensetlabs/openset-llm",
+   "description": "Fast local LLM inference on plain CPUs. No GPU, 8 GB of RAM. OpenAI-compatible server.",
+   "created_at": "2026-11-13T12:45:59+00:00",
+   "license": "MIT",
+   "topics": [
+    "ai",
+    "avx512",
+    "cpu-inference",
+    "edge-ai",
+    "gguf"
+   ],
+   "stars": 3323
+  },
+  {
+   "repo_id": 1391948723,
+   "full_name": "KingKongRobotics/jumper",
+   "description": "🦀 Jumper — an crab robot.",
+   "created_at": "2026-09-28T05:56:04+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "crab-robot",
+    "robot",
+    "robotics"
+   ],
+   "stars": 3307
+  },
+  {
+   "repo_id": 1412045987,
+   "full_name": "SubmitGame/awesome-decomp-games",
+   "description": "Rated, auto-refreshed list of decompiled, recompiled & reverse-engineered games: decomps, static recomps, source ports, engine remakes, browser ports.",
+   "created_at": "2026-10-09T15:15:18+00:00",
+   "license": "CC0-1.0",
+   "topics": [
+    "awesome",
+    "awesome-list",
+    "decompilation",
+    "game-preservation",
+    "recompilation"
+   ],
+   "stars": 3282
+  },
+  {
+   "repo_id": 1425469723,
+   "full_name": "UniXNU/UniXNU",
+   "description": "Run iOS and macOS on non-Apple ARM64 hardware through UEFI.",
+   "created_at": "2026-10-19T10:46:55+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "unixnu"
+   ],
+   "stars": 3272
+  },
+  {
+   "repo_id": 1463963309,
+   "full_name": "iamajmeena/neonclipping",
+   "description": "Paste a link, get captioned 9:16 clips in ~2 min. Free, local, open-source clipping engine (audio-first, YouTube captions, local LLM).",
+   "created_at": "2026-11-19T10:00:43+00:00",
+   "license": "AGPL-3.0",
+   "topics": [
+    "ai-video-clipper",
+    "clipping",
+    "faster-whisper",
+    "ffmpeg",
+    "gameplay-clipper"
+   ],
+   "stars": 3257
+  },
+  {
+   "repo_id": 1384094559,
+   "full_name": "Contrastive-LM/CLM",
+   "description": "Contrastive Language Models (CLMs) are a new class of System One model trained with a contrastive learning objective that connects states and actions.",
+   "created_at": "2026-09-23T19:29:56+00:00",
+   "license": "Apache-2.0",
+   "topics": [],
+   "stars": 3221
+  },
+  {
+   "repo_id": 1455952445,
+   "full_name": "Immortal-Protocols/lastbook",
+   "description": "Offline knowledge AI, maps and videos for survival and rebuilding",
+   "created_at": "2026-11-12T23:49:03+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 3205
+  },
+  {
+   "repo_id": 1460417668,
+   "full_name": "sybil-solutions/inference-optimisation-skill",
+   "description": "Agent skill for hill-climbing local LLM serving speed (decode, speculative decoding, prefill, KV, startup, TTFT) on any hardware and quantization",
+   "created_at": "2026-11-16T18:40:04+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent-skill",
+    "benchmarking",
+    "claude-code",
+    "inference",
+    "llm"
+   ],
+   "stars": 3200
+  },
+  {
+   "repo_id": 1366072565,
+   "full_name": "ithtelab/workbuddy-manager",
+   "description": "腾讯 CodeBuddy 账号池管理控制台，内置 OpenAI 兼容反代网关：扫码批量纳管账号、定时签到与保活、密钥分组分发、IP 与模型白名单、调用日志与用量统计；支持带签名校验的一键更新。",
+   "created_at": "2026-09-11T12:37:03+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "account-manager",
+    "api-gateway",
+    "codebuddy",
+    "fastapi",
+    "nextjs"
+   ],
+   "stars": 3199
+  },
+  {
+   "repo_id": 1421497958,
+   "full_name": "OpenMOSS/MOSS-Image",
+   "description": "Official repository for MOSS-Image, a 5B-parameter base DiT model with high-quality text rendering, layout generation, and efficient fine-tuning.",
+   "created_at": "2026-10-16T01:18:13+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "controllable-generation",
+    "foundation-models",
+    "image-generation",
+    "text-rendering",
+    "text-to-image"
+   ],
+   "stars": 3163
+  },
+  {
+   "repo_id": 1406372374,
+   "full_name": "academa-labs/manimgx",
+   "description": "The animation engine for agents: blazingly fast math and 3D videos with Manim's Python API, on a Rust GPU core.",
+   "created_at": "2026-10-05T20:57:05+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 2995
+  }
+ ]
+}
