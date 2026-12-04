@@ -30,7 +30,7 @@
   dicen que lo son y qué librería las usa. El 20 % restante se decide a criterio al llegar al 80 %.
 - 🚧 **Etapa 8b — Descubrir repos** (rama `etapa-8b-descubrir`): búsqueda semanal de GitHub (Python, creados en
   90 días, por estrellas), página `/discover/` y bloque en la portada. Diseño en
-  `docs/design/etapa-8-fuente-de-informacion.md`. Pedidos de retiro por issue con la etiqueta `retiro`.
+  `docs/design/etapa-8-fuente-de-informacion.md`. Pedidos de retiro por issue con la plantilla `.github/ISSUE_TEMPLATE/retiro.yml`, que pone la etiqueta `retiro`.
   - [x] Cuota de GitHub por recurso (`core`/`search`) y `search_repositories` con la forma validada.
   - [x] `discover.py`: consulta, filtros, tope por dueño, limpieza del texto y corte en 50.
   - [x] `discover_stars` append-only, `latest.json` reemplazable, registros en `runs/discover/` e `ingest_discover`.

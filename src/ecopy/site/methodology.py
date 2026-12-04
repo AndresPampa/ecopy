@@ -147,8 +147,9 @@ TEXTS = {
                     "after 10 days without a good search the page says so and the home page hides "
                     "it.",
                     "Removal requests: open an issue at github.com/AndresPampa/ecopy with the "
-                    "label retiro. The repository leaves the site and the current list with the "
-                    "next update; earlier versions stay in the history of the data repository.",
+                    "Removal request template. The repository leaves the site and the current "
+                    "list with the next update; earlier versions stay in the history of the data "
+                    "repository.",
                 ),
             ),
             (
@@ -286,9 +287,9 @@ TEXTS = {
                     "búsqueda falla, queda la lista anterior; con 10 días sin una búsqueda buena, "
                     "la página lo avisa y la portada la oculta.",
                     "Pedidos de retiro: abrí un issue en github.com/AndresPampa/ecopy con la "
-                    "etiqueta retiro. El repositorio sale del sitio y de la lista vigente con la "
-                    "actualización siguiente; las versiones anteriores quedan en la historia del "
-                    "repositorio de datos.",
+                    "plantilla Pedido de retiro. El repositorio sale del sitio y de la lista "
+                    "vigente con la actualización siguiente; las versiones anteriores quedan en la "
+                    "historia del repositorio de datos.",
                 ),
             ),
             (

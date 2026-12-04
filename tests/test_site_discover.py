@@ -140,7 +140,7 @@ def test_a_fresh_list_has_no_stale_notice(tmp_path):
 def test_the_methodology_explains_discover_and_how_to_ask_for_removal(tmp_path):
     build(tmp_path, discover())
 
-    for lang, word in (("en", "retiro"), ("es", "retiro")):
+    for lang, word in (("en", "Removal request template"), ("es", "plantilla Pedido de retiro")):
         html = read(tmp_path, "methodology", lang)
         assert word in html and "AndresPampa/ecopy" in html
 
@@ -168,3 +168,15 @@ def test_discover_page_matches_its_snapshot(tmp_path, lang):
         snapshot.write_text(html)
 
     assert html == snapshot.read_text()
+
+
+def test_the_removal_template_labels_its_issues():
+    from pathlib import Path
+
+    import yaml
+
+    path = Path(__file__).parent.parent / ".github/ISSUE_TEMPLATE/retiro.yml"
+    template = yaml.safe_load(path.read_text())
+
+    assert template["labels"] == ["retiro"]
+    assert template["body"][1]["validations"]["required"] is True
