@@ -37,6 +37,43 @@ TEXTS = {
         "nav_libraries": "Libraries",
         "nav_compare": "Compare",
         "nav_python": "Python",
+        "nav_discover": "Discover",
+        "discover_title": "New Python repos gaining stars",
+        "discover_description": (
+            "GitHub repositories with Python as their main language, created in the last 90 days "
+            "and ordered by stars."
+        ),
+        "discover_lead": (
+            "GitHub repositories with Python as their main language, created in the last 90 days "
+            "and ordered by stars."
+        ),
+        "discover_criteria": (
+            "Search of {date}: at least 50 stars and 14 days old; no forks, archived repositories, "
+            "templates or mirrors; at most 2 per owner."
+        ),
+        "discover_warning": (
+            "Automatic list, not a recommendation: review the code before installing anything."
+        ),
+        "discover_stale": (
+            "This list is from {date}: the latest searches failed and it may be out of date."
+        ),
+        "discover_rank": "#",
+        "discover_repo": "Repository",
+        "discover_about": "Description",
+        "discover_stars": "Stars",
+        "discover_age": "Age",
+        "days_count": "{n} days",
+        "discover_license": "License",
+        "discover_topics": "Topics",
+        "license_other": "other / unidentified",
+        "license_none": "no license",
+        "in_catalog": "in the catalog",
+        "discover_home": "New on GitHub",
+        "discover_all": "All {n} repositories",
+        "discover_source": (
+            "Source: the {github} search API. Descriptions are shown as written, without "
+            "translation."
+        ),
         "finding": "{domain} went from {first} of catalog downloads in {y0} to {last} in {y1}.",
         "strata_alt": "Columns with the share of each domain per year. The legend has the values.",
         "strata_caption": (
@@ -271,6 +308,43 @@ TEXTS = {
         "nav_libraries": "Librerías",
         "nav_compare": "Comparar",
         "nav_python": "Python",
+        "nav_discover": "Descubrir",
+        "discover_title": "Repos nuevos de Python que ganan estrellas",
+        "discover_description": (
+            "Repositorios de GitHub con Python como lenguaje principal, creados en los últimos 90 "
+            "días y ordenados por estrellas."
+        ),
+        "discover_lead": (
+            "Repositorios de GitHub con Python como lenguaje principal, creados en los últimos 90 "
+            "días y ordenados por estrellas."
+        ),
+        "discover_criteria": (
+            "Búsqueda del {date}: al menos 50 estrellas y 14 días de antigüedad; sin forks, "
+            "repositorios archivados, templates ni mirrors; como máximo 2 por dueño."
+        ),
+        "discover_warning": (
+            "Lista automática, no una recomendación: revisá el código antes de instalar nada."
+        ),
+        "discover_stale": (
+            "Esta lista es del {date}: las últimas búsquedas fallaron y puede estar desactualizada."
+        ),
+        "discover_rank": "#",
+        "discover_repo": "Repositorio",
+        "discover_about": "Descripción",
+        "discover_stars": "Estrellas",
+        "discover_age": "Antigüedad",
+        "days_count": "{n} días",
+        "discover_license": "Licencia",
+        "discover_topics": "Temas",
+        "license_other": "otra / no identificada",
+        "license_none": "sin licencia",
+        "in_catalog": "en el catálogo",
+        "discover_home": "Nuevos en GitHub",
+        "discover_all": "Los {n} repositorios",
+        "discover_source": (
+            "Fuente: la API de búsqueda de {github}. Las descripciones se muestran como están "
+            "escritas, sin traducir."
+        ),
         "finding": (
             "{domain} pasó de {first} de las descargas del catálogo en {y0} a {last} en {y1}."
         ),

@@ -1,4 +1,10 @@
-"""Store append-only de Parquet: nunca reescribe y lee resolviendo correcciones."""
+"""Store append-only de Parquet: nunca reescribe y lee resolviendo correcciones.
+
+Una excepción, a propósito: la instantánea de Descubrir (`discover/latest.json`, fuera de
+`raw/`) se reemplaza entera en cada búsqueda buena. Guarda texto de terceros y un pedido de
+retiro tiene que poder sacarlo de `HEAD`; los números de esos repos sí van append-only en
+`discover_stars`.
+"""
 
 from __future__ import annotations
 
@@ -14,11 +20,16 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from ecopy import discover
 from ecopy.models import (
     AppendResult,
     Batch,
     DailySeries,
     DatasetCounts,
+    DiscoveredRepo,
+    DiscoverReport,
+    DiscoverSnapshot,
+    DiscoverStarsBatch,
     DownloadBatch,
     Pep,
     PepBatch,
@@ -40,6 +51,10 @@ from ecopy.models import (
 
 class ImmutabilityError(Exception):
     """Se intentó escribir sobre un archivo existente: el store nunca reescribe."""
+
+
+class InvalidSnapshot(ValueError):
+    """`discover/latest.json` no tiene la forma esperada (p. ej., se editó a mano)."""
 
 
 @dataclass(frozen=True)
@@ -104,6 +119,15 @@ _DATASETS: dict[type, _Dataset] = {
         "star_totals",
         (
             _Column("repo", pa.string(), _attr("repo")),
+            _Column("date", pa.date32(), _attr("date")),
+        ),
+        lambda row: row.date.year,
+        "stars",
+    ),
+    DiscoverStarsBatch: _Dataset(
+        "discover_stars",
+        (
+            _Column("repo_id", pa.int64(), _attr("repo_id")),
             _Column("date", pa.date32(), _attr("date")),
         ),
         lambda row: row.date.year,
@@ -233,6 +257,102 @@ def _reference_from(data: dict) -> ReferenceReport:
             )
             for name, outcome in data["sources"].items()
         },
+    )
+
+
+_SNAPSHOT_KEYS = {"captured_at", "run_id", "source", "query", "repos"}
+_REPO_KEYS = {"repo_id", "full_name", "description", "created_at", "license", "topics", "stars"}
+
+
+def _snapshot_json(snapshot: DiscoverSnapshot) -> str:
+    data = {
+        "captured_at": snapshot.captured_at.isoformat(),
+        "run_id": snapshot.run_id,
+        "source": snapshot.source,
+        "query": snapshot.query,
+        "repos": [
+            {
+                "repo_id": repo.repo_id,
+                "full_name": repo.full_name,
+                "description": repo.description,
+                "created_at": repo.created_at.isoformat(),
+                "license": repo.license,
+                "topics": list(repo.topics),
+                "stars": repo.stars,
+            }
+            for repo in snapshot.repos
+        ],
+    }
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
+def _exact(value, kind: type):
+    if type(value) is not kind:
+        raise InvalidSnapshot(f"se esperaba {kind.__name__}, llegó {type(value).__name__}")
+    return value
+
+
+def _maybe(value, kind: type):
+    return None if value is None else _exact(value, kind)
+
+
+def _aware(text) -> datetime:
+    try:
+        moment = datetime.fromisoformat(_exact(text, str))
+    except ValueError as error:
+        raise InvalidSnapshot(f"fecha inválida: {text!r}") from error
+    if moment.tzinfo is None:
+        raise InvalidSnapshot(f"fecha sin zona horaria: {text!r}")
+    return moment
+
+
+def _keys(data, expected: set[str]) -> dict:
+    if set(_exact(data, dict)) != expected:
+        raise InvalidSnapshot(f"claves inesperadas: {sorted(set(data) ^ expected)}")
+    return data
+
+
+def _repo_from(data) -> DiscoveredRepo:
+    data = _keys(data, _REPO_KEYS)
+    stored = DiscoveredRepo(
+        repo_id=_exact(data["repo_id"], int),
+        full_name=_exact(data["full_name"], str),
+        description=_maybe(data["description"], str),
+        created_at=_aware(data["created_at"]),
+        license=_maybe(data["license"], str),
+        topics=tuple(_exact(topic, str) for topic in _exact(data["topics"], list)),
+        stars=_exact(data["stars"], int),
+    )
+    cleaned = discover.clean_repo(stored)
+    if cleaned is None:
+        raise InvalidSnapshot(f"nombre de repo inválido: {stored.full_name!r}")
+    return cleaned
+
+
+def _snapshot_from(text: str) -> DiscoverSnapshot:
+    try:
+        data = json.loads(text)
+    except ValueError as error:
+        raise InvalidSnapshot("no es JSON") from error
+    data = _keys(data, _SNAPSHOT_KEYS)
+    if data["source"] != "github":
+        raise InvalidSnapshot(f"fuente inesperada: {data['source']!r}")
+    return DiscoverSnapshot(
+        captured_at=_aware(data["captured_at"]),
+        run_id=_exact(data["run_id"], str),
+        source="github",
+        query=_exact(data["query"], str),
+        repos=tuple(_repo_from(repo) for repo in _exact(data["repos"], list)),
+    )
+
+
+def _discover_report_from(data: dict) -> DiscoverReport:
+    return DiscoverReport(
+        **{
+            **data,
+            "captured_at": datetime.fromisoformat(data["captured_at"]),
+            "problems": tuple(Problem(**problem) for problem in data["problems"]),
+        }
     )
 
 
@@ -395,6 +515,14 @@ class Store:
         """`stargazers_count` por día de corrida de cada repo."""
         return self._by_repo(StarTotalsBatch, repos)
 
+    def discover_stars(self) -> dict[int, dict[date, int]]:
+        """Estrellas de los repos elegidos para Descubrir, por `repo_id` y día de búsqueda."""
+        dataset = _DATASETS[DiscoverStarsBatch]
+        by_repo: dict[int, dict[date, int]] = defaultdict(dict)
+        for repo_id, day, stars in self._latest(dataset, self._files(dataset)):
+            by_repo[repo_id][day] = stars
+        return dict(by_repo)
+
     def backfilled_repos(self) -> set[str]:
         """Repos cuya historia completa ya se guardó."""
         files = self._files(_DATASETS[StarWeeksBatch])
@@ -420,6 +548,45 @@ class Store:
         return tuple(
             _reference_from(json.loads(path.read_text(encoding="utf-8")))
             for path in sorted((self._root / "runs" / "reference").glob("*.json"))
+        )
+
+    @property
+    def _discover_path(self) -> Path:
+        return self._root / "discover" / "latest.json"
+
+    def write_discover_snapshot(self, snapshot: DiscoverSnapshot) -> Path:
+        """Reemplaza la instantánea entera, de forma atómica (`os.replace`). Nunca bajo `raw/`."""
+        path = self._discover_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(f".{path.name}.tmp")
+        try:
+            temporary.write_text(_snapshot_json(snapshot), encoding="utf-8")
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+        return path
+
+    def discover_snapshot(self) -> DiscoverSnapshot | None:
+        """La instantánea vigente, validada y limpia otra vez; None si no hay.
+
+        Lanza `InvalidSnapshot` si el archivo no tiene la forma esperada.
+        """
+        try:
+            text = self._discover_path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return None
+        return _snapshot_from(text)
+
+    def record_discover_run(self, report: DiscoverReport) -> None:
+        """En su propio directorio, como las corridas de estrellas y de referencia."""
+        text = json.dumps(asdict(report), default=str, indent=1) + "\n"
+        _write_text_new(self._root / "runs" / "discover" / f"{report.id}.json", text)
+
+    def discover_runs(self) -> tuple[DiscoverReport, ...]:
+        """Corridas de Descubrir, de la más vieja a la más nueva."""
+        return tuple(
+            _discover_report_from(json.loads(path.read_text(encoding="utf-8")))
+            for path in sorted((self._root / "runs" / "discover").glob("*.json"))
         )
 
     def record_run(self, report: RunReport) -> None:

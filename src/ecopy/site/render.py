@@ -238,6 +238,8 @@ def _write_browse(write, browse: BrowseView, common: dict) -> None:
         python=browse.python,
         **common,
     )
+    if browse.discover is not None:
+        write("discover/", "discover.html", "discover", discover=browse.discover, **common)
     for domain in browse.domains:
         rows = sorted(
             (r for c in domain.categories for r in c.rows),
@@ -334,6 +336,8 @@ def render_site(
                 ("compare", "compare/", texts["nav_compare"]),
                 ("python", "python/", texts["nav_python"]),
             ]
+            if browse.discover is not None:
+                nav.append(("discover", "discover/", texts["nav_discover"]))
         common = {"lang": lang, "other": other, "t": texts, "nav": nav}
         for view in pages:
             slug = _slug(view.project)

@@ -1,0 +1,25 @@
+{% extends "_base.html" %}
+{%- set rel = "nofollow ugc noopener noreferrer" %}
+{%- block title %}{{ t.discover_title }}{% endblock %}
+{%- block description %}{{ t.discover_description }}{% endblock %}
+{%- block content %}
+<h1>{{ t.discover_title }}</h1>
+<p class="lead">{{ t.discover_lead }}</p>
+<p class="as-of">{{ (t.discover_criteria|e).format(date=discover.captured_on|day(lang)) }}</p>
+{%- if discover.stale %}
+<p class="stale" role="status">{{ (t.discover_stale|e).format(date=discover.captured_on|day(lang)) }}</p>
+{%- endif %}
+<p class="provisional">{{ t.discover_warning }}</p>
+<div class="scroll" tabindex="0">
+<table class="plain discover">
+<thead><tr><th scope="col" class="num">{{ t.discover_rank }}</th><th scope="col">{{ t.discover_repo }}</th><th scope="col">{{ t.discover_about }}</th><th scope="col" class="num">{{ t.discover_stars }}</th><th scope="col" class="num">{{ t.discover_age }}</th><th scope="col">{{ t.discover_license }}</th><th scope="col">{{ t.discover_topics }}</th></tr></thead>
+<tbody>
+{%- for r in discover.rows %}
+<tr><td class="num">{{ r.rank }}</td><th scope="row"><a href="{{ r.url }}" rel="{{ rel }}" translate="no">{{ r.full_name|breakable }}</a>{% if r.in_catalog %} <span class="badge">{{ t.in_catalog }}</span>{% endif %}</th><td class="about"{% if r.description %} translate="no"{% endif %}>{{ r.description or "—" }}</td><td class="num">{{ r.stars|number(lang) }}</td><td class="num">{{ t.days_count.format(n=r.age_days) }}</td><td>{% if r.license == "NOASSERTION" %}{{ t.license_other }}{% elif r.license %}<span translate="no">{{ r.license }}</span>{% else %}{{ t.license_none }}{% endif %}</td><td class="topics" translate="no">{{ r.topics|join(", ") or "—" }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+{%- set github %}<a href="https://docs.github.com/en/rest/search/search#search-repositories">GitHub</a>{% endset %}
+<p class="note attribution">{{ (t.discover_source|e).format(github=github) }}</p>
+{%- endblock %}

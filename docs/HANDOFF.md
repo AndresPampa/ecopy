@@ -1,24 +1,30 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-02 · branch: ronda 2 de guías en el working tree de `main`, sin commit (el usuario crea
-> `guias-ronda-2`, commitea y abre el PR; después sigue 8b). El bot suma commits `data:` a diario: `git pull` antes de
-> trabajar · sitio: https://ecopy.pages.dev · remoto `origin` = https://github.com/AndresPampa/ecopy.git
+> Last updated: 2026-12-03 · branch: `etapa-8b-descubrir` (8b implementada, sin commit: el usuario commitea y abre el
+> PR). El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
+> `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Guías, ronda 2, sin commit** (2026-12-02): la primera librería sin guía de cada una de las 40 categorías → 101
-  guías; todas las categorías tienen al menos una. 13 son de soporte (botocore, pluggy, pydantic-core, anyio,
-  grpcio-status, markupsafe, opentelemetry-api, soupsieve, oauthlib, docutils, threadpoolctl, kiwisolver, mpmath) y lo
-  dicen en "use", con la librería que las usa. Test `SECOND_ROUND` en `tests/test_catalog.py`. 34 ejemplos corridos en
-  entornos aislados con `-W error` (av con un clip generado; streamlit con `AppTest`; PyQt6 en `offscreen`; pygame con
-  el driver `dummy`); litellm, psycopg2-binary, snowflake, databricks-sdk y yfinance solo importan (red o servicio). Los
-  40 enlaces dan 200 (OpenCV bloquea agentes mínimos: probar con cabeceras de navegador). 601 tests.
+- **Etapa 8b implementada, sin commit** (2026-12-03, rama `etapa-8b-descubrir`): `/discover/` EN/ES con los 50 repos
+  nuevos de Python que ganan estrellas y bloque de 5 en la portada. Módulos: `sources/github.py` (cuota por recurso
+  `core`/`search` y `search_repositories` con tipos estrictos), `discover.py` (puro: consulta, filtros, tope de 2 por
+  dueño, limpieza, autocontrol de 7 días y umbral de 10), `pipeline.ingest_discover`, `store` (`discover_stars`
+  append-only, `data/discover/latest.json` reemplazable, `runs/discover/`), `catalog/repos_excluded.yaml`,
+  `metrics.discover_view`, `ecopy discover [--force] [--prune]`, paso diario en `update.yml` y enmienda del PRD
+  (historia 46). Cambios respecto del diseño: al principio de la sección 8b del documento. 753 tests, 30 de 30
+  mutaciones en rojo con el árbol restaurado (2 sobrevivientes arreglados reforzando los tests), Chrome sin violaciones
+  de CSP (control con 2), sin desborde a 1280/390 px. Prueba real sin token: 50 elegidos de 200, igual que la evidencia.
+  **Todavía no hay `data/discover/` en el repo:** la primera búsqueda la hace Actions (con token) al día siguiente del
+  merge, o a mano con el input `discover`.
+- **Guías, ronda 2 mergeada** (PR #19, `094da6d`, 2026-12-03): 101 guías, al menos una por categoría. En producción con
+  la corrida siguiente al merge.
 - **Guías, tanda 1 + resaltado mergeados** (PR #18, `63923e6`, 2026-12-02): 30 guías de uso directo y resaltado en el
   build (`site/code.py`, variante C).
-- **Etapa 8b: diseño aprobado por el usuario** (2026-12-02), con retiros por issue con la etiqueta `retiro`.
-  `docs/design/etapa-8-fuente-de-informacion.md`, sección 8b. Se implementa después de commitear la ronda 2.
 - **Guías de librerías mergeadas** (PR #17, `db73b63`, 2026-12-01): 31 guías y la sección "Para qué sirve".
-- **Producción sin verificar** (2026-12-02 21:46 UTC): los PR #16 y #17 se mergearon después de la última corrida de
-  `update` (00:02 UTC) y ese día no hubo corrida programada; producción todavía no tiene `/python/` nuevo ni las guías.
+- **Producción verificada** (2026-12-03): la corrida del 2026-12-03 05:18 UTC publicó 8a y las guías hasta el PR #18:
+  `/en/python/` con fases y destacados, "Para qué sirve" con resaltado en `/es/library/requests/`, y
+  `data/runs/reference/20261203T051833Z.json` con `ok` en `peps` y `endoflife`. Las guías de la ronda 2 (p. ej.
+  `/es/library/pygame/`) salen con la próxima corrida.
 - **Etapa 8a mergeada** (PR #16, `974fd39`, 2026-12-01). Diseño aprobado: `docs/design/etapa-8-fuente-de-informacion.md`
   (alcance con `grill-me`, revisado por `design-reviewer`; los cambios durante la implementación están al
   principio del documento). `/python/` muestra, por versión, destacados curados con su fuente
@@ -112,17 +118,18 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario: revisar las 40 guías de la ronda 2** (`catalog/library_guides.yaml`, desde "Ronda 2"), crear la rama
-      `guias-ronda-2`, commitear con `build/guias-ronda-2-commit.txt` y abrir el PR con `build/guias-ronda-2-pr.md`.
-- [ ] **Etapa 8b: implementar** en `etapa-8b-descubrir` (TDD), siguiendo el orden interno del diseño: cuota por recurso
-      en `GitHub` → `select` y limpieza → store e `ingest_discover` → CLI y workflow → vista y sitio → PRD y metodología.
-- [ ] **Verificar producción después de la próxima corrida de `update`** (o Actions → update → Run workflow): `/python/`
-      con destacados y fases, "Para qué sirve" con resaltado en `/es/library/requests/`, y
-      `data/runs/reference/*.json` con `ok` en `peps` y `endoflife` hecho en Actions.
+- [ ] **Usuario: revisar y commitear 8b** en `etapa-8b-descubrir` con `build/etapa-8b-commit.txt` y abrir el PR con
+      `build/etapa-8b-pr.md`.
+- [ ] **Después del merge de 8b: primera búsqueda real.** Actions → update → Run workflow con `discover` tildado (o
+      esperar al cron). Revisar `data/discover/latest.json` y `/discover/`: si algo se ve mal, su `repo_id` va a
+      `catalog/repos_excluded.yaml` con `reason` y el build siguiente ya no lo muestra (`ecopy discover --prune` lo saca
+      del JSON sin red). Crear la etiqueta `retiro` en el repo (la metodología la nombra).
+- [ ] **Verificar en producción las guías de la ronda 2** después de la próxima corrida (`/es/library/pygame/`).
 - [ ] **Guías, ronda 3:** la siguiente sin guía de cada categoría (foundations: urllib3; dev-tools: pip; …), hasta 10
       por categoría y luego hasta el 80 % del catálogo (400 de 500); el 20 % restante, a criterio. Ranking: descargas de
       2026 de `data/raw/clickpy` sin duplicados (consulta en el Session Log del 2026-12-02).
-- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python`, `guias-librerias` y `guias-tanda-1` (local y remota).
+- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python`, `guias-librerias`, `guias-tanda-1` y `guias-ronda-2`
+      (local y remota).
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
@@ -151,8 +158,8 @@
       menor; se ordenaron las tres listas que no lo estaban. Si se refería a otra, falta saber cuál.
 - [ ] Vigilar el paso `stars` (18,4 min de 25): si crece el catálogo de repos, subir `--max-minutes` o el presupuesto.
 - [ ] Opcional (endurecimiento del informe, sección 6): `wrangler` sin lockfile en el job con secretos;
-      verificar que el artefacto no tenga `_worker.js`/`_routes.json`/`functions/`; `ValueError` y JSON
-      inválido como `SourceError` en `github.py`; `validate._volume` con mediana 0; `.gitignore` para
+      verificar que el artefacto no tenga `_worker.js`/`_routes.json`/`functions/`; ~~JSON inválido como `SourceError` en `github.py`~~ (hecho en 8b:
+      `MalformedResponse`); `validate._volume` con mediana 0; `.gitignore` para
       `*.pem`/`*.key`; `?tag=` sin `urlencode`.
 - [ ] Más adelante: `python_minor` codificado (hex) solo si ClickPy empieza a traer 0x1e/0x1f. Al hacerlo,
       reproducir el escape TSV de ClickHouse (`'` → `\'`, `\\`) o migrar claves: hoy hay 2 valores
@@ -178,12 +185,20 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
 - [ ] **3. Nuevas fuentes de datos** (API, scraping u otras) para enriquecer releases y librerías. Revisar términos
       de uso y licencia de cada sitio; sostener procedencia por fila, atribución y nunca identidades de usuarios.
       Fuentes actuales: ClickPy, API JSON de PyPI, GitHub (`src/ecopy/sources/`).
-- [ ] **4. Sección de repos de GitHub escritos mayormente en Python** para descubrir repos interesantes (lenguaje
+- [x] **4. Sección de repos de GitHub escritos mayormente en Python** (Etapa 8b, 2026-12-03) para descubrir repos interesantes (lenguaje
       principal Python). Hoy solo se siguen los repos del catálogo (`catalog/repos.yaml`, estrellas semanales). El
       presupuesto del `GITHUB_TOKEN` ya usa 18,4 de 25 min los lunes: una búsqueda nueva tiene que entrar ahí o en
       otro horario.
 
 ## Key Decisions & Why
+- **8b: la lista de Descubrir se reemplaza; sus números no** (2026-12-03). El texto de terceros (descripciones,
+  `full_name`) vive en `data/discover/latest.json`, fuera de `raw/`, para que un pedido de retiro lo saque de `HEAD`;
+  las estrellas de los elegidos van append-only en `discover_stars`. Lo que ya se commiteó queda en la historia de git
+  (aceptado y dicho en la metodología).
+- **8b: el paso corre a diario y se autocontrola** (7 días de calendario UTC desde la última búsqueda buena; rojo a
+  los 10). Una poda (`kind: prune`) no cuenta como búsqueda. Sin cron nuevo ni permisos nuevos.
+- **8b: cuota por recurso en `GitHub`** (`x-ratelimit-resource`): con token, la reserva de 100 de `core` cortaba la
+  página 2 de la búsqueda (bucket de 30). Reserva de `search`: 2.
 - **Guías: cobertura por rondas (usuario, 2026-12-02).** Tanda 1 de uso directo; después una por categoría hasta 10 por
   categoría y hasta el 80 % del catálogo; el resto, a criterio, sin analítica (medir visitas obligaría a abrir la CSP).
   El top 100 por descargas son casi todas dependencias transitivas (80 de las 100 sin guía), por eso no se sigue tal cual.
@@ -301,6 +316,11 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **`pkill -f "<ruta del scratchpad>"` mata la propia shell** (2026-12-03): el patrón aparece en la línea de comando
+  del `bash -c`. Usar `pkill -f "[e]copy serve"` (el corchete evita que el patrón se encuentre a sí mismo).
+- **Mutantes que sobreviven por datos de test demasiado limpios** (2026-12-03): la marca "en el catálogo" sin
+  `.lower()` pasaba porque los nombres del test ya estaban en minúsculas; `isinstance` en vez de `type(...) is` pasaba
+  porque ningún caso mandaba un `bool` donde va un `int`. Probar con mayúsculas mezcladas y con `True`/`False`.
 - **Ejemplos de guías que parecían bien y fallaban al correrlos** (2026-12-02): `coverage` medía 0 líneas (el código ya
   importado no se traza); `joblib` con `factorial(2000)` choca con el límite de 4.300 dígitos de `str(int)`; Plotly
   Express exige numpy y pandas; `starlette.testclient` con `httpx` avisa que se use `httpx2`; PyJWT avisa por claves
@@ -673,3 +693,11 @@ Ronda 2: 40 guías, una por categoría, con TDD (`SECOND_ROUND`). Ranking por de
 `data/raw/clickpy/downloads_daily/year=2026/*.parquet`, la captura más reciente por (paquete, día), agrupado por la
 categoría de `libraries.yaml` y salteando las que ya tienen guía. Al probar streamlit con `AppTest`, un `narwhals.py`
 de ejemplos en el mismo directorio tapó la librería real: correr cada ejemplo desde un directorio propio.
+
+### 2026-12-03 — Ronda 2 mergeada (PR #19); Etapa 8b implementada (sin commit)
+PR #19 mergeado. Producción verificada con la corrida del 2026-12-03 (8a y guías hasta el PR #18). 8b implementada
+con TDD en `etapa-8b-descubrir`, en el orden del diseño (cuota → `select` → store/`ingest_discover` → CLI/workflow →
+vista/sitio → PRD). Fixture de búsqueda recortado de una respuesta real y anonimizado (`example-owner/sample-repo`).
+Prueba real sin token en el scratchpad: 2 páginas, 200 candidatos, 50 elegidos. La navegación en móvil baja de línea con
+5 entradas (antes desbordaba 7 px en español). 753 tests, ruff limpio, 30 de 30 mutaciones en rojo.
+
