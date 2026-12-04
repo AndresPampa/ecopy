@@ -9,6 +9,7 @@ import os
 import sys
 import time
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import httpx
 
+from ecopy import discover
 from ecopy.catalog import (
     FIRST_RANKED_YEAR,
     Catalog,
@@ -27,6 +29,7 @@ from ecopy.catalog import (
 from ecopy.metrics import (
     METHODOLOGY_VERSION,
     YearInputs,
+    discover_view,
     library_rows,
     library_view,
     releases_view,
@@ -35,11 +38,21 @@ from ecopy.metrics import (
     taxonomy_view,
     year_view,
 )
-from ecopy.models import BrowseView, DailySeries, Problem, PythonView, StarsView, YearView
+from ecopy.models import (
+    BrowseView,
+    DailySeries,
+    DiscoverReport,
+    DiscoverView,
+    Problem,
+    PythonView,
+    StarsView,
+    YearView,
+)
 from ecopy.pipeline import (
     REFERENCE_STALE_AFTER,
     REOBSERVE_DAYS,
     ingest,
+    ingest_discover,
     ingest_reference,
     ingest_stars,
     last_good,
@@ -53,7 +66,7 @@ from ecopy.sources.endoflife import EndOfLife
 from ecopy.sources.github import GitHub
 from ecopy.sources.peps import PepIndex
 from ecopy.sources.pypi import PyPI
-from ecopy.store import ImmutabilityError, Store
+from ecopy.store import ImmutabilityError, InvalidSnapshot, Store
 
 
 def make_server(out: Path, port: int) -> ThreadingHTTPServer:
@@ -256,7 +269,26 @@ def _python(store: Store, catalog: Catalog, today: date) -> PythonView:
     return view
 
 
-def _browse(pages, years, catalog: Catalog, as_of: date, python: PythonView) -> BrowseView:
+def _discover_view(store: Store, catalog: Catalog, today: date) -> DiscoverView | None:
+    """La lista guardada, sin los excluidos; un archivo inválido es un aviso, no corta el build."""
+    try:
+        snapshot = store.discover_snapshot()
+    except InvalidSnapshot as error:
+        _warn("Descubrir", f"data/discover/latest.json inválido, no se publica: {error}")
+        return None
+    if snapshot is None:
+        return None
+    return discover_view(
+        snapshot,
+        excluded=catalog.excluded_repos(),
+        catalog_repos=catalog.repos(),
+        today=today,
+    )
+
+
+def _browse(
+    pages, years, catalog: Catalog, as_of: date, python: PythonView, found: DiscoverView | None
+) -> BrowseView:
     rows = library_rows(pages)
     return BrowseView(
         rows=rows,
@@ -264,6 +296,7 @@ def _browse(pages, years, catalog: Catalog, as_of: date, python: PythonView) -> 
         releases=releases_view(catalog.python_releases(), as_of=as_of),
         tags=catalog.tags(),
         python=python,
+        discover=found,
     )
 
 
@@ -297,7 +330,16 @@ def _build(args: argparse.Namespace, today: date) -> int:
     ]
     labels = catalog.labels() if catalog else {}
     browse = (
-        _browse(pages, years, catalog, as_of, _python(store, catalog, today)) if catalog else None
+        _browse(
+            pages,
+            years,
+            catalog,
+            as_of,
+            _python(store, catalog, today),
+            _discover_view(store, catalog, today),
+        )
+        if catalog
+        else None
     )
     render_site(
         pages,
@@ -410,6 +452,81 @@ def _stars(
     return 0
 
 
+DISCOVER_TIMEOUT = 30
+
+
+def _discover(
+    args: argparse.Namespace,
+    http: httpx.Client | None,
+    now: datetime,
+    sleep: Callable[[float], None],
+) -> int:
+    """Corre todos los días y busca cada 7. Una falla aislada es un aviso; con la lista de 10
+    días o más, el paso falla (en Actions sigue y pone en rojo el job `report`)."""
+    catalog = Catalog.load(args.catalog)
+    store = Store(args.data)
+    if args.prune:
+        return _prune(store, catalog.excluded_repos(), now)
+    runs = store.discover_runs()
+    if not args.force and not discover.due(runs, now):
+        last = discover.last_search(runs)
+        print(f"discover: la última búsqueda es del {last:%Y-%m-%d}; no hace falta otra")
+        return 0
+    token = os.environ.get("GITHUB_TOKEN") or None
+    if token is None:
+        print("ecopy: discover necesita GITHUB_TOKEN (la búsqueda usa su cuota)", file=sys.stderr)
+        return 1
+    with _client(http, DISCOVER_TIMEOUT) as client:
+        source = GitHub(client, token=token, sleep=sleep, deadline=args.max_minutes * 60)
+        report = ingest_discover(
+            source, store, excluded=catalog.excluded_repos(), now=now, max_pages=args.max_pages
+        )
+    if report.status == "ok":
+        print(
+            f"discover: {report.chosen} repos de {report.candidates} candidatos, "
+            f"{report.pages} páginas, {report.new_rows} filas nuevas"
+        )
+    else:
+        _print_problems(report.problems)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print("::warning title=Descubrir::la búsqueda falló; queda la lista anterior")
+    days = discover.days_without_list(store.discover_runs(), now)
+    if days is not None and days >= discover.DISCOVER_STALE_AFTER:
+        print(f"ecopy: discover sin una búsqueda buena hace {days} días", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _prune(store: Store, excluded: frozenset[int], now: datetime) -> int:
+    """Saca de la lista los repos excluidos, sin consultar a GitHub, y lo deja registrado."""
+    snapshot = store.discover_snapshot()
+    if snapshot is None:
+        print("discover: no hay lista para podar")
+        return 0
+    kept = tuple(repo for repo in snapshot.repos if repo.repo_id not in excluded)
+    removed = len(snapshot.repos) - len(kept)
+    if removed:
+        store.write_discover_snapshot(replace(snapshot, repos=kept))
+    captured = now.astimezone(UTC)
+    store.record_discover_run(
+        DiscoverReport(
+            id=f"{captured:%Y%m%dT%H%M%SZ}",
+            captured_at=captured,
+            kind="prune",
+            status="ok",
+            requests=0,
+            pages=0,
+            candidates=len(snapshot.repos),
+            dropped={"excluded": removed} if removed else {},
+            chosen=len(kept),
+            new_rows=0,
+            problems=(),
+        )
+    )
+    print(f"discover: {removed} repos sacados de la lista")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     with make_server(args.out, args.port) as server:
         print(f"http://127.0.0.1:{server.server_address[1]}/en/ (Ctrl+C para salir)")
@@ -459,6 +576,21 @@ def _parser() -> argparse.ArgumentParser:
         help="al pasarlos se detiene y guarda; menor que el timeout del paso en Actions",
     )
 
+    found = commands.add_parser("discover", help="busca repos nuevos de Python en GitHub")
+    found.add_argument("--catalog", type=Path, default=Path("catalog"))
+    found.add_argument("--data", type=Path, default=Path("data"))
+    found.add_argument("--max-pages", type=int, default=5, help="páginas de 100 como máximo")
+    found.add_argument(
+        "--max-minutes",
+        type=float,
+        default=3,
+        help="al pasarlos se detiene sin escribir; menor que el timeout del paso en Actions",
+    )
+    found.add_argument("--force", action="store_true", help="busca aunque la lista sea reciente")
+    found.add_argument(
+        "--prune", action="store_true", help="saca los excluidos de la lista, sin red"
+    )
+
     catalog = commands.add_parser("catalog", help="mantiene el catálogo")
     catalog.add_argument("action", choices=["refresh", "check", "starts"])
     catalog.add_argument("--catalog", type=Path, default=Path("catalog"))
@@ -495,6 +627,8 @@ def main(
             return _freeze(args)
         if args.command == "stars":
             return _stars(args, http, now(), sleep)
+        if args.command == "discover":
+            return _discover(args, http, now(), sleep)
         if args.command == "catalog":
             return _catalog(args, http, now())
         return _serve(args)

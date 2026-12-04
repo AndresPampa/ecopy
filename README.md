@@ -30,13 +30,15 @@ combinado** que las mezcle.
   de Python, línea de tiempo del lenguaje y volumen total (con advertencia sobre inflación por CI).
   El año en curso se compara como YTD contra el mismo período del año anterior.
 - **Fichas de librerías:** un catálogo de 500 paquetes (unión del top 100 de cada año desde 2017
-  + lista curada por categoría) con su serie histórica de descargas. Las más conocidas (31 hoy) traen
+  + lista curada por categoría) con su serie histórica de descargas. Las más conocidas (101 hoy, al menos una por categoría) traen
   además una guía: para qué se usan, qué resuelven, por qué convienen y un ejemplo mínimo de código.
 - **Comparador** de hasta 4 librerías, enlazable y sin servidor.
 - **Versiones de Python:** qué trajo cada una (destacados con su PEP o su "What's New", y todos sus
   PEPs), fase de soporte, último parche y la versión en desarrollo, junto a la línea de tiempo.
 - **Metodología:** fuentes, fórmulas, sesgos conocidos y versión metodológica de cada ranking.
 - **Estrellas de GitHub** por librería, con su evolución semanal.
+- **Descubrir:** repos nuevos de GitHub con Python como lenguaje principal (creados en los últimos 90 días)
+  ordenados por estrellas, con la marca "en el catálogo". Lista automática semanal, no una recomendación.
 - **Categorías** en dos niveles (Data & AI, Development, Infrastructure & Operations, Multimedia &
   Specialized, Utilities → subcategorías como ML, desarrollo web o scraping), con página propia, y
   tags para filtrar por característica.
@@ -52,19 +54,25 @@ que alcanza con un sitio pre-generado. El repositorio es también la base de dat
 
 ### Flujo de datos
 
-Los datos entran por `ingest` y `stars`, se validan antes de escribirse y nunca se sobrescriben: una
+Los datos entran por `ingest`, `stars` y `discover`, se validan antes de escribirse y nunca se sobrescriben: una
 corrección de la fuente es un archivo nuevo. Las métricas se recalculan en cada build, salvo los años
 cerrados, que se leen de lo congelado. Un año recién cerrado que todavía no se congeló se publica como
-cierre provisional, así el deploy diario no se corta en enero.
+cierre provisional, así el deploy diario no se corta en enero. Una excepción a propósito: la lista de
+Descubrir (`data/discover/latest.json`) se reemplaza entera en cada búsqueda, porque guarda texto de
+terceros y un pedido de retiro tiene que poder sacarlo; sus números van append-only en `data/raw/`.
 
 ```mermaid
 flowchart TD
     accTitle: Flujo de datos de ecopy
-    accDescr: Las descargas de ClickPy, el índice de PEPs, los ciclos de endoflife.date y las estrellas de GitHub se validan y se guardan como Parquet en data. La API de PyPI da al catálogo la primera versión vigente de cada paquete. Junto con el catálogo alimentan el cálculo de métricas, que genera el sitio estático publicado en Cloudflare Pages.
+    accDescr: Las descargas de ClickPy, el índice de PEPs, los ciclos de endoflife.date y las estrellas de GitHub se validan y se guardan como Parquet en data. La búsqueda de GitHub alimenta la lista de Descubrir, que se reemplaza en cada búsqueda. La API de PyPI da al catálogo la primera versión vigente de cada paquete. Junto con el catálogo alimentan el cálculo de métricas, que genera el sitio estático publicado en Cloudflare Pages.
 
     clickpy["ClickPy<br/>descargas de PyPI"] --> ingest["ecopy ingest<br/>diario"]
     reference["peps.python.org y endoflife.date<br/>PEPs y ciclos de Python"] --> ingest
     github["API de GitHub<br/>estrellas"] --> stars["ecopy stars<br/>semanal"]
+    search["Búsqueda de GitHub<br/>repos nuevos con Python"] --> discover["ecopy discover<br/>semanal"]
+    discover --> raw
+    discover --> latest[("data/discover/<br/>lista que se reemplaza")]
+    latest --> build
     ingest --> validate{"¿Pasa la<br/>validación?"}
     validate -->|"no: no escribe datos"| runs[("data/runs/<br/>registro de corridas")]
     validate -->|"sí"| raw[("data/raw/<br/>Parquet append-only")]
@@ -82,15 +90,16 @@ flowchart TD
     classDef store fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
     classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
 
-    class clickpy,github,pypi,reference source
-    class catalog,raw,runs,frozen store
+    class clickpy,github,pypi,reference,search source
+    class catalog,raw,runs,frozen,latest store
     class pages output
 ```
 
 ### Actualización diaria
 
 [`update.yml`](.github/workflows/update.yml) corre todos los días a las 05:23 UTC y, los lunes a las
-06:53 UTC, suma las estrellas. Si la ingesta falla, el sitio se publica igual con los últimos datos
+06:53 UTC, suma las estrellas. El paso de Descubrir corre cada día pero busca solo si su lista tiene 7 días
+o más; con 10 días sin una búsqueda buena, pone la ejecución en rojo. Si la ingesta falla, el sitio se publica igual con los últimos datos
 buenos y un aviso de "Actualización fallida", y la ejecución queda marcada en rojo.
 
 ```mermaid
@@ -229,16 +238,21 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   explica y las cuotas que mezclan las dos formas de contar llevan †.
 - **Etapa 8a — Novedades de Python** ✅: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
   ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada.
-- **Guías de librerías** ✅ / 🚧: sección "Para qué sirve" en las fichas, curada en
+- **Guías de librerías** ✅: sección "Para qué sirve" en las fichas, curada en
   `catalog/library_guides.yaml` (101 librerías, al menos una por categoría, con el ejemplo resaltado). Se amplía
-  por rondas, una guía por categoría, hasta cubrir el 80 % del catálogo. Siguen 8b (repos de GitHub nuevos con Python) y 8c (releases
-  recientes del catálogo).
+  por rondas, una guía por categoría, hasta cubrir el 80 % del catálogo.
+- **Etapa 8b — Descubrir** 🚧: `/discover/` y bloque en la portada con los repos nuevos de Python que ganan
+  estrellas. Sigue 8c (releases recientes del catálogo).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos
 
 - Descargas de PyPI (linehaul), consultadas vía [ClickPy](https://clickpy.clickhouse.com/).
 - Estrellas de GitHub: solo conteos, nunca identidades de usuarios.
+- Descubrir: [búsqueda de repos de GitHub](https://docs.github.com/en/rest/search/search#search-repositories),
+  una vez por semana. Se guarda solo lo del repo (ID, nombre, descripción, fecha, licencia, temas y estrellas),
+  nunca datos del dueño más allá del `dueño/repo`. Pedidos de retiro: issue con la etiqueta `retiro`; el
+  `repo_id` va a `catalog/repos_excluded.yaml` y `uv run ecopy discover --prune` lo saca de la lista sin red.
 - Releases de Python: lista revisada en `catalog/python_releases.yaml`, que manda; [endoflife.date](https://endoflife.date/python)
   suma el último parche y el fin de correcciones, y avisa si no coincide.
 - PEPs: índice de [peps.python.org](https://peps.python.org/) (dominio público o CC0): número, título,
@@ -271,6 +285,7 @@ Para generar el sitio completo, con el catálogo entero y las páginas por año:
 uv run ecopy ingest   # primera vez: histórico; después: hasta ayer (UTC)
 uv run ecopy freeze   # congela los años cerrados que falten; lo ya congelado no se reescribe
 uv run ecopy stars    # historia de estrellas; pide GITHUB_TOKEN y se reanuda sola
+uv run ecopy discover # lista de Descubrir; pide GITHUB_TOKEN, busca si tiene 7 días o más (--force: igual)
 uv run ecopy build    # genera build/site/; un año cerrado sin congelar sale como cierre provisional
 uv run ecopy serve    # http://127.0.0.1:8000/en/ con la CSP real, sin caché del navegador
 ```

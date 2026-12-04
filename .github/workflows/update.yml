@@ -1,6 +1,8 @@
 # Actualización diaria: ingesta, build, commit de datos y deploy a Cloudflare Pages.
 # Las estrellas de GitHub van los lunes: su serie es semanal y una corrida gasta unas 916 de las
 # 1.000 consultas por hora del GITHUB_TOKEN.
+# Descubrir corre todos los días pero busca solo si su última búsqueda buena tiene 7 días o más
+# (2 a 5 consultas del cupo de búsqueda, que es aparte del de `core`).
 name: update
 
 on:
@@ -11,6 +13,10 @@ on:
     inputs:
       stars:
         description: "También actualizar estrellas de GitHub"
+        type: boolean
+        default: false
+      discover:
+        description: "Buscar repos para Descubrir aunque la lista sea reciente"
         type: boolean
         default: false
 
@@ -31,6 +37,7 @@ jobs:
     outputs:
       ingest: ${{ steps.ingest.outcome }}
       stars: ${{ steps.stars.outcome }}
+      discover: ${{ steps.discover.outcome }}
     steps:
       # Siempre `main`, y sin dejar el token en .git/config: solo lo recibe el paso del push.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,6 +63,14 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - id: discover
+        # Sale sin consultar si la lista tiene menos de 7 días; falla con 10 o más sin una buena.
+        run: uv run ecopy discover --max-minutes 3 ${FORCE:+--force}
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.discover && '1' || '' }}
       - run: uv run ecopy build
       - name: Commit de datos
         run: |
@@ -102,14 +117,18 @@ jobs:
 
   report:
     needs: [update, deploy]
-    if: always() && (needs.update.outputs.ingest == 'failure' || needs.update.outputs.stars == 'failure')
+    if: >-
+      always() && (needs.update.outputs.ingest == 'failure'
+      || needs.update.outputs.stars == 'failure'
+      || needs.update.outputs.discover == 'failure')
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
     steps:
       - run: |
-          echo "ingesta: ${INGEST}; estrellas: ${STARS}. El sitio se publicó con los últimos datos buenos."
+          echo "ingesta: ${INGEST}; estrellas: ${STARS}; descubrir: ${DISCOVER}. El sitio se publicó con los últimos datos buenos."
           exit 1
         env:
           INGEST: ${{ needs.update.outputs.ingest }}
           STARS: ${{ needs.update.outputs.stars }}
+          DISCOVER: ${{ needs.update.outputs.discover }}

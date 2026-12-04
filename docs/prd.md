@@ -102,6 +102,7 @@ append-only en Parquet → cálculo de métricas → render HTML → Cloudflare 
 
 ### Seguridad y privacidad
 46. Como usuario de GitHub, quiero que ecopy nunca persista identidades de usuarios (solo conteos), para que mi actividad no quede expuesta.
+    - *Enmienda (Etapa 8b, 2026-12-03):* el espacio de nombres del dueño dentro del `full_name` de un repo (`dueño/repo`) se permite, como ya pasa en `catalog/repos.yaml`. En Descubrir se guarda solo en `data/discover/latest.json` (una instantánea que se reemplaza), nunca en `data/raw/`, y hay un canal de retiro: un issue con la etiqueta `retiro`. Siguen prohibidos los datos de personas: stargazers, contribuidores, perfiles, avatares, `owner.*`. Un test rechaza las claves `owner`, `login`, `avatar` y `html_url`.
 47. Como lector, quiero que el sitio no ejecute contenido externo inyectado, para estar a salvo de XSS (autoescape, sin `|safe` en campos externos, sin Markdown externo, solo URLs https, CSP estricta).
 48. Como mantenedor, quiero Actions fijadas por SHA, permisos mínimos por job y sin `pull_request_target`, para reducir el riesgo de supply chain.
 
@@ -223,7 +224,7 @@ append-only en Parquet → cálculo de métricas → render HTML → Cloudflare 
 - Dominio propio pago.
 - Publicar en PyPI.
 - Puntajes combinados o "índices de popularidad" que mezclen métricas.
-- Cualquier dato de identidad de usuarios de GitHub.
+- Cualquier dato de identidad de usuarios de GitHub (salvo el dueño dentro del `full_name` de un repo; ver la enmienda de la historia 46).
 - Métricas calculadas sobre tags (solo navegación).
 
 ## Further Notes

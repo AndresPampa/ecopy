@@ -609,3 +609,59 @@ def test_the_second_round_gives_every_category_a_guide():
 
     assert [p for p in SECOND_ROUND if catalog.guide(p) is None] == []
     assert len(SECOND_ROUND) == 40
+
+
+# --- Repos excluidos de Descubrir (8b) ---
+
+
+def with_excluded(root, text: str):
+    (root / "repos_excluded.yaml").write_text(text)
+    return root
+
+
+def test_without_an_exclusion_file_nothing_is_excluded(tmp_path):
+    assert Catalog.load(write(tmp_path / "c")).excluded_repos() == frozenset()
+
+
+def test_excluded_repos_are_read_by_id(tmp_path):
+    root = with_excluded(
+        write(tmp_path / "c"),
+        "excluded:\n"
+        "  - repo_id: 123  # someone/thing\n"
+        "    reason: pedido de retiro (issue 4)\n"
+        "  - repo_id: 456\n"
+        "    reason: contenido engañoso\n",
+    )
+
+    assert Catalog.load(root).excluded_repos() == frozenset({123, 456})
+
+
+def test_an_empty_exclusion_list_is_valid(tmp_path):
+    root = with_excluded(write(tmp_path / "c"), "excluded: []\n")
+
+    assert Catalog.load(root).excluded_repos() == frozenset()
+
+
+@pytest.mark.parametrize(
+    ("entry", "message"),
+    [
+        ("  - repo_id: '123'\n    reason: x\n", "repo_id"),
+        ("  - repo_id: true\n    reason: x\n", "repo_id"),
+        ("  - repo_id: 0\n    reason: x\n", "repo_id"),
+        ("  - repo_id: 123\n", "reason"),
+        ("  - repo_id: 123\n    reason: '  '\n", "reason"),
+        ("  - repo_id: 1\n    reason: a\n  - repo_id: 1\n    reason: b\n", "repetido"),
+        ("  - repo_id: 1\n    reason: a\n    full_name: a/b\n", "clave"),
+    ],
+)
+def test_an_invalid_exclusion_is_rejected(tmp_path, entry, message):
+    root = with_excluded(write(tmp_path / "c"), "excluded:\n" + entry)
+
+    assert message in problems(root)
+
+
+def test_the_real_exclusion_file_loads():
+    root = Path(__file__).resolve().parent.parent / "catalog"
+
+    assert isinstance(Catalog.load(root).excluded_repos(), frozenset)
+    assert (root / "repos_excluded.yaml").exists()

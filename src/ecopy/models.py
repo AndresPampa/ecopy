@@ -90,6 +90,77 @@ class StarTotalsBatch:
 
 
 @dataclass(frozen=True)
+class RepoCandidate:
+    """Un repo de la búsqueda de GitHub con la forma validada, sin filtrar ni limpiar.
+
+    Solo datos del repo: del dueño queda nada más que el espacio de nombres dentro de
+    `full_name` (excepción documentada en el PRD).
+    """
+
+    repo_id: int
+    full_name: str
+    description: str | None
+    created_at: datetime
+    stars: int
+    fork: bool
+    archived: bool
+    disabled: bool
+    is_template: bool
+    visibility: str
+    language: str | None
+    topics: tuple[str, ...]
+    license: str | None
+    """`spdx_id` de la licencia, tal como viene (p. ej. `NOASSERTION`)."""
+    mirror_url: str | None
+
+
+@dataclass(frozen=True)
+class DiscoveredRepo:
+    """Un repo elegido para Descubrir, ya limpio: lo único que se guarda y se muestra."""
+
+    repo_id: int
+    full_name: str
+    description: str | None
+    created_at: datetime
+    license: str | None
+    topics: tuple[str, ...]
+    stars: int
+
+
+@dataclass(frozen=True)
+class SearchPage:
+    total_count: int
+    incomplete_results: bool
+    items: tuple[RepoCandidate, ...]
+
+
+@dataclass(frozen=True)
+class DiscoverStar:
+    """Estrellas de un repo elegido para Descubrir, el día de la búsqueda. Solo números."""
+
+    repo_id: int
+    date: date
+    stars: int
+
+
+@dataclass(frozen=True)
+class DiscoverStarsBatch:
+    source: Literal["github"]
+    rows: tuple[DiscoverStar, ...]
+
+
+@dataclass(frozen=True)
+class DiscoverSnapshot:
+    """La lista de Descubrir: se reemplaza entera en cada búsqueda buena (no es append-only)."""
+
+    captured_at: datetime
+    run_id: str
+    source: Literal["github"]
+    query: str
+    repos: tuple[DiscoveredRepo, ...]
+
+
+@dataclass(frozen=True)
 class Pep:
     """Un PEP según el índice de peps.python.org. Sin autores: no se guardan identidades."""
 
@@ -134,6 +205,7 @@ Batch = (
     | StarTotalsBatch
     | PepBatch
     | PythonCycleBatch
+    | DiscoverStarsBatch
 )
 
 
@@ -187,6 +259,23 @@ class StarsReport:
     failed: tuple[tuple[str, str], ...]
     moved: tuple[tuple[str, str], ...]
     stopped: str | None
+
+
+@dataclass(frozen=True)
+class DiscoverReport:
+    """Qué hizo una corrida de Descubrir: solo conteos, ningún `full_name`."""
+
+    id: str
+    captured_at: datetime
+    kind: Literal["search", "prune"]
+    status: Literal["ok", "failed"]
+    requests: int
+    pages: int
+    candidates: int
+    dropped: Mapping[str, int]
+    chosen: int
+    new_rows: int
+    problems: tuple[Problem, ...]
 
 
 @dataclass(frozen=True)
@@ -489,6 +578,38 @@ class ReleasesView(BaseModel):
     releases: tuple[ReleaseRow, ...]
 
 
+class DiscoverRow(BaseModel):
+    """Un repo de /discover/. El texto viene de GitHub: va con autoescape y sin traducir."""
+
+    model_config = ConfigDict(frozen=True)
+
+    rank: int
+    full_name: str
+    url: str
+    description: str | None
+    stars: int
+    age_days: int
+    license: str | None
+    topics: tuple[str, ...]
+    in_catalog: bool
+
+
+class DiscoverView(BaseModel):
+    """La lista de Descubrir con los excluidos ya fuera y la marca "en el catálogo"."""
+
+    model_config = ConfigDict(frozen=True)
+
+    captured_on: date
+    age_days: int
+    stale: bool
+    """10 días o más: la portada oculta el bloque y /discover/ lo avisa."""
+    rows: tuple[DiscoverRow, ...]
+
+    @property
+    def top(self) -> tuple[DiscoverRow, ...]:
+        return self.rows[:5]
+
+
 class BrowseView(BaseModel):
     """Lo que necesitan el catálogo, los dominios, el comparador y los releases."""
 
@@ -498,6 +619,7 @@ class BrowseView(BaseModel):
     domains: tuple[DomainPage, ...]
     releases: ReleasesView
     python: PythonView | None = None
+    discover: DiscoverView | None = None
     tags: tuple[str, ...]
 
 

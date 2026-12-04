@@ -591,7 +591,8 @@ summary {
   header.site nav {
     order: 3;
     flex-basis: 100%;
-    gap: 18px;
+    flex-wrap: wrap;
+    gap: 4px 18px;
   }
 }
 
@@ -1138,4 +1139,63 @@ table.libraries .spark {
 
 .tok-f {
   color: var(--code-f);
+}
+
+/* /discover/ (Etapa 8b): tabla de repos con texto de GitHub sin traducir. */
+.stale {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--notice);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+table.discover {
+  margin-top: 24px;
+}
+
+table.discover .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.discover th[scope="row"] {
+  min-width: 16ch;
+  overflow-wrap: anywhere;
+}
+
+table.discover th[scope="row"] a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+table.discover th[scope="row"] a:hover {
+  text-decoration: underline;
+}
+
+table.discover .about {
+  min-width: 24ch;
+  max-width: 48ch;
+  color: var(--ink-2);
+}
+
+table.discover .topics {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--axis);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.discover-home {
+  margin-top: 40px;
 }

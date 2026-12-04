@@ -6,18 +6,24 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import Literal
+from typing import Literal, Protocol
 
+from ecopy import discover
 from ecopy.models import (
     Batch,
     DailyDownload,
     DailyTotal,
     DatasetCounts,
+    DiscoverReport,
+    DiscoverSnapshot,
+    DiscoverStar,
+    DiscoverStarsBatch,
     Problem,
     PythonMinorMonth,
     ReferenceReport,
     Run,
     RunReport,
+    SearchPage,
     SourceOutcome,
     StarsReport,
     StarTotal,
@@ -305,6 +311,105 @@ def ingest_reference(
             unexpected = unexpected or error
     report = ReferenceReport(report_id, captured, outcomes)
     store.record_reference_run(report)
+    if unexpected:
+        raise unexpected
+    return report
+
+
+class _SearchSource(Protocol):
+    requests: int
+
+    def search_repositories(self, query: str, page: int) -> SearchPage: ...
+
+
+class _DiscoverFailed(Exception):
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.problem = Problem(code, "discover", detail)
+
+
+_SEARCH_PAGE = 100
+_MIN_PAGES = 2
+
+
+def ingest_discover(
+    source: _SearchSource,
+    store: Store,
+    *,
+    excluded: frozenset[int],
+    now: datetime,
+    max_pages: int = 5,
+) -> DiscoverReport:
+    """Busca repos nuevos, elige los 50 y guarda números e instantánea; registra la corrida.
+
+    Orden: todas las páginas → `select` → `append` en `discover_stars` → reemplazo de
+    `latest.json` → registro. Cualquier falla antes del `append` no escribe nada y deja la
+    instantánea anterior. Un error inesperado se registra y se relanza.
+    """
+    captured = now.astimezone(UTC)
+    report_id = f"{captured:%Y%m%dT%H%M%SZ}"
+    query = discover.query(captured)
+    candidates: list = []
+    pages = new_rows = 0
+    selection = discover.Selection((), 0, {})
+    problems: tuple[Problem, ...] = ()
+    unexpected: Exception | None = None
+
+    def fetch(page: int) -> SearchPage:
+        result = source.search_repositories(query, page)
+        if result.incomplete_results:
+            result = source.search_repositories(query, page)
+        if result.incomplete_results:
+            raise _DiscoverFailed("incomplete_results", f"página {page} incompleta dos veces")
+        return result
+
+    try:
+        for page in range(1, max_pages + 1):
+            result = fetch(page)
+            pages += 1
+            candidates.extend(result.items)
+            selection = discover.select(candidates, excluded=excluded, now=captured)
+            if len(result.items) < _SEARCH_PAGE:
+                break
+            if page >= _MIN_PAGES and len(selection.chosen) >= discover.LIMIT:
+                break
+        if len(selection.chosen) < discover.LIMIT:
+            raise _DiscoverFailed(
+                "too_few", f"{len(selection.chosen)} repos después de {pages} páginas"
+            )
+        rows = tuple(DiscoverStar(r.repo_id, captured.date(), r.stars) for r in selection.chosen)
+        run = Run(f"{report_id}-discover", captured, "observed")
+        new_rows = store.append(DiscoverStarsBatch("github", rows), run).new_rows
+        snapshot = DiscoverSnapshot(captured, report_id, "github", query, selection.chosen)
+        try:
+            store.write_discover_snapshot(snapshot)
+        except OSError as error:
+            raise _DiscoverFailed("snapshot_write", repr(error)) from error
+    except _DiscoverFailed as failure:
+        problems = (failure.problem,)
+    except RateLimited as error:
+        problems = (Problem("rate_limited", "discover", str(error)),)
+    except BudgetExhausted as error:
+        problems = (Problem("budget_exhausted", "discover", str(error)),)
+    except SourceError as error:
+        problems = (Problem("source_error", "discover", str(error)),)
+    except Exception as error:
+        problems = (Problem("internal_error", "discover", repr(error)),)
+        unexpected = error
+    report = DiscoverReport(
+        id=report_id,
+        captured_at=captured,
+        kind="search",
+        status="failed" if problems else "ok",
+        requests=source.requests,
+        pages=pages,
+        candidates=selection.candidates,
+        dropped=dict(selection.dropped),
+        chosen=len(selection.chosen) if not problems else 0,
+        new_rows=new_rows,
+        problems=problems,
+    )
+    store.record_discover_run(report)
     if unexpected:
         raise unexpected
     return report

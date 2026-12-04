@@ -1,7 +1,7 @@
 # Diseño — Etapa 8: eco-py como fuente de información e insights
 
 > Fecha: 2026-11-27 · Estado: **aprobado por el usuario (2026-11-30); revisado por `design-reviewer` (REVISE → cambios incorporados);
-> 8a mergeada (PR #16); 8b detallado el 2026-12-02, revisado por `design-reviewer` (REVISE → cambios incorporados) y aprobado por el usuario el mismo día** · Ramas `etapa-8a-python`,
+> 8a mergeada (PR #16); 8b detallado el 2026-12-02, revisado por `design-reviewer` (REVISE → cambios incorporados), aprobado por el usuario el mismo día e implementado el 2026-12-03 en `etapa-8b-descubrir`** · Ramas `etapa-8a-python`,
 > `etapa-8b-descubrir`, `etapa-8c-releases` (una rama, un commit y un PR por sub-etapa).
 > Alcance y prioridades cerrados con el usuario (`grill-me`, 2026-11-27). Interfaces previas:
 > `docs/design/etapa-4-librerias-y-comparador.md`. Vocabulario: módulo, interfaz, seam, adaptador
@@ -312,6 +312,23 @@ corrige para incluir `python_info`.
 ---
 
 ## 8b — Descubrir repos (detallado y aprobado el 2026-12-02)
+
+### Cambios durante la implementación (2026-12-03)
+
+- **Reserva de `search`: 2 consultas** (la de `core` sigue en 100). Una página que vuelve con
+  `x-ratelimit-resource` desconocido no toca la cuota.
+- **`DiscoverReport.kind`** (`search` o `prune`): una poda queda registrada pero no cuenta como búsqueda para
+  el autocontrol de 7 días ni para el umbral de 10.
+- **`discover_snapshot()` lanza `InvalidSnapshot`** en vez de devolver None ante un archivo inválido; `build`
+  la atrapa, emite `::warning` y sigue sin la lista. Así se distingue "no hay lista" de "lista rota".
+- **Días de calendario UTC** también para los 7 días (no solo para los 10): un cron que corre unos minutos
+  antes no salta un día.
+- **"Antigüedad"** se mide al día de la búsqueda, igual que las estrellas de la fila.
+- **`Store.discover_stars()`** lee la serie por `repo_id`, para el impulso de más adelante.
+- **Navegación en móvil:** con 5 entradas, "Descubrir" desbordaba 7 px a 390 px en español; la barra ahora
+  baja de línea (`flex-wrap`) en vez de cortarse.
+- **Prueba real** (sin token, 2026-12-04): 2 páginas, 200 candidatos, 3 fuera por edad y 4 por el tope de
+  dueño, 50 elegidos, 7 con `NOASSERTION`; coincide con la evidencia de arriba.
 
 Qué cambia respecto del alto nivel (decisiones 6 a 9 del resumen):
 - Se piden **2 páginas, no 10**.

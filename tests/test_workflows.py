@@ -156,7 +156,7 @@ def test_the_update_checks_out_main_without_keeping_the_token_in_git():
     assert checkout["with"]["persist-credentials"] is False
 
 
-def test_the_token_reaches_only_the_push_and_the_github_stars_steps():
+def test_the_token_reaches_only_the_push_and_the_github_steps():
     update = load("update.yml")["jobs"]["update"]
 
     holders = {
@@ -165,7 +165,7 @@ def test_the_token_reaches_only_the_push_and_the_github_stars_steps():
         if "github.token" in yaml.safe_dump(step)
     }
 
-    assert holders == {"Commit de datos", "stars"}
+    assert holders == {"Commit de datos", "stars", "discover"}
     assert "github.token" not in yaml.safe_dump({k: v for k, v in update.items() if k != "steps"})
     push = next(s for s in steps(update) if s.get("name") == "Commit de datos")
     assert "github.token" in push["env"]["REMOTE"]
@@ -232,3 +232,54 @@ def test_stars_stop_on_their_own_before_the_step_times_out():
     minutes = float(re.search(r"--max-minutes (\d+)", stars["run"]).group(1))
 
     assert minutes + 3 <= stars["timeout-minutes"] < update["timeout-minutes"]
+
+
+def discover_step(update: dict) -> dict:
+    return next(s for s in steps(update) if "ecopy discover" in s.get("run", ""))
+
+
+def test_discover_runs_daily_between_the_ingest_and_the_build_and_never_blocks_it():
+    update = load("update.yml")["jobs"]["update"]
+    runs = [s.get("run", "") for s in steps(update)]
+    discover = discover_step(update)
+    position = runs.index(discover["run"])
+
+    assert runs.index("uv run ecopy ingest") < position
+    assert position < next(i for i, r in enumerate(runs) if "ecopy build" in r)
+    assert "if" not in discover  # corre todos los días; el autocontrol de 7 días es del CLI
+    assert discover["continue-on-error"] is True
+    assert discover["env"]["GITHUB_TOKEN"] == "${{ github.token }}"
+
+
+def test_discover_stops_on_its_own_before_the_step_times_out():
+    update = load("update.yml")["jobs"]["update"]
+    discover = discover_step(update)
+    minutes = float(re.search(r"--max-minutes (\d+)", discover["run"]).group(1))
+
+    assert minutes < discover["timeout-minutes"] < update["timeout-minutes"]
+
+
+def test_discover_can_be_forced_by_hand():
+    workflow = load("update.yml")
+    discover = discover_step(workflow["jobs"]["update"])
+
+    assert triggers(workflow)["workflow_dispatch"]["inputs"]["discover"]["type"] == "boolean"
+    assert "inputs.discover" in discover["env"]["FORCE"]
+    assert "${FORCE:+--force}" in discover["run"]
+
+
+def test_a_failed_discover_turns_the_report_red():
+    jobs = load("update.yml")["jobs"]
+    update = jobs["update"]
+    discover = discover_step(update)
+
+    assert update["outputs"]["discover"] == f"${{{{ steps.{discover['id']}.outcome }}}}"
+    assert "needs.update.outputs.discover == 'failure'" in jobs["report"]["if"]
+    assert "needs.update.outputs.discover" in yaml.safe_dump(jobs["report"]["steps"])
+
+
+def test_the_crons_and_permissions_do_not_change_for_discover():
+    workflow = load("update.yml")
+
+    assert [e["cron"] for e in triggers(workflow)["schedule"]] == ["23 5 * * *", "53 6 * * 1"]
+    assert workflow["jobs"]["update"]["permissions"] == {"contents": "write"}

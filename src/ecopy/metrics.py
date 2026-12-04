@@ -5,14 +5,18 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 
+from ecopy import discover
 from ecopy.catalog import FIRST_RANKED_YEAR, Catalog, LibraryGuide, PythonRelease
 from ecopy.models import (
     CategoryPage,
     CategoryShare,
     Coverage,
     DailySeries,
+    DiscoverRow,
+    DiscoverSnapshot,
+    DiscoverView,
     DomainPage,
     DomainShare,
     GuideView,
@@ -270,6 +274,41 @@ def stars_view(
         points.append(StarPoint(week=week, stars=running))
     total = counts[max(counts)] if counts else running
     return StarsView(repo=repo, total=total, points=tuple(points), shared_with=tuple(shared_with))
+
+
+def discover_view(
+    snapshot: DiscoverSnapshot,
+    *,
+    excluded: frozenset[int],
+    catalog_repos: Sequence[str],
+    today: date,
+) -> DiscoverView:
+    """Filtra los excluidos y marca "en el catálogo" en cada build: una exclusión o un repo
+    nuevo en `repos.yaml` se ven sin esperar otra búsqueda."""
+    known = {name.lower() for name in catalog_repos}
+    kept = [repo for repo in snapshot.repos if repo.repo_id not in excluded][: discover.LIMIT]
+    captured_on = snapshot.captured_at.astimezone(UTC).date()
+    age = (today - captured_on).days
+    rows = tuple(
+        DiscoverRow(
+            rank=rank,
+            full_name=repo.full_name,
+            url=f"https://github.com/{repo.full_name}",
+            description=repo.description,
+            stars=repo.stars,
+            age_days=(captured_on - repo.created_at.astimezone(UTC).date()).days,
+            license=repo.license,
+            topics=repo.topics,
+            in_catalog=repo.full_name.lower() in known,
+        )
+        for rank, repo in enumerate(kept, 1)
+    )
+    return DiscoverView(
+        captured_on=captured_on,
+        age_days=age,
+        stale=age >= discover.DISCOVER_STALE_AFTER,
+        rows=rows,
+    )
 
 
 def site_status(runs: Sequence[RunReport]) -> SiteStatus:

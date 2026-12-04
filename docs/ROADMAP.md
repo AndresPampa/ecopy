@@ -25,20 +25,28 @@
 - ✅ **Etapa 5 — Publicación del MVP:** EN/ES completo, metodología, CSP/`_headers`, accesibilidad,
   GitHub Actions (cron diario) y despliegue en https://ecopy.pages.dev.
 - [ ] **Usuario, desde el 2027-01-08:** cierre de 2026 (`catalog refresh` → revisar diff → `freeze` → commit).
-- 🚧 **Guías, ronda 2** (rama `guias-ronda-2`): la primera librería sin guía de cada una de las 40 categorías
-  (101 en total); las de soporte dicen que lo son y qué librería las usa.
 - 📋 **Guías, cobertura** (plan acordado el 2026-12-02): rondas de una guía por categoría hasta tener las 10 más
   descargadas de cada categoría (unas 260 más); seguir hasta cubrir el 80 % del catálogo (400 de 500). Las de soporte
   dicen que lo son y qué librería las usa. El 20 % restante se decide a criterio al llegar al 80 %.
-- 📋 **Etapa 8b — Descubrir repos:** búsqueda semanal de GitHub (Python, creados en 90 días, por estrellas), página
-  `/discover/` y bloque en la portada. Diseño detallado y aprobado el 2026-12-02 en el mismo documento; se implementa
-  después de la ronda 2 de guías. Pedidos de retiro por issue con la etiqueta `retiro`.
+- 🚧 **Etapa 8b — Descubrir repos** (rama `etapa-8b-descubrir`): búsqueda semanal de GitHub (Python, creados en
+  90 días, por estrellas), página `/discover/` y bloque en la portada. Diseño en
+  `docs/design/etapa-8-fuente-de-informacion.md`. Pedidos de retiro por issue con la etiqueta `retiro`.
+  - [x] Cuota de GitHub por recurso (`core`/`search`) y `search_repositories` con la forma validada.
+  - [x] `discover.py`: consulta, filtros, tope por dueño, limpieza del texto y corte en 50.
+  - [x] `discover_stars` append-only, `latest.json` reemplazable, registros en `runs/discover/` e `ingest_discover`.
+  - [x] `catalog/repos_excluded.yaml`, `ecopy discover` (autocontrol de 7 días, rojo a los 10, `--force`,
+    `--prune`) y paso diario en `update.yml`.
+  - [x] `discover_view`, `/discover/` EN/ES, bloque en la portada, navegación y metodología.
+  - [x] Enmienda del PRD (historia 46) por el `full_name`.
+  - [ ] Primera búsqueda real en producción (manual: Actions → update → `discover`) y revisar la lista.
 - 📋 **Etapa 8c — Releases recientes del catálogo** (API JSON de PyPI; cadencia a decidir).
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
+- ✅ **Guías, ronda 2** (PR #19, 2026-12-03): la primera librería sin guía de cada una de las 40 categorías (101 en
+  total); las de soporte dicen que lo son y qué librería las usa.
 - ✅ **Guías, tanda 1 y resaltado** (PR #18, 2026-12-02): 30 guías de librerías de uso directo (61 en total) y
   ejemplos con sintaxis resaltada en el build (Pygments → tokens con clase, colores en `site.css`, variante C; sin JS
   y sin cambios en la CSP).

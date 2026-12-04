@@ -185,6 +185,34 @@ TRACE_DAILY = 100
 """Promedio diario por debajo del cual lo anterior a la primera versión vigente es un rastro."""
 
 
+_EXCLUDED_KEYS = {"repo_id", "reason"}
+
+
+def _read_excluded(path: Path, problems: list[str]) -> frozenset[int]:
+    """Repos que Descubrir no muestra, por `repo_id` (sobrevive a renombres); opcional."""
+    if not path.exists():
+        return frozenset()
+    found: set[int] = set()
+    for number, entry in enumerate((_read(path, problems) or {}).get("excluded") or [], 1):
+        where = f"repos_excluded.yaml, entrada {number}"
+        if not isinstance(entry, dict):
+            problems.append(f"{where}: se esperaba repo_id y reason")
+            continue
+        if extra := set(entry) - _EXCLUDED_KEYS:
+            problems.append(f"{where}: clave desconocida {sorted(extra)}")
+        repo_id = entry.get("repo_id")
+        if type(repo_id) is not int or repo_id <= 0:
+            problems.append(f"{where}: repo_id tiene que ser un entero positivo")
+            continue
+        reason = entry.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            problems.append(f"{where}: falta reason")
+        if repo_id in found:
+            problems.append(f"{where}: repo_id {repo_id} repetido")
+        found.add(repo_id)
+    return frozenset(found)
+
+
 class _UploadSource(Protocol):
     def first_upload(self, project: str) -> date | None: ...
 
@@ -315,7 +343,9 @@ class Catalog:
         starts: Mapping[str, date] | None = None,
         highlights: Sequence[PythonHighlight] = (),
         guides: Mapping[str, LibraryGuide] | None = None,
+        excluded: frozenset[int] = frozenset(),
     ) -> None:
+        self._excluded = excluded
         self._highlights = tuple(highlights)
         self._guides = dict(guides or {})
         self._libraries = libraries
@@ -361,6 +391,7 @@ class Catalog:
         versions = {release.version for release in releases}
         highlights = _read_highlights(root / "python_highlights.yaml", versions, problems)
         guides = _read_guides(root / "library_guides.yaml", set(libraries), problems)
+        excluded = _read_excluded(root / "repos_excluded.yaml", problems)
         if problems:
             raise CatalogError(problems)
         libraries = {p: replace(lib, repo=repos[p]) for p, lib in libraries.items()}
@@ -376,6 +407,7 @@ class Catalog:
             starts=starts,
             highlights=highlights,
             guides=guides,
+            excluded=excluded,
         )
 
     def library(self, project: str) -> Library:
@@ -424,6 +456,10 @@ class Catalog:
     def guide(self, project: str) -> LibraryGuide | None:
         """La guía curada de la librería, si tiene."""
         return self._guides.get(project)
+
+    def excluded_repos(self) -> frozenset[int]:
+        """`repo_id` que Descubrir no muestra (pedidos de retiro o contenido engañoso)."""
+        return self._excluded
 
     def labels(self) -> Mapping[str, Mapping[str, str]]:
         """Etiquetas EN/ES de dominios, categorías y tags, por slug."""

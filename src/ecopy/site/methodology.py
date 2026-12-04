@@ -133,6 +133,25 @@ TEXTS = {
                 ),
             ),
             (
+                "Discover",
+                (
+                    "The Discover page lists GitHub repositories with Python as their main "
+                    "language, created in the last 90 days and ordered by stars. It reads the "
+                    "GitHub search API once a week. For each repository shown it keeps only its "
+                    "numeric ID, name, description, creation date, license, topics and stars; "
+                    "never data about its owner or about the people who starred it.",
+                    "Filters: at least 50 stars and 14 days old; no forks, archived or disabled "
+                    "repositories, templates or mirrors; at most 2 repositories per owner. The "
+                    "list is automatic, not a recommendation: stars can be bought and a "
+                    "repository can be malicious. If the search fails, the previous list stays; "
+                    "after 10 days without a good search the page says so and the home page hides "
+                    "it.",
+                    "Removal requests: open an issue at github.com/AndresPampa/ecopy with the "
+                    "label retiro. The repository leaves the site and the current list with the "
+                    "next update; earlier versions stay in the history of the data repository.",
+                ),
+            ),
+            (
                 "Updates and corrections",
                 (
                     "Data is updated every day and validated before publishing. If validation "
@@ -250,6 +269,26 @@ TEXTS = {
                     "estrella, fechada cuando la dieron. Los repositorios viejos pueden mostrar un "
                     "salto en su primera semana. eco-py guarda solo conteos, nunca quién dio la "
                     "estrella.",
+                ),
+            ),
+            (
+                "Descubrir",
+                (
+                    "La página Descubrir lista repositorios de GitHub con Python como lenguaje "
+                    "principal, creados en los últimos 90 días y ordenados por estrellas. Lee la "
+                    "API de búsqueda de GitHub una vez por semana. De cada repositorio que muestra "
+                    "guarda solo su ID numérico, nombre, descripción, fecha de creación, licencia, "
+                    "temas y estrellas; nunca datos de su dueño ni de quienes le dieron estrella.",
+                    "Filtros: al menos 50 estrellas y 14 días de antigüedad; sin forks, "
+                    "repositorios archivados o deshabilitados, templates ni mirrors; como máximo 2 "
+                    "repositorios por dueño. La lista es automática, no una recomendación: las "
+                    "estrellas se pueden comprar y un repositorio puede ser malicioso. Si la "
+                    "búsqueda falla, queda la lista anterior; con 10 días sin una búsqueda buena, "
+                    "la página lo avisa y la portada la oculta.",
+                    "Pedidos de retiro: abrí un issue en github.com/AndresPampa/ecopy con la "
+                    "etiqueta retiro. El repositorio sale del sitio y de la lista vigente con la "
+                    "actualización siguiente; las versiones anteriores quedan en la historia del "
+                    "repositorio de datos.",
                 ),
             ),
             (

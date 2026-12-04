@@ -1,0 +1,10 @@
+# Repos que Descubrir (/discover/) no muestra. Se identifican por `repo_id`, que sobrevive a
+# renombres; el `owner/name` va como comentario, solo para leerlo.
+# Se usa para pedidos de retiro (issue con la etiqueta `retiro`) y para lo que se vea mal.
+# El build siguiente ya no lo muestra; `uv run ecopy discover --prune` lo saca de
+# data/discover/latest.json sin consultar a GitHub.
+#
+# excluded:
+#   - repo_id: 123456789  # owner/name
+#     reason: pedido de retiro (issue #N)
+excluded: []
