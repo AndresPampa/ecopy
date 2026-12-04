@@ -123,7 +123,7 @@
 - [ ] **Después del merge de 8b: primera búsqueda real.** Actions → update → Run workflow con `discover` tildado (o
       esperar al cron). Revisar `data/discover/latest.json` y `/discover/`: si algo se ve mal, su `repo_id` va a
       `catalog/repos_excluded.yaml` con `reason` y el build siguiente ya no lo muestra (`ecopy discover --prune` lo saca
-      del JSON sin red). Crear la etiqueta `retiro` en el repo (la metodología la nombra).
+      del JSON sin red). Crear la etiqueta `retiro` en el repo: la plantilla `.github/ISSUE_TEMPLATE/retiro.yml` la aplica solo si existe (quien no es colaborador no puede etiquetar a mano).
 - [ ] **Verificar en producción las guías de la ronda 2** después de la próxima corrida (`/es/library/pygame/`).
 - [ ] **Guías, ronda 3:** la siguiente sin guía de cada categoría (foundations: urllib3; dev-tools: pip; …), hasta 10
       por categoría y luego hasta el 80 % del catálogo (400 de 500); el 20 % restante, a criterio. Ranking: descargas de

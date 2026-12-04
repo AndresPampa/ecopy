@@ -1,0 +1,23 @@
+name: Pedido de retiro / Removal request
+description: Sacar un repo de la página Descubrir / Remove a repository from the Discover page
+title: "Retiro: "
+labels: ["retiro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pedí que un repo deje de aparecer en https://ecopy.pages.dev/es/discover/.
+        Ask for a repository to stop appearing on https://ecopy.pages.dev/en/discover/.
+  - type: input
+    id: repo
+    attributes:
+      label: Repo (dueño/nombre) / Repository (owner/name)
+      placeholder: owner/name
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Motivo (opcional) / Reason (optional)
+    validations:
+      required: false

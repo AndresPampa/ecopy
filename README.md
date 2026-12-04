@@ -251,7 +251,7 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - Estrellas de GitHub: solo conteos, nunca identidades de usuarios.
 - Descubrir: [búsqueda de repos de GitHub](https://docs.github.com/en/rest/search/search#search-repositories),
   una vez por semana. Se guarda solo lo del repo (ID, nombre, descripción, fecha, licencia, temas y estrellas),
-  nunca datos del dueño más allá del `dueño/repo`. Pedidos de retiro: issue con la etiqueta `retiro`; el
+  nunca datos del dueño más allá del `dueño/repo`. Pedidos de retiro: issue con la plantilla "Pedido de retiro"; el
   `repo_id` va a `catalog/repos_excluded.yaml` y `uv run ecopy discover --prune` lo saca de la lista sin red.
 - Releases de Python: lista revisada en `catalog/python_releases.yaml`, que manda; [endoflife.date](https://endoflife.date/python)
   suma el último parche y el fin de correcciones, y avisa si no coincide.
