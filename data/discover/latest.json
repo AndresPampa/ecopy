@@ -1,6 +1,6 @@
 {
- "captured_at": "2026-12-04T02:26:53.686200+00:00",
- "run_id": "20261204T022653Z",
+ "captured_at": "2026-12-04T02:46:14.257309+00:00",
+ "run_id": "20261204T024614Z",
  "source": "github",
  "query": "language:Python created:>=2026-09-05 stars:>=50 fork:false archived:false template:false",
  "repos": [
@@ -17,7 +17,7 @@
     "android-tv-launcher",
     "apple-tv"
    ],
-   "stars": 62790
+   "stars": 62794
   },
   {
    "repo_id": 1375382253,
@@ -41,7 +41,7 @@
    "created_at": "2026-10-16T07:47:23+00:00",
    "license": "Apache-2.0",
    "topics": [],
-   "stars": 27688
+   "stars": 27694
   },
   {
    "repo_id": 1407951147,
@@ -50,7 +50,7 @@
    "created_at": "2026-10-06T21:48:11+00:00",
    "license": "Apache-2.0",
    "topics": [],
-   "stars": 26811
+   "stars": 26813
   },
   {
    "repo_id": 1373655162,
@@ -74,7 +74,7 @@
     "claude-code",
     "claude-code-plugin"
    ],
-   "stars": 24747
+   "stars": 24754
   },
   {
    "repo_id": 1438661890,
@@ -89,7 +89,7 @@
     "claude-code",
     "codex"
    ],
-   "stars": 16000
+   "stars": 16001
   },
   {
    "repo_id": 1368447577,
@@ -98,7 +98,7 @@
    "created_at": "2026-09-13T14:09:50+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 11791
+   "stars": 11798
   },
   {
    "repo_id": 1403115747,
@@ -113,7 +113,7 @@
     "claude",
     "claude-code"
    ],
-   "stars": 11386
+   "stars": 11391
   },
   {
    "repo_id": 1375069862,
@@ -141,7 +141,7 @@
     "fal",
     "game-assets"
    ],
-   "stars": 10025
+   "stars": 10027
   },
   {
    "repo_id": 1424183124,
@@ -156,7 +156,7 @@
     "curriculum-standards",
     "dataset"
    ],
-   "stars": 9910
+   "stars": 9912
   },
   {
    "repo_id": 1431851693,
@@ -186,7 +186,7 @@
     "ai-coding-assistant",
     "anthropic"
    ],
-   "stars": 8345
+   "stars": 8346
   },
   {
    "repo_id": 1375615157,
@@ -201,7 +201,7 @@
     "codex",
     "computer-vision"
    ],
-   "stars": 8144
+   "stars": 8146
   },
   {
    "repo_id": 1458720005,
@@ -210,7 +210,7 @@
    "created_at": "2026-11-15T11:16:46+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 7167
+   "stars": 7170
   },
   {
    "repo_id": 1377211520,
@@ -254,7 +254,7 @@
     "mcp",
     "sfx"
    ],
-   "stars": 6408
+   "stars": 6409
   },
   {
    "repo_id": 1368913638,
@@ -268,7 +268,7 @@
     "minimax-h3",
     "video-generation"
    ],
-   "stars": 5791
+   "stars": 5792
   },
   {
    "repo_id": 1433297111,
@@ -277,7 +277,7 @@
    "created_at": "2026-10-25T14:41:34+00:00",
    "license": "Apache-2.0",
    "topics": [],
-   "stars": 5417
+   "stars": 5418
   },
   {
    "repo_id": 1422883896,
@@ -301,7 +301,7 @@
     "digital-nomad-visa",
     "emigration"
    ],
-   "stars": 5185
+   "stars": 5186
   },
   {
    "repo_id": 1407504032,
@@ -325,7 +325,7 @@
     "image-generation",
     "openclaw"
    ],
-   "stars": 5015
+   "stars": 5021
   },
   {
    "repo_id": 1372482979,
@@ -349,7 +349,7 @@
     "claude-skill",
     "launch-video"
    ],
-   "stars": 4766
+   "stars": 4767
   },
   {
    "repo_id": 1413495967,
@@ -379,7 +379,7 @@
     "blender",
     "blender-python"
    ],
-   "stars": 4679
+   "stars": 4683
   },
   {
    "repo_id": 1434992606,
@@ -388,7 +388,7 @@
    "created_at": "2026-10-26T22:26:28+00:00",
    "license": "NOASSERTION",
    "topics": [],
-   "stars": 4586
+   "stars": 4588
   },
   {
    "repo_id": 1431830406,
@@ -418,7 +418,7 @@
    "created_at": "2026-10-02T09:43:06+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 4447
+   "stars": 4449
   },
   {
    "repo_id": 1405117672,
@@ -433,7 +433,7 @@
     "oxr",
     "rsi"
    ],
-   "stars": 4401
+   "stars": 4402
   },
   {
    "repo_id": 1396939768,
@@ -448,7 +448,7 @@
     "claude-code-skill",
     "claude-skills"
    ],
-   "stars": 4248
+   "stars": 4249
   },
   {
    "repo_id": 1443650212,
@@ -457,7 +457,7 @@
    "created_at": "2026-11-03T00:49:34+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 4000
+   "stars": 4001
   },
   {
    "repo_id": 1421473933,
@@ -472,7 +472,7 @@
     "awesome",
     "awesome-list"
    ],
-   "stars": 3903
+   "stars": 3904
   },
   {
    "repo_id": 1397771878,
@@ -539,7 +539,7 @@
     "game-preservation",
     "recompilation"
    ],
-   "stars": 3282
+   "stars": 3283
   },
   {
    "repo_id": 1425469723,
@@ -583,7 +583,7 @@
    "created_at": "2026-11-12T23:49:03+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 3205
+   "stars": 3206
   },
   {
    "repo_id": 1460417668,
@@ -598,7 +598,7 @@
     "inference",
     "llm"
    ],
-   "stars": 3201
+   "stars": 3202
   },
   {
    "repo_id": 1366072565,
@@ -613,7 +613,7 @@
     "fastapi",
     "nextjs"
    ],
-   "stars": 3199
+   "stars": 3200
   },
   {
    "repo_id": 1421497958,
