@@ -186,6 +186,7 @@ TEXTS = {
         "theme_to_light": "Switch to the light theme (Pythoneer)",
         "made_by": "Made by",
         "skip": "Skip to content",
+        "new_tab": "opens in a new tab",
         "site_description": (
             "How the Python ecosystem changed since 2017, year by year: downloads, share by domain "
             "and Python versions, from public data."
@@ -468,6 +469,7 @@ TEXTS = {
         "theme_to_light": "Cambiar al tema claro (Pythoneer)",
         "made_by": "Hecho por",
         "skip": "Saltar al contenido",
+        "new_tab": "se abre en una pestaña nueva",
         "site_description": (
             "Cómo cambió el ecosistema Python desde 2017, año por año: descargas, cuota por "
             "dominio y versiones de Python, con datos públicos."

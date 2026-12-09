@@ -1,6 +1,7 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-04 · branch: `main` (8b mergeada en el PR #21 y en producción). El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
+> Last updated: 2026-12-04 · branch: `links-externos` (implementado, sin commit; 8b ya en producción por el PR #21).
+> El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
@@ -9,7 +10,7 @@
   `data/runs/discover/20261204T022653Z.json` ok (2 consultas, 200 candidatos, 3 muy nuevos, 4 por tope de dueño, 50
   elegidos); `data/discover/latest.json` en `main` desde `f393eb4`. Módulos y cambios respecto del diseño: sección 8b de
   `docs/design/etapa-8-fuente-de-informacion.md`. Pedidos de retiro con la plantilla `.github/ISSUE_TEMPLATE/retiro.yml`
-  (visible en Issues → New issue); la etiqueta `retiro` todavía no existe en el repo, así que los pedidos llegan sin ella.
+  (visible en Issues → New issue); la etiqueta `retiro` existe desde el 2026-12-04 y la plantilla la aplica.
 - **Guías, ronda 2 mergeada** (PR #19, `094da6d`, 2026-12-03): 101 guías, al menos una por categoría. En producción con
   la corrida siguiente al merge.
 - **Guías, tanda 1 + resaltado mergeados** (PR #18, `63923e6`, 2026-12-02): 30 guías de uso directo y resaltado en el
@@ -112,8 +113,10 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- [ ] **Usuario (opcional): crear la etiqueta `retiro`** en https://github.com/AndresPampa/ecopy/labels para que la
-      plantilla la ponga sola; sin ella los pedidos llegan igual, sin etiqueta.
+- **Orden acordado con el usuario (2026-12-04):** 1) links externos → 2) guías, ronda 3 → 3) diseño de 8c.
+- [ ] **Usuario: commitear "links externos en pestaña nueva"** (implementado, sin commit) con
+      `build/links-externos-commit.txt` y abrir el PR con `build/links-externos-pr.md`. El commit incluye también el
+      cierre de la etiqueta `retiro` y la anotación de esta tarea en ROADMAP/HANDOFF.
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-11 (7 días desde la del 2026-12-04); revisar que el registro salga ok.
@@ -184,6 +187,11 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
       otro horario.
 
 ## Key Decisions & Why
+- **Links externos en pestaña nueva** (2026-12-04, pedido del usuario): `target="_blank"`, `rel` con `noopener
+  noreferrer` (los perfiles conservan `me`; Descubrir, `nofollow ugc`) y `aria-describedby="new-tab"`, que apunta a un
+  `<span id="new-tab" hidden>` por página con el aviso en el idioma de la página (técnica WCAG G201, sin cambio visual
+  ni CSS). Los internos (`/`, `#`, `?`) no llevan `target`. `tests/test_site_external_links.py` revisa las plantillas y
+  el sitio armado: un link nuevo sin la regla rompe el test.
 - **8b: Descubrir no se cura por contenido** (2026-12-04, decisión del usuario). La lista muestra lo que dan los datos
   de GitHub, sin censura ni promoción; aunque haya repos discutibles (la primera búsqueda trajo, por ejemplo, un skill
   NSFW y una herramienta de extracción de credenciales), no se excluyen. `repos_excluded.yaml` es para pedidos de retiro
@@ -703,3 +711,10 @@ El usuario mergeó el PR #21 y corrió `update` con `discover`. Hubo dos búsque
 se disparó dos veces); la tercera corrida en cola no busca porque la lista es fresca. Producción: `/en/discover/`,
 `/es/discover/` y el bloque de la portada con la lista. Revisados los 50 repos: el usuario decidió no excluir ninguno
 por contenido. Etiqueta `retiro` pendiente (opcional); la plantilla ya se ve al abrir un issue.
+
+### 2026-12-04 (2) — Etiqueta `retiro` creada; links externos en pestaña nueva (sin commit)
+El usuario creó la etiqueta `retiro` (la plantilla la aplica) y mergeó el PR #22. Pidió que todo link externo abra en
+una pestaña nueva y fijó el orden: links → ronda 3 de guías → diseño de 8c. Implementado con TDD: 15 links en 6
+plantillas, aviso oculto por página con `aria-describedby`, 4 tests nuevos, 760 en verde, ruff limpio, 8 de 8
+mutaciones en rojo con el árbol restaurado. En el sitio real armado (1124 páginas): 4914 links externos, 0 fuera de la
+regla, ninguna página sin aviso.

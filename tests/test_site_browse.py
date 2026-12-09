@@ -37,6 +37,7 @@ from ecopy.site.code import KINDS
 from ecopy.site.render import STATIC
 
 FULL = Coverage(expected=31, gap=0, degraded=0)
+EXTERNAL = 'rel="noopener noreferrer" target="_blank" aria-describedby="new-tab"'
 LABELS = {
     "development": {"en": "Development", "es": "Desarrollo"},
     "web": {"en": "Web development", "es": "Desarrollo web"},
@@ -272,8 +273,9 @@ def test_each_version_with_highlights_shows_them_with_their_source(tmp_path):
     english, spanish = read(tmp_path, "python"), read(tmp_path, "python", "es")
 
     assert "Free-threaded build" in english and "Compilación sin GIL" in spanish
-    assert 'href="https://peps.python.org/pep-0703/">PEP 703</a>' in english
-    assert 'href="https://www.python.org/downloads/release/python-3139/">3.13.9</a>' in english
+    assert f'href="https://peps.python.org/pep-0703/" {EXTERNAL}>PEP 703</a>' in english
+    release = "https://www.python.org/downloads/release/python-3139/"
+    assert f'href="{release}" {EXTERNAL}>3.13.9</a>' in english
 
 
 def test_pep_titles_are_escaped_and_marked_as_english(tmp_path):
@@ -283,7 +285,12 @@ def test_pep_titles_are_escaped_and_marked_as_english(tmp_path):
 
     assert "<script>alert(1)" not in spanish
     assert "&lt;script&gt;alert(1)&lt;/script&gt; JIT" in spanish
-    assert re.search(r'<ul lang="en">\s*<li><a href="https://peps.python.org/pep-0703/">', spanish)
+    assert re.search(
+        r'<ul lang="en">\s*<li><a href="https://peps.python.org/pep-0703/" '
+        + re.escape(EXTERNAL)
+        + ">",
+        spanish,
+    )
     assert "PEPs de esta versión (2)" in spanish
 
 

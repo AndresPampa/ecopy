@@ -60,7 +60,7 @@
 <p class="note">{{ t.discover_warning }}</p>
 <ol class="rows">
 {%- for r in browse.discover.top %}
-<li><a class="package" href="{{ r.url }}" rel="nofollow ugc noopener noreferrer" translate="no">{{ r.full_name|breakable }}</a><b>{{ r.stars|number(lang) }}</b></li>
+<li><a class="package" href="{{ r.url }}" rel="nofollow ugc noopener noreferrer" target="_blank" aria-describedby="new-tab" translate="no">{{ r.full_name|breakable }}</a><b>{{ r.stars|number(lang) }}</b></li>
 {%- endfor %}
 </ol>
 <p><a href="/{{ lang }}/discover/">{{ t.discover_all.format(n=browse.discover.rows|length) }}</a></p>

@@ -30,6 +30,8 @@ from ecopy.site import methodology as methodology_texts
 from ecopy.site import render as site_render
 
 SNAPSHOTS = Path(__file__).parent / "snapshots"
+NEW_TAB = 'target="_blank" aria-describedby="new-tab"'
+EXTERNAL = f'rel="noopener noreferrer" {NEW_TAB}'
 
 
 def unversioned(html: str) -> str:
@@ -573,11 +575,9 @@ def test_every_page_credits_its_author_with_links_to_their_profiles_and_the_sour
             footer = html[html.index('<footer class="site">') :]
             assert f"{made_by} AndresPampa" in footer
             for url, name in profiles:
-                assert f'<a href="{url}" rel="me noopener">{name}</a>' in footer
-            assert (
-                f'<a href="https://github.com/AndresPampa/ecopy" rel="noopener">{code}</a>'
-                in footer
-            )
+                link = f'<a href="{url}" rel="me noopener noreferrer" {NEW_TAB}>{name}</a>'
+                assert link in footer
+            assert f'<a href="https://github.com/AndresPampa/ecopy" {EXTERNAL}>{code}</a>' in footer
 
 
 def test_every_page_offers_the_theme_switch_named_in_each_language(tmp_path):
@@ -1029,7 +1029,7 @@ def test_the_methodology_explains_pypis_2026_counting_change_with_its_source(tmp
     render_all(tmp_path)
 
     english, spanish = methodology(tmp_path, "en"), methodology(tmp_path, "es")
-    source = '<a href="https://blog.pypi.org/posts/2026-08-31-download-counts/">'
+    source = f'<a href="https://blog.pypi.org/posts/2026-08-31-download-counts/" {EXTERNAL}>'
 
     assert source in english and source in spanish
     assert ".metadata" in english and ".metadata" in spanish
