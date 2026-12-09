@@ -42,7 +42,8 @@
 </main>
 <footer class="site">
 <p>{{ t.source }}{% if status.last_updated %} {{ t.last_updated }}: <time datetime="{{ status.last_updated }}">{{ status.last_updated }}</time>.{% endif %} <a href="/{{ lang }}/methodology/">{{ t.methodology_title }}</a></p>
-<p class="credits"><span>{{ t.made_by }} AndresPampa</span> <a href="https://github.com/AndresPampa" rel="me noopener">GitHub</a> <a href="https://www.instagram.com/andrespampa/" rel="me noopener">Instagram</a> <a href="https://github.com/AndresPampa/ecopy" rel="noopener">{{ t.source_code }}</a></p>
+<p class="credits"><span>{{ t.made_by }} AndresPampa</span> <a href="https://github.com/AndresPampa" rel="me noopener noreferrer" target="_blank" aria-describedby="new-tab">GitHub</a> <a href="https://www.instagram.com/andrespampa/" rel="me noopener noreferrer" target="_blank" aria-describedby="new-tab">Instagram</a> <a href="https://github.com/AndresPampa/ecopy" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">{{ t.source_code }}</a></p>
 </footer>
+<span id="new-tab" hidden>{{ t.new_tab }}</span>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <summary>{{ label.format(n=peps|length) }}</summary>
 <ul lang="en">
 {%- for pep in peps %}
-<li><a href="{{ pep.url }}"><span class="num">PEP {{ pep.number }}</span> {{ pep.title }}</a>{% if pep.status == "Accepted" %} <span class="note" lang="{{ lang }}">· {{ t.pep_accepted }}</span>{% endif %}</li>
+<li><a href="{{ pep.url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab"><span class="num">PEP {{ pep.number }}</span> {{ pep.title }}</a>{% if pep.status == "Accepted" %} <span class="note" lang="{{ lang }}">· {{ t.pep_accepted }}</span>{% endif %}</li>
 {%- endfor %}
 </ul>
 </details>
@@ -49,13 +49,13 @@
 <p class="phase {{ v.phase }}">{{ t["phase_" ~ v.phase] }}</p>
 <p class="note">{{ (t.released_on|e).format(date=v.released|day(lang)) }}{% if v.end_of_life %}<br>{{ (t.supported_until|e).format(date=v.end_of_life|day(lang)) }}{% endif %}</p>
 {%- if v.latest and v.latest_url %}
-<p class="note">{{ t.latest_patch }}: <a href="{{ v.latest_url }}">{{ v.latest }}</a></p>
+<p class="note">{{ t.latest_patch }}: <a href="{{ v.latest_url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">{{ v.latest }}</a></p>
 {%- endif %}
 </div>
 <div class="version-body">
 <ol class="highlights">
 {%- for h in v.highlights %}
-<li><b>{{ h.title[lang] }}</b><span>{{ h.summary[lang] }}</span><a class="source" href="{{ h.url }}">{{ h.source }}</a></li>
+<li><b>{{ h.title[lang] }}</b><span>{{ h.summary[lang] }}</span><a class="source" href="{{ h.url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">{{ h.source }}</a></li>
 {%- endfor %}
 </ol>
 {{ peps_list(v.peps, t.version_peps) }}
@@ -68,13 +68,13 @@
 <thead><tr><th scope="col">{{ t.version }}</th><th scope="col">{{ t.status }}</th><th scope="col">{{ t.released }}</th><th scope="col">{{ t.end_of_support }}</th><th scope="col">{{ t.latest_patch }}</th></tr></thead>
 <tbody>
 {%- for v in python.versions if not v.highlights %}
-<tr><th scope="row">{{ v.version }}</th><td>{{ t["phase_" ~ v.phase] }}</td><td>{{ v.released|day(lang) }}</td><td>{% if v.end_of_life %}{{ v.end_of_life|day(lang) }}{% else %}—{% endif %}</td><td>{% if v.latest and v.latest_url %}<a href="{{ v.latest_url }}">{{ v.latest }}</a>{% else %}—{% endif %}</td></tr>
+<tr><th scope="row">{{ v.version }}</th><td>{{ t["phase_" ~ v.phase] }}</td><td>{{ v.released|day(lang) }}</td><td>{% if v.end_of_life %}{{ v.end_of_life|day(lang) }}{% else %}—{% endif %}</td><td>{% if v.latest and v.latest_url %}<a href="{{ v.latest_url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">{{ v.latest }}</a>{% else %}—{% endif %}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </section>
-{%- set peps_link %}<a href="https://peps.python.org/">peps.python.org</a>{% endset %}
-{%- set eol_link %}<a href="https://endoflife.date/python">endoflife.date</a>{% endset %}
+{%- set peps_link %}<a href="https://peps.python.org/" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">peps.python.org</a>{% endset %}
+{%- set eol_link %}<a href="https://endoflife.date/python" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">endoflife.date</a>{% endset %}
 {%- set read %}{% if python.consulted.get("peps") %}{{ (t.python_read_on|e).format(date=python.consulted["peps"]|day(lang)) }}{% endif %}{% endset %}
 <p class="note attribution">{{ (t.python_sources|e).format(peps=peps_link, eol=eol_link, read=read) }}</p>
 {%- endblock %}

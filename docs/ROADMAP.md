@@ -28,6 +28,11 @@
 - 📋 **Guías, cobertura** (plan acordado el 2026-12-02): rondas de una guía por categoría hasta tener las 10 más
   descargadas de cada categoría (unas 260 más); seguir hasta cubrir el 80 % del catálogo (400 de 500). Las de soporte
   dicen que lo son y qué librería las usa. El 20 % restante se decide a criterio al llegar al 80 %.
+- **Orden acordado (2026-12-04):** 1) links externos en pestaña nueva → 2) guías, ronda 3 → 3) diseño de la Etapa 8c.
+- 🚧 **Links externos en pestaña nueva** (rama `links-externos`, pedido del usuario del 2026-12-04): todo link que sale
+  de ecopy abre con `target="_blank"`, `rel` con `noopener noreferrer` y `aria-describedby` hacia un aviso oculto
+  ("opens in a new tab" / "se abre en una pestaña nueva"); los internos siguen en la misma pestaña.
+  - [x] 15 links en 6 plantillas, aviso en `_base.html`, textos EN/ES y tests sobre plantillas y sitio armado.
 - 📋 **Etapa 8c — Releases recientes del catálogo** (API JSON de PyPI; cadencia a decidir).
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).

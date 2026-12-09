@@ -22,7 +22,7 @@
 {%- if view.tags or view.repo or view.renamed_from or view.renamed_to %}
 <p class="meta">
 {%- for tag in view.tags %}<a class="tag" href="/{{ lang }}/library/?tag={{ tag }}">{{ tag|label(lang) }}</a>{% endfor %}
-{%- if view.repo %}<a href="https://github.com/{{ view.repo }}" rel="noopener noreferrer">{{ view.repo }}</a>{% endif %}
+{%- if view.repo %}<a href="https://github.com/{{ view.repo }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">{{ view.repo }}</a>{% endif %}
 {%- if view.renamed_from %}<span>{{ t.renamed_from }}: <a href="/{{ lang }}/library/{{ view.renamed_from|slug }}/">{{ view.renamed_from }}</a></span>{% endif %}
 {%- if view.renamed_to %}<span>{{ t.renamed_to }}: <a href="/{{ lang }}/library/{{ view.renamed_to|slug }}/">{{ view.renamed_to }}</a></span>{% endif %}
 </p>
@@ -44,7 +44,7 @@
 </code></pre>
 </figure>
 <p class="note">{{ t.guide_note }}
-{%- if view.guide.docs %} <a href="{{ view.guide.docs }}" rel="noopener noreferrer">{{ t.guide_docs }}</a>{% endif %}</p>
+{%- if view.guide.docs %} <a href="{{ view.guide.docs }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">{{ t.guide_docs }}</a>{% endif %}</p>
 </section>
 {%- endif %}
 <dl class="facts">
