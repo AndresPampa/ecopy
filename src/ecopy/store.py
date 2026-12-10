@@ -13,7 +13,7 @@ import os
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import duckdb
@@ -31,6 +31,9 @@ from ecopy.models import (
     DiscoverSnapshot,
     DiscoverStarsBatch,
     DownloadBatch,
+    PackageRelease,
+    PackageReleaseBatch,
+    PackageReleasesReport,
     Pep,
     PepBatch,
     Problem,
@@ -57,11 +60,23 @@ class InvalidSnapshot(ValueError):
     """`discover/latest.json` no tiene la forma esperada (p. ej., se editó a mano)."""
 
 
+def _same(value):
+    return value
+
+
 @dataclass(frozen=True)
 class _Column:
     name: str
     type: pa.DataType
     read: Callable
+    select: str = ""
+    """Expresión SQL de lectura; vacía, la columna tal cual."""
+    restore: Callable = _same
+    """Arma el valor de Python a partir de lo que devuelve `select`."""
+
+    @property
+    def selected(self) -> str:
+        return self.select or self.name
 
 
 @dataclass(frozen=True)
@@ -158,6 +173,23 @@ def _columns(types: dict[str, pa.DataType]) -> tuple[_Column, ...]:
     return tuple(_Column(name, type_, _attr(name)) for name, type_ in types.items())
 
 
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def _from_epoch_us(value: int) -> datetime:
+    return _EPOCH + timedelta(microseconds=value)
+
+
+_UPLOADED_AT = _Column(
+    "uploaded_at",
+    pa.timestamp("us", tz="UTC"),
+    _attr("uploaded_at"),
+    # DuckDB no devuelve TIMESTAMPTZ sin `pytz`: se lee como entero y se arma en UTC.
+    select="epoch_us(uploaded_at)",
+    restore=_from_epoch_us,
+)
+
+
 _SNAPSHOTS: dict[type, _Snapshot] = {
     PepBatch: _Snapshot(
         "peps",
@@ -186,6 +218,12 @@ _SNAPSHOTS: dict[type, _Snapshot] = {
                 "latest_url": pa.string(),
             },
         ),
+    ),
+    PackageReleaseBatch: _Snapshot(
+        "releases",
+        PackageRelease,
+        _columns({"project": pa.string(), "version": pa.string()}),
+        (_UPLOADED_AT, *_columns({"status": pa.string()})),
     ),
 }
 
@@ -356,6 +394,18 @@ def _discover_report_from(data: dict) -> DiscoverReport:
     )
 
 
+def _package_releases_report_from(data: dict) -> PackageReleasesReport:
+    return PackageReleasesReport(
+        **{
+            **data,
+            "captured_at": datetime.fromisoformat(data["captured_at"]),
+            "failed": tuple((project, code) for project, code in data["failed"]),
+            "skipped": tuple(data["skipped"]),
+            "problems": tuple(Problem(**problem) for problem in data["problems"]),
+        }
+    )
+
+
 class Store:
     def __init__(self, root: Path) -> None:
         self._root = Path(root)
@@ -421,7 +471,7 @@ class Store:
         if not files:
             return {}
         keys = ", ".join(c.name for c in snapshot.key)
-        names = ", ".join(c.name for c in snapshot.columns)
+        names = ", ".join(c.selected for c in snapshot.columns)
         rows = (
             duckdb.connect(":memory:")
             .execute(
@@ -434,7 +484,8 @@ class Store:
             )
             .fetchall()
         )
-        found = (snapshot.row(*row) for row in rows)
+        restores = [c.restore for c in snapshot.columns]
+        found = (snapshot.row(*(f(v) for f, v in zip(restores, row, strict=True))) for row in rows)
         return {snapshot.key_of(row): row for row in found}
 
     def peps(self) -> dict[int, Pep]:
@@ -445,6 +496,34 @@ class Store:
         """Ciclos de Python vigentes por versión menor."""
         snapshot = _SNAPSHOTS[PythonCycleBatch]
         return {key[0]: row for key, row in self._snapshot_rows(snapshot).items()}
+
+    def package_releases(self) -> dict[tuple[str, str], PackageRelease]:
+        """Versiones vigentes de las librerías del catálogo, por (librería, versión)."""
+        return self._snapshot_rows(_SNAPSHOTS[PackageReleaseBatch])
+
+    def package_release_projects(self) -> set[str]:
+        """Librerías que ya tienen versiones guardadas: la próxima captura de las demás es
+        `backfill`."""
+        name = _SNAPSHOTS[PackageReleaseBatch].name
+        files = sorted(str(f) for f in self._root.glob(f"raw/*/{name}/year=*/*.parquet"))
+        if not files:
+            return set()
+        rows = duckdb.connect(":memory:").execute(
+            "SELECT DISTINCT project FROM read_parquet(?)", [files]
+        )
+        return {project for (project,) in rows.fetchall()}
+
+    def record_package_releases_run(self, report: PackageReleasesReport) -> None:
+        """En su propio directorio: `runs()` lee cada `runs/*.json` como corrida de descargas."""
+        text = json.dumps(asdict(report), default=str, indent=1) + "\n"
+        _write_text_new(self._root / "runs" / "releases" / f"{report.id}.json", text)
+
+    def package_releases_runs(self) -> tuple[PackageReleasesReport, ...]:
+        """Corridas de versiones recientes, de la más vieja a la más nueva."""
+        return tuple(
+            _package_releases_report_from(json.loads(path.read_text(encoding="utf-8")))
+            for path in sorted((self._root / "runs" / "releases").glob("*.json"))
+        )
 
     def _files(self, dataset: _Dataset, years: set[int] | None = None) -> list[str]:
         found = self._root.glob(f"raw/*/{dataset.name}/year=*/*.parquet")

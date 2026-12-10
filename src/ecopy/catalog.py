@@ -36,6 +36,9 @@ class Library:
     tags: tuple[str, ...]
     repo: str | None
     renamed_from: str | None
+    calver: bool = False
+    """Versiona por fecha con primer número menor que 2000 (`versioning: calver`): sus versiones
+    no se clasifican como mayor, menor o parche."""
 
 
 @dataclass(frozen=True)
@@ -314,7 +317,12 @@ def _library(entry: dict, domain_of: dict, vocabulary: set, problems: list[str])
     problems.extend(
         f"{project}: tag fuera del vocabulario {t}" for t in tags if t not in vocabulary
     )
-    return Library(project, category, tags, None, entry.get("renamed_from"))
+    versioning = entry.get("versioning")
+    if versioning not in (None, "calver"):
+        problems.append(f"{project}: versioning solo acepta calver, no {versioning!r}")
+    return Library(
+        project, category, tags, None, entry.get("renamed_from"), calver=versioning == "calver"
+    )
 
 
 def _read_releases(data: dict, problems: list[str]) -> tuple[PythonRelease, ...]:

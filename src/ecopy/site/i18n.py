@@ -74,6 +74,38 @@ TEXTS = {
             "Source: the {github} search API. Descriptions are shown as written, without "
             "translation."
         ),
+        "releases_title": "Recent releases",
+        "releases_description": (
+            "Stable versions that the catalog libraries published on PyPI in the last 7 days."
+        ),
+        "releases_lead": (
+            "Stable versions that the catalog libraries published on PyPI in the last 7 days, "
+            "newest first."
+        ),
+        "releases_range": (
+            "Versions published from {since} to {until}, according to PyPI on {until}."
+        ),
+        "releases_stale": (
+            "This list is from {date}: the latest updates failed and it may be out of date."
+        ),
+        "releases_empty": "No stable versions in these 7 days.",
+        "releases_library": "Library",
+        "releases_version": "Version",
+        "releases_kind": "Change",
+        "releases_category": "Category",
+        "releases_link": "PyPI",
+        "releases_home": "Recent releases",
+        "releases_all": "All recent releases",
+        "releases_source": (
+            "Source: the {pypi} RSS feeds and JSON API. Pre-releases, yanked and deleted versions "
+            "are left out."
+        ),
+        "kind_major": "major",
+        "kind_minor": "minor",
+        "kind_patch": "patch",
+        "kind_date": "by date",
+        "release_latest": "Latest version",
+        "release_pre": "Pre-release",
         "finding": "{domain} went from {first} of catalog downloads in {y0} to {last} in {y1}.",
         "strata_alt": "Columns with the share of each domain per year. The legend has the values.",
         "strata_caption": (
@@ -346,6 +378,38 @@ TEXTS = {
             "Fuente: la API de búsqueda de {github}. Las descripciones se muestran como están "
             "escritas, sin traducir."
         ),
+        "releases_title": "Releases recientes",
+        "releases_description": (
+            "Versiones estables que las librerías del catálogo publicaron en PyPI en los últimos "
+            "7 días."
+        ),
+        "releases_lead": (
+            "Versiones estables que las librerías del catálogo publicaron en PyPI en los últimos "
+            "7 días, de la más nueva a la más vieja."
+        ),
+        "releases_range": "Versiones publicadas del {since} al {until}, según PyPI al {until}.",
+        "releases_stale": (
+            "Esta lista es del {date}: las últimas actualizaciones fallaron y puede estar "
+            "desactualizada."
+        ),
+        "releases_empty": "No hubo versiones estables en estos 7 días.",
+        "releases_library": "Librería",
+        "releases_version": "Versión",
+        "releases_kind": "Cambio",
+        "releases_category": "Categoría",
+        "releases_link": "PyPI",
+        "releases_home": "Releases recientes",
+        "releases_all": "Todos los releases recientes",
+        "releases_source": (
+            "Fuente: los feeds RSS y la API JSON de {pypi}. Quedan afuera las pre-releases y las "
+            "versiones retiradas o borradas."
+        ),
+        "kind_major": "mayor",
+        "kind_minor": "menor",
+        "kind_patch": "parche",
+        "kind_date": "por fecha",
+        "release_latest": "Última versión",
+        "release_pre": "Pre-release",
         "finding": (
             "{domain} pasó de {first} de las descargas del catálogo en {y0} a {last} en {y1}."
         ),

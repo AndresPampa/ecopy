@@ -153,6 +153,29 @@ TEXTS = {
                 ),
             ),
             (
+                "Recent releases",
+                (
+                    "The Recent releases page lists the stable versions that the catalog "
+                    "libraries published on PyPI in the last 7 days. Every day eco-py reads the "
+                    "RSS feed of each library (its latest 40 versions) and, for the versions of "
+                    "those 7 days, the PyPI JSON API to know whether they were yanked or deleted. "
+                    "It keeps only the version, its upload date and that status; never the "
+                    "author or their email, which the feed also carries.",
+                    "Left out: pre-releases (alpha, beta, release candidates and development "
+                    "versions; the library page shows the latest one if it is newer than the "
+                    "latest stable), yanked versions and deleted versions. A version yanked or "
+                    "deleted after its 7 days is not detected, so a library page may still show "
+                    "it as its latest version.",
+                    "The kind of change compares each version with the highest earlier stable "
+                    "one: major if the first number changes, minor if the second does, patch "
+                    "otherwise. Libraries that number versions by date (the first number is a "
+                    'year, or the catalog marks them) say "by date". Without a known earlier '
+                    'stable version, or with a version outside PEP 440, the kind is "—". If '
+                    "there is no good update for more than 3 days, the page says so and the home "
+                    "page hides the block.",
+                ),
+            ),
+            (
                 "Updates and corrections",
                 (
                     "Data is updated every day and validated before publishing. If validation "
@@ -290,6 +313,29 @@ TEXTS = {
                     "plantilla Pedido de retiro. El repositorio sale del sitio y de la lista "
                     "vigente con la actualización siguiente; las versiones anteriores quedan en la "
                     "historia del repositorio de datos.",
+                ),
+            ),
+            (
+                "Releases recientes",
+                (
+                    "La página Releases recientes lista las versiones estables que las librerías "
+                    "del catálogo publicaron en PyPI en los últimos 7 días. Todos los días eco-py "
+                    "lee el feed RSS de cada librería (sus últimas 40 versiones) y, para las "
+                    "versiones de esos 7 días, la API JSON de PyPI para saber si fueron retiradas "
+                    "o borradas. Guarda solo la versión, su fecha de subida y ese estado; nunca el "
+                    "autor ni su email, que el feed también trae.",
+                    "Quedan afuera: las pre-releases (alfa, beta, release candidates y versiones "
+                    "de desarrollo; la ficha muestra la última si es más nueva que la última "
+                    "estable), las versiones retiradas y las borradas. Una versión retirada o "
+                    "borrada después de sus 7 días no se detecta: la ficha puede seguir "
+                    "mostrándola como última versión.",
+                    "El tipo de cambio compara cada versión con la estable anterior más alta: "
+                    "mayor si cambia el primer número, menor si cambia el segundo y parche si no. "
+                    "Las librerías que numeran por fecha (el primer número es un año, o el "
+                    'catálogo las marca) dicen "por fecha". Sin una estable anterior conocida, '
+                    'o con una versión fuera de PEP 440, el tipo es "—". Si pasan más de 3 días '
+                    "sin una actualización buena, la página lo avisa y la portada oculta el "
+                    "bloque.",
                 ),
             ),
             (

@@ -1199,3 +1199,59 @@ table.discover .topics {
 .discover-home {
   margin-top: 40px;
 }
+
+/* /releases/ (Etapa 8c): versiones recientes por día; bloque de la portada; línea de la ficha. */
+table.releases {
+  margin-top: 8px;
+}
+
+table.releases th[scope="row"] {
+  min-width: 16ch;
+  overflow-wrap: anywhere;
+}
+
+table.releases th[scope="row"] a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+table.releases th[scope="row"] a:hover {
+  text-decoration: underline;
+}
+
+table.releases td:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+h2.release-day {
+  margin: 32px 0 0;
+  font-size: 1.125rem;
+}
+
+.releases-home {
+  margin-top: 40px;
+}
+
+.releases-home .rows span {
+  font-variant-numeric: tabular-nums;
+}
+
+.latest-release {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.latest-release span {
+  color: var(--muted);
+}
+
+details.prerelease {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+details.prerelease p {
+  margin: 4px 0 0;
+}

@@ -1,0 +1,29 @@
+{% extends "_base.html" %}
+{%- import "_macros.html" as m with context %}
+{%- block title %}{{ t.releases_title }}{% endblock %}
+{%- block description %}{{ t.releases_description }}{% endblock %}
+{%- block content %}
+<h1>{{ t.releases_title }}</h1>
+<p class="lead">{{ t.releases_lead }}</p>
+<p class="as-of">{{ (t.releases_range|e).format(since=recent.since|day(lang), until=recent.until|day(lang)) }}</p>
+{%- if recent.stale %}
+<p class="stale" role="status">{{ (t.releases_stale|e).format(date=recent.until|day(lang)) }}</p>
+{%- endif %}
+{%- for group in recent.days %}
+<h2 class="release-day">{{ group.day|day(lang) }}</h2>
+<div class="scroll" tabindex="0">
+<table class="plain releases">
+<thead><tr><th scope="col">{{ t.releases_library }}</th><th scope="col">{{ t.releases_version }}</th><th scope="col">{{ t.releases_kind }}</th><th scope="col">{{ t.releases_category }}</th><th scope="col">{{ t.releases_link }}</th></tr></thead>
+<tbody>
+{%- for r in group.rows %}
+<tr><th scope="row"><a href="/{{ lang }}/library/{{ r.project|slug }}/" translate="no">{{ r.project|breakable }}</a></th><td translate="no">{{ r.version }}</td><td>{{ m.release_kind(r.kind) }}</td><td><a href="/{{ lang }}/category/{{ r.category }}/">{{ r.category|label(lang) }}</a></td><td><a href="{{ r.url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">PyPI</a></td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+{%- else %}
+<p>{{ t.releases_empty }}</p>
+{%- endfor %}
+{%- set pypi %}<a href="https://docs.pypi.org/api/" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab">PyPI</a>{% endset %}
+<p class="note attribution">{{ (t.releases_source|e).format(pypi=pypi) }}</p>
+{%- endblock %}

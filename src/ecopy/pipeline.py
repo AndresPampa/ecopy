@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal, Protocol
 
-from ecopy import discover
+from ecopy import discover, releases
 from ecopy.models import (
     Batch,
     DailyDownload,
@@ -18,6 +19,10 @@ from ecopy.models import (
     DiscoverSnapshot,
     DiscoverStar,
     DiscoverStarsBatch,
+    FeedEntry,
+    PackageRelease,
+    PackageReleaseBatch,
+    PackageReleasesReport,
     Problem,
     PythonMinorMonth,
     ReferenceReport,
@@ -32,11 +37,12 @@ from ecopy.models import (
     StarWeeksBatch,
 )
 from ecopy.quality import SOURCE_START
-from ecopy.sources.clickpy import ClickPy, SourceError
+from ecopy.sources.clickpy import ClickPy, MalformedResponse, SourceError
 from ecopy.sources.endoflife import EndOfLife
 from ecopy.sources.github import BudgetExhausted, GitHub, RateLimited
 from ecopy.sources.peps import PepIndex
-from ecopy.store import Store
+from ecopy.sources.pypi import ProjectNotFound
+from ecopy.store import ImmutabilityError, Store
 from ecopy.validate import RECENT_DAYS, Candidates, History, check, check_cycles, check_peps
 
 REOBSERVE_DAYS = 7
@@ -442,3 +448,149 @@ def stale_sources(runs: Sequence[ReferenceReport], *, now: datetime) -> list[str
         for name, tried in first_try.items()
         if now - good.get(name, tried) > REFERENCE_STALE_AFTER
     )
+
+
+class _ReleasesSource(Protocol):
+    requests: int
+    invalid_versions: int
+
+    def releases_feed(self, project: str) -> tuple[FeedEntry, ...]: ...
+
+    def version_status(self, project: str, version: str) -> str: ...
+
+
+RELEASES_DEADLINE = timedelta(minutes=6)
+"""La corrida medida tarda unos 2,5 minutos; el job de Actions suma este tope a su presupuesto."""
+
+
+def _feed_failure(error: SourceError) -> str:
+    if isinstance(error, ProjectNotFound):
+        return "not_found"
+    if isinstance(error, MalformedResponse):
+        return "malformed"
+    return "source_error"
+
+
+def ingest_releases(
+    source: _ReleasesSource,
+    store: Store,
+    projects: Sequence[str],
+    *,
+    now: datetime,
+    deadline: timedelta = RELEASES_DEADLINE,
+    clock: Callable[[], float] = time.monotonic,
+) -> PackageReleasesReport:
+    """Versiones recientes de las librerías del catálogo; registra la corrida aparte.
+
+    Por librería: el feed da las versiones nuevas; las de la ventana (del feed o ya guardadas)
+    se vuelven a consultar para saber si se retiraron o se borraron. Una falla es de esa
+    librería y la corrida sigue. Lo escrito queda aunque la corrida salga `partial` o `failed`:
+    son datos válidos. Un error inesperado se registra y se relanza.
+    """
+    captured = now.astimezone(UTC)
+    report_id = f"{captured:%Y%m%dT%H%M%SZ}"
+    today = captured.date()
+    started = clock()
+    by_project: dict[str, dict[str, PackageRelease]] = defaultdict(dict)
+    for (project, version), row in store.package_releases().items():
+        by_project[project][version] = row
+    seen = store.package_release_projects()
+    # La librería de arranque rota por día: si el `deadline` corta seguido, no queda siempre
+    # la misma cola sin consultar.
+    offset = today.toordinal() % len(projects) if projects else 0
+    order = [*projects[offset:], *projects[:offset]]
+    rows: dict[str, list[PackageRelease]] = {"backfill": [], "observed": []}
+    failed: list[tuple[str, str]] = []
+    skipped: tuple[str, ...] = ()
+    problems: list[Problem] = []
+    attempted = checked = status_failed = new = yanked = removed = 0
+    unexpected: Exception | None = None
+    try:
+        for index, project in enumerate(order):
+            if clock() - started > deadline.total_seconds():
+                skipped = tuple(order[index:])
+                break
+            attempted += 1
+            try:
+                feed = source.releases_feed(project)
+            except SourceError as error:
+                failed.append((project, _feed_failure(error)))
+                continue
+            stored = by_project.get(project, {})
+            in_feed = {entry.version: entry.uploaded_at for entry in feed}
+            # Una corrección conserva el `uploaded_at` guardado, no el `pubDate` de hoy.
+            uploaded = {**in_feed, **{v: row.uploaded_at for v, row in stored.items()}}
+            found = rows["observed" if project in seen else "backfill"]
+            for version, uploaded_at in sorted(uploaded.items()):
+                status = None
+                if releases.in_window(uploaded_at, end=today):
+                    checked += 1
+                    try:
+                        status = source.version_status(project, version)
+                    except SourceError:
+                        status_failed += 1
+                known = stored.get(version)
+                if known is None:
+                    found.append(PackageRelease(project, version, uploaded_at, status))
+                    new += 1
+                elif status is not None and status != known.status:
+                    found.append(replace(known, status=status))
+                else:
+                    continue
+                yanked += status == "yanked"
+                removed += status == "removed"
+        for acquisition, suffix in (("backfill", "-releases-backfill"), ("observed", "-releases")):
+            if rows[acquisition]:
+                run = Run(f"{report_id}{suffix}", captured, acquisition)
+                try:
+                    store.append(PackageReleaseBatch("pypi", tuple(rows[acquisition])), run)
+                except (OSError, ImmutabilityError) as error:
+                    problems.append(Problem("write_error", "releases", repr(error)))
+    except Exception as error:
+        problems.append(Problem("internal_error", "releases", repr(error)))
+        unexpected = error
+    if problems or (attempted and len(failed) == attempted):
+        status = "failed"
+    elif skipped or len(failed) * 20 > attempted or status_failed * 20 > checked:
+        status = "partial"
+    else:
+        status = "ok"
+    report = PackageReleasesReport(
+        id=report_id,
+        captured_at=captured,
+        status=status,
+        projects=attempted,
+        failed=tuple(failed),
+        skipped=skipped,
+        status_checked=checked,
+        status_failed=status_failed,
+        new_versions=new,
+        yanked=yanked,
+        removed=removed,
+        invalid_versions=source.invalid_versions,
+        requests=source.requests,
+        seconds=round(clock() - started, 1),
+        problems=tuple(problems),
+    )
+    store.record_package_releases_run(report)
+    if unexpected:
+        raise unexpected
+    return report
+
+
+RELEASES_STALE_AFTER = timedelta(days=3)
+"""Más que esto sin una corrida buena y `ingest` sale con 1: /releases/ envejece."""
+
+
+def last_good_releases(runs: Sequence[PackageReleasesReport]) -> datetime | None:
+    """Hora de la última corrida que trajo datos (`ok` o `partial`)."""
+    return max((r.captured_at for r in runs if r.status in ("ok", "partial")), default=None)
+
+
+def stale_releases(runs: Sequence[PackageReleasesReport], *, now: datetime) -> bool:
+    """Sin corrida buena hace más de `RELEASES_STALE_AFTER`; sin ninguna, desde el primer
+    intento. Sin intentos, nada envejeció."""
+    if not runs:
+        return False
+    since = last_good_releases(runs) or min(r.captured_at for r in runs)
+    return now - since > RELEASES_STALE_AFTER

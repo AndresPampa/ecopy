@@ -67,7 +67,7 @@ append-only en Parquet → cálculo de métricas → render HTML → Cloudflare 
 
 ### Lector: confianza, idioma, acceso
 22. Como lector, quiero una página de metodología con fuentes, fórmulas, sesgos conocidos y versiones, para evaluar la calidad del dato.
-23. Como lector, quiero ver la atribución a PyPI/linehaul y ClickPy, para saber de dónde vienen los datos.
+23. Como lector, quiero ver la atribución a PyPI/linehaul y ClickPy (y a PyPI en las versiones recientes, Etapa 8c), para saber de dónde vienen los datos.
 24. Como lector, quiero ver la fecha de última actualización, para saber qué tan fresco es el dato.
 25. Como lector, quiero ver un aviso "Actualización fallida" cuando la última ingesta no pasó validación, para no confundir datos viejos con actuales.
 26. Como lector hispanohablante, quiero el sitio completo en español, para leerlo en mi idioma.
@@ -113,7 +113,7 @@ append-only en Parquet → cálculo de métricas → render HTML → Cloudflare 
 - Pipeline: GitHub Actions (cron diario, repo público bajo la cuenta del usuario) → ingesta → normalización → métricas → render → deploy a Cloudflare Pages (`ecopy.pages.dev`, sin dominio pago).
 
 **Módulos** (profundos, con interfaces pequeñas; `site` nunca toca `store`)
-- `sources` — adaptadores por proveedor (ClickPy, BigQuery de respaldo, GitHub). Las fechas de releases de Python van en `catalog/python_releases.yaml`, curado: ~25 filas que cambian una vez por año. Entrada: rango de fechas/paquetes. Salida: registros tipados, completos y verificados, con la fuente (`source`) por lote; ante un resultado parcial o que no cuadra, una excepción, nunca datos incompletos. No conoce `acquisition` ni la política de ventanas (las decide `cli`). Toda la E/S HTTP pasa por un cliente `httpx` inyectable.
+- `sources` — adaptadores por proveedor (ClickPy, BigQuery de respaldo, GitHub, PyPI). Las fechas de releases de Python van en `catalog/python_releases.yaml`, curado: ~25 filas que cambian una vez por año. Entrada: rango de fechas/paquetes. Salida: registros tipados, completos y verificados, con la fuente (`source`) por lote; ante un resultado parcial o que no cuadra, una excepción, nunca datos incompletos. No conoce `acquisition` ni la política de ventanas (las decide `cli`). Toda la E/S HTTP pasa por un cliente `httpx` inyectable.
 - `store` — escritura append-only de Parquet particionado y lectura vía DuckDB. Nunca sobrescribe; una corrección es un archivo nuevo. Sella la procedencia de cada archivo a partir de la corrida (`Run`: id, `captured_at`, `acquisition`) que le pasa `cli`. Expone una vista de solo lectura del dataset normalizado: **`normalized` es una vista** (deduplicación + la corrección más reciente gana por paquete y fecha), no una capa física; se materializa recién cuando haya una segunda fuente que mapear o la lectura sea lenta (diseño de la Etapa 1, `docs/design/etapa-1-tracer-bullet.md`).
 - `catalog` — carga y valida el YAML curado, la taxonomía y el top 100 anual (archivo generado con `ecopy catalog refresh` y revisado por diff: los años cerrados quedan fijos), resuelve categorías y renombres (enlaces, no sumas).
 - `metrics` — funciones puras sobre el dataset normalizado + catálogo: cuota por categoría, movers, recién llegados, adopción de versiones, YTD vs mismo período, rankings anuales congelados con versión metodológica. Sin puntaje combinado.
@@ -165,6 +165,14 @@ append-only en Parquet → cálculo de métricas → render HTML → Cloudflare 
     el servidor. Backfill de 500 paquetes: ~10 consultas para la serie diaria.
 - ClickPy (usuario `play`, gratis) como fuente principal del backfill desde 2016-01-22 (inicio de los datos; ver `docs/spikes/s1-clickpy-cobertura.md`). Sin solicitar permiso: el dato es público (PyPI/linehaul); se atribuye y se limita el ritmo.
 - BigQuery (`pypi` público) solo como respaldo reproducible, porque cobra por bytes escaneados.
+- *Enmienda (Etapa 8c, 2026-12-10):* PyPI para las **versiones recientes** de las 500 librerías:
+  el feed RSS de cada proyecto (`/rss/project/<p>/releases.xml`, hasta 40 versiones) y, para las
+  versiones de los últimos 7 días, el JSON por versión (`/pypi/<p>/<v>/json`, solo `info.yanked`; un
+  404 es una versión borrada). A diario dentro de `ecopy ingest`, en serie, con User-Agent
+  `ecopy (+https://github.com/AndresPampa/ecopy)` y unos 700 pedidos por corrida. Se guarda solo
+  proyecto, versión, fecha de subida y estado en `raw/pypi/releases/`; nunca el `<author>` del feed
+  (un email) ni los campos de autor, mantenedor o README del JSON. Se atribuye a PyPI en
+  `/releases/` y en la metodología. Diseño en `docs/design/etapa-8-fuente-de-informacion.md`.
 
 **Taxonomía**
 - Dos niveles: **dominio** → **categoría**. Cada librería tiene **exactamente una categoría

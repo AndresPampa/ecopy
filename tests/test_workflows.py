@@ -283,3 +283,15 @@ def test_the_crons_and_permissions_do_not_change_for_discover():
 
     assert [e["cron"] for e in triggers(workflow)["schedule"]] == ["23 5 * * *", "53 6 * * 1"]
     assert workflow["jobs"]["update"]["permissions"] == {"contents": "write"}
+
+
+def test_the_job_budget_covers_the_capped_steps_plus_releases_with_margin():
+    """Releases corre dentro de `ingest` (sin `timeout-minutes` propio) con su `deadline`."""
+    from ecopy.pipeline import RELEASES_DEADLINE
+
+    update = load("update.yml")["jobs"]["update"]
+    capped = sum(s.get("timeout-minutes", 0) for s in steps(update))
+    releases = RELEASES_DEADLINE.total_seconds() / 60
+
+    assert update["timeout-minutes"] == 55
+    assert capped + releases + 10 <= update["timeout-minutes"]

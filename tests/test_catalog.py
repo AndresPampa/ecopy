@@ -68,6 +68,20 @@ def test_tags_repo_and_rename_are_optional(tmp_path):
     assert (library.tags, library.repo, library.renamed_from) == ((), None, None)
 
 
+def test_a_library_can_be_marked_as_calendar_versioned(tmp_path):
+    libraries = [{"project": "fastapi", "category": "web", "versioning": "calver"}, LIBRARIES[1]]
+    catalog = Catalog.load(write(tmp_path / "c", libraries=libraries))
+
+    assert catalog.library("fastapi").calver is True
+    assert catalog.library("pytest").calver is False
+
+
+def test_versioning_accepts_only_calver(tmp_path):
+    libraries = [{"project": "fastapi", "category": "web", "versioning": "semver"}]
+
+    assert "versioning" in problems(write(tmp_path / "c", libraries=libraries))
+
+
 def test_an_unknown_category_is_rejected(tmp_path):
     root = write(tmp_path / "c", libraries=[{"project": "fastapi", "category": "nope"}])
 
