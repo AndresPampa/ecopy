@@ -30,7 +30,7 @@ combinado** que las mezcle.
   de Python, línea de tiempo del lenguaje y volumen total (con advertencia sobre inflación por CI).
   El año en curso se compara como YTD contra el mismo período del año anterior.
 - **Fichas de librerías:** un catálogo de 500 paquetes (unión del top 100 de cada año desde 2017
-  + lista curada por categoría) con su serie histórica de descargas. Las más conocidas (101 hoy, al menos una por categoría) traen
+  + lista curada por categoría) con su serie histórica de descargas. Las más conocidas (141 hoy, al menos dos por categoría) traen
   además una guía: para qué se usan, qué resuelven, por qué convienen y un ejemplo mínimo de código.
 - **Comparador** de hasta 4 librerías, enlazable y sin servidor.
 - **Versiones de Python:** qué trajo cada una (destacados con su PEP o su "What's New", y todos sus
@@ -239,10 +239,14 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - **Etapa 8a — Novedades de Python** ✅: `/python/` dice qué trajo cada versión, con su fuente; PEPs y
   ciclos de endoflife.date en la ingesta diaria; "Datos hasta" en la portada.
 - **Guías de librerías** ✅: sección "Para qué sirve" en las fichas, curada en
-  `catalog/library_guides.yaml` (101 librerías, al menos una por categoría, con el ejemplo resaltado). Se amplía
+  `catalog/library_guides.yaml` (141 librerías, al menos dos por categoría, con el ejemplo resaltado). Se amplía
   por rondas, una guía por categoría, hasta cubrir el 80 % del catálogo.
 - **Etapa 8b — Descubrir** ✅: `/discover/` y bloque en la portada con los repos nuevos de Python que ganan
-  estrellas. Sigue 8c (releases recientes del catálogo).
+  estrellas.
+- **Links externos en pestaña nueva** ✅: todo link que sale del sitio abre en otra pestaña, con aviso para
+  lectores de pantalla; la navegación interna sigue en la misma.
+- **Guías, ronda 3** ✅ (sin mergear): 40 guías más, la siguiente de cada categoría por descargas de 2026.
+- **Siguiente:** diseño de 8c (releases recientes del catálogo, API JSON de PyPI).
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

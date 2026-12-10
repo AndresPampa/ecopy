@@ -611,6 +611,61 @@ def test_the_second_round_gives_every_category_a_guide():
     assert len(SECOND_ROUND) == 40
 
 
+# Ronda 3 (2026-12-09): la siguiente sin guía de cada categoría por descargas de 2026.
+THIRD_ROUND = [
+    "soundfile",
+    "py4j",
+    "prompt-toolkit",
+    "aiobotocore",
+    "hydra-core",
+    "gradio",
+    "awswrangler",
+    "nbformat",
+    "sqlparse",
+    "pyside6",
+    "pip",
+    "uvloop",
+    "mistune",
+    "xlsxwriter",
+    "urllib3",
+    "pybullet",
+    "pyproj",
+    "googleapis-common-protos",
+    "text-unidecode",
+    "imageio",
+    "mcp",
+    "safetensors",
+    "confluent-kafka",
+    "wandb",
+    "sentencepiece",
+    "opentelemetry-semantic-conventions",
+    "ortools",
+    "python-slugify",
+    "quantlib",
+    "pymodbus",
+    "biopython",
+    "selenium",
+    "rsa",
+    "protobuf",
+    "pymc",
+    "factory-boy",
+    "iniconfig",
+    "statsforecast",
+    "contourpy",
+    "python-multipart",
+]
+
+
+def test_the_third_round_adds_one_guide_per_category():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in THIRD_ROUND if catalog.guide(p) is None] == []
+    assert len(set(THIRD_ROUND)) == 40
+    assert set(THIRD_ROUND).isdisjoint(FIRST_BATCH + SECOND_ROUND)
+    categories = {catalog.library(p).category for p in THIRD_ROUND}
+    assert len(categories) == 40
+
+
 # --- Repos excluidos de Descubrir (8b) ---
 
 
