@@ -1,10 +1,17 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-04 · branch: `links-externos` (implementado, sin commit; 8b ya en producción por el PR #21).
+> Last updated: 2026-12-10 · branch: `main` → `guias-ronda-3` (ronda 3 de guías implementada, sin commit).
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
+- **Links externos en pestaña nueva mergeados** (PR #23, `c50f2dd`, 2026-12-09). Producción todavía sin el cambio el
+  2026-12-09: la última corrida de `update` (`3805e3f`) es anterior al merge; sale con la próxima corrida diaria.
+- **Ronda 3 de guías implementada, sin commit** (2026-12-10): 40 guías nuevas en `catalog/library_guides.yaml` (141 en
+  total, al menos dos por categoría) y `THIRD_ROUND` en `tests/test_catalog.py` (40, todas con guía, una por categoría,
+  ninguna de `FIRST_BATCH`/`SECOND_ROUND`). Ranking recalculado: igual al del 2026-12-09. 40 de 40 ejemplos corridos
+  aislados (detalle en `build/guias-ronda-3-pr.md`), 40 enlaces con 200, 761 tests, CSP limpia en Chrome. Producción
+  todavía sin los links externos el 2026-12-09 21:57 UTC (0 `target="_blank"` en `/es/library/requests/`).
 - **Etapa 8b en producción** (PR #21, `aba60af`, 2026-12-04): `/discover/` EN/ES con los 50 repos nuevos de Python
   que ganan estrellas y bloque de 5 en la portada. Primera búsqueda real con `discover` a mano: corrida
   `data/runs/discover/20261204T022653Z.json` ok (2 consultas, 200 candidatos, 3 muy nuevos, 4 por tope de dueño, 50
@@ -113,19 +120,24 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- **Orden acordado con el usuario (2026-12-04):** 1) links externos → 2) guías, ronda 3 → 3) diseño de 8c.
-- [ ] **Usuario: commitear "links externos en pestaña nueva"** (implementado, sin commit) con
-      `build/links-externos-commit.txt` y abrir el PR con `build/links-externos-pr.md`. El commit incluye también el
-      cierre de la etiqueta `retiro` y la anotación de esta tarea en ROADMAP/HANDOFF.
+- **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) guías, ronda 3 → 3) diseño de 8c.
+- [ ] **Usuario: commitear la ronda 3 de guías** (rama `guias-ronda-3`, sin commit) con
+      `build/guias-ronda-3-commit.txt` y abrir el PR con `build/guias-ronda-3-pr.md`. El commit incluye también las
+      notas de cierre de la sesión del 2026-12-09 en README/ROADMAP/HANDOFF.
+- [ ] **Diseño de la Etapa 8c (siguiente tarea):** releases recientes del catálogo con la API JSON de PyPI; alcance y
+      cadencia con `grill-me`, revisión con `design-reviewer`, en `docs/design/etapa-8-fuente-de-informacion.md`.
+- [ ] **Guías, ronda 4 (después de 8c o cuando se pida):** la siguiente sin guía de cada categoría con la consulta del
+      Session Log del 2026-12-02 (script de referencia: DuckDB sobre `downloads_daily/year=2026`, columna `downloads`,
+      la captura más reciente por (paquete, día)). Seguir por rondas hasta 10 por categoría y luego hasta el 80 % del
+      catálogo (400 de 500). Las 31 guías del PR #17 no tienen lista en los tests: una ronda que repita una de ellas
+      no la detecta `THIRD_ROUND` (mutación `pip→mypy` sobrevive).
+- [ ] **Verificar en producción los links externos** después de la próxima corrida diaria: en `/es/library/requests/`
+      el link de documentación tiene `target="_blank"` y la página tiene `<span id="new-tab" hidden>`.
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-11 (7 días desde la del 2026-12-04); revisar que el registro salga ok.
-- [ ] **Verificar en producción las guías de la ronda 2** después de la próxima corrida (`/es/library/pygame/`).
-- [ ] **Guías, ronda 3:** la siguiente sin guía de cada categoría (foundations: urllib3; dev-tools: pip; …), hasta 10
-      por categoría y luego hasta el 80 % del catálogo (400 de 500); el 20 % restante, a criterio. Ranking: descargas de
-      2026 de `data/raw/clickpy` sin duplicados (consulta en el Session Log del 2026-12-02).
-- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python`, `guias-librerias`, `guias-tanda-1` y `guias-ronda-2`
-      (local y remota).
+- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python`, `guias-librerias`, `guias-tanda-1`, `guias-ronda-2`,
+      `etapa-8b-descubrir`, `docs-cierre-8b`, `links-externos` e `investigar-caida-2026-08-25` (local y remota).
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
@@ -321,6 +333,14 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Ejemplos de la ronda 3 que fallaban o engañaban** (2026-12-10): `mcp` 2.x renombró `FastMCP` a `MCPServer`
+  (`mcp.server.mcpserver`; el módulo viejo lanza un error con la guía de migración); `pybullet` 3.2.7 solo tiene wheels
+  hasta cp311 e importa numpy sin declararla; `sentencepiece` corta con `vocab_size` mayor que lo que da el corpus;
+  `pip` desde `uv run --with` choca con PEP 668 (correrlo en un `uv venv --seed`); `wandb` con `-W error` cae por un
+  `DeprecationWarning` propio (importa `opentelemetry._logs`); el ortools original daba 0 sillas.
+- **biopython.org "no responde" desde esta red** (2026-12-10): el DNS del proveedor lo resuelve a 127.9.9.9 (walled
+  garden). Verificar con `dns.google/resolve` + `curl --resolve`: el sitio responde 200.
+- **prompt-toolkit con `create_pipe_input`:** mandar `"bu\t\r"` de una vez no completa; hay que espaciar las teclas.
 - **`pkill -f "<ruta del scratchpad>"` mata la propia shell** (2026-12-03): el patrón aparece en la línea de comando
   del `bash -c`. Usar `pkill -f "[e]copy serve"` (el corchete evita que el patrón se encuentre a sí mismo).
 - **Mutantes que sobreviven por datos de test demasiado limpios** (2026-12-03): la marca "en el catálogo" sin
@@ -718,3 +738,19 @@ una pestaña nueva y fijó el orden: links → ronda 3 de guías → diseño de 
 plantillas, aviso oculto por página con `aria-describedby`, 4 tests nuevos, 760 en verde, ruff limpio, 8 de 8
 mutaciones en rojo con el árbol restaurado. En el sitio real armado (1124 páginas): 4914 links externos, 0 fuera de la
 regla, ninguna página sin aviso.
+
+### 2026-12-09 — Links externos mergeados (PR #23); ronda 3 calculada
+El usuario mergeó el PR #23. Producción: guías de la ronda 2 visibles (`/es/library/pygame/` con "Para qué sirve");
+los links externos todavía no (la corrida diaria del 2026-12-09 fue antes del merge). Ranking de la ronda 3 calculado
+(lista en Next Steps); el usuario pidió cerrar la sesión antes de redactar. Prompt de la próxima sesión en
+`build/proximo-prompt.md`.
+
+### 2026-12-10 — Guías, ronda 3 (sin commit)
+Producción revisada el 2026-12-09 21:57 UTC: todavía sin los links externos del PR #23 (sale con la corrida diaria
+siguiente). Ranking recalculado: igual. TDD: `THIRD_ROUND` en rojo, después las 40 guías. Los 40 ejemplos corrieron
+aislados con `-W error`, varios contra servicios simulados (moto para S3, cluster simulado de librdkafka, servidor de
+pymodbus, JVM de jdk4py para py4j, cliente MCP por stdio, Qt offscreen, gradio con `gradio_client`, Chrome headless).
+Datos verificados para el texto: `python-rsa` archivado en GitHub desde el 2025-04-16 (la guía remite a cryptography);
+docs de W&B redirigen a CoreWeave. 761 tests, ruff limpio en `src`/`tests`, 6 de 7 mutaciones en rojo con el árbol
+restaurado; CSP limpia en Chrome (2 fichas × claro/oscuro, control positivo con 2 violaciones). Sin cambios de
+categorías ni librerías: no hizo falta `freeze` ni `catalog starts`.
