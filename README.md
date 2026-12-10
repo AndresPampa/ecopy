@@ -54,7 +54,7 @@ que alcanza con un sitio pre-generado. El repositorio es también la base de dat
 
 ### Flujo de datos
 
-Los datos entran por `ingest`, `stars` y `discover`, se validan antes de escribirse y nunca se sobrescriben: una
+Los datos entran por `ingest` (descargas, PEPs y ciclos, y versiones recientes de PyPI), `stars` y `discover`, se validan antes de escribirse y nunca se sobrescriben: una
 corrección de la fuente es un archivo nuevo. Las métricas se recalculan en cada build, salvo los años
 cerrados, que se leen de lo congelado. Un año recién cerrado que todavía no se congeló se publica como
 cierre provisional, así el deploy diario no se corta en enero. Una excepción a propósito: la lista de
@@ -64,10 +64,11 @@ terceros y un pedido de retiro tiene que poder sacarlo; sus números van append-
 ```mermaid
 flowchart TD
     accTitle: Flujo de datos de ecopy
-    accDescr: Las descargas de ClickPy, el índice de PEPs, los ciclos de endoflife.date y las estrellas de GitHub se validan y se guardan como Parquet en data. La búsqueda de GitHub alimenta la lista de Descubrir, que se reemplaza en cada búsqueda. La API de PyPI da al catálogo la primera versión vigente de cada paquete. Junto con el catálogo alimentan el cálculo de métricas, que genera el sitio estático publicado en Cloudflare Pages.
+    accDescr: Las descargas de ClickPy, el índice de PEPs, los ciclos de endoflife.date y las estrellas de GitHub se validan y se guardan como Parquet en data. La búsqueda de GitHub alimenta la lista de Descubrir, que se reemplaza en cada búsqueda. El RSS y el JSON de PyPI dan las versiones recientes de cada paquete. La API de PyPI da al catálogo la primera versión vigente de cada paquete. Junto con el catálogo alimentan el cálculo de métricas, que genera el sitio estático publicado en Cloudflare Pages.
 
     clickpy["ClickPy<br/>descargas de PyPI"] --> ingest["ecopy ingest<br/>diario"]
     reference["peps.python.org y endoflife.date<br/>PEPs y ciclos de Python"] --> ingest
+    rss["RSS y JSON de PyPI<br/>versiones recientes"] --> ingest
     github["API de GitHub<br/>estrellas"] --> stars["ecopy stars<br/>semanal"]
     search["Búsqueda de GitHub<br/>repos nuevos con Python"] --> discover["ecopy discover<br/>semanal"]
     discover --> raw
@@ -90,7 +91,7 @@ flowchart TD
     classDef store fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
     classDef output fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
 
-    class clickpy,github,pypi,reference,search source
+    class clickpy,github,pypi,reference,rss,search source
     class catalog,raw,runs,frozen,latest store
     class pages output
 ```
@@ -245,8 +246,10 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   estrellas.
 - **Links externos en pestaña nueva** ✅: todo link que sale del sitio abre en otra pestaña, con aviso para
   lectores de pantalla; la navegación interna sigue en la misma.
-- **Guías, ronda 3** ✅ (sin mergear): 40 guías más, la siguiente de cada categoría por descargas de 2026.
-- **Siguiente:** diseño de 8c (releases recientes del catálogo, API JSON de PyPI).
+- **Guías, ronda 3** ✅: 40 guías más, la siguiente de cada categoría por descargas de 2026.
+- **Etapa 8c — Releases recientes** ✅: `/releases/` con las versiones estables de los últimos 7 días de las 500
+  librerías, bloque en la portada y "Última versión" en cada ficha (RSS y JSON de PyPI, a diario dentro de `ingest`).
+- **Siguiente:** guías, ronda 4.
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos
@@ -262,6 +265,10 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - PEPs: índice de [peps.python.org](https://peps.python.org/) (dominio público o CC0): número, título,
   estado y versiones, nunca autores. Los destacados de cada versión (`catalog/python_highlights.yaml`)
   los redacta eco-py y enlazan a su PEP o a su "What's New".
+- Releases recientes de las librerías: el [RSS por proyecto de PyPI](https://docs.pypi.org/api/feeds/) y, para
+  las versiones de los últimos 7 días, su JSON (si se retiró o se borró). Se guarda solo versión, fecha y estado,
+  nunca el autor ni su email (que el feed trae). `catalog/libraries.yaml` marca con `versioning: calver` las que
+  numeran por año.
 - El dataset público de PyPI en BigQuery queda como respaldo posible; hoy no se usa.
 
 ## Desarrollo

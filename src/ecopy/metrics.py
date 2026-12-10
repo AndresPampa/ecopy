@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, timedelta
+from urllib.parse import quote
 
-from ecopy import discover
+from ecopy import discover, releases
 from ecopy.catalog import FIRST_RANKED_YEAR, Catalog, LibraryGuide, PythonRelease
 from ecopy.models import (
     CategoryPage,
@@ -20,13 +21,18 @@ from ecopy.models import (
     DomainPage,
     DomainShare,
     GuideView,
+    LatestRelease,
     LibraryRow,
     LibraryView,
     MonthPoint,
     Mover,
     Newcomer,
+    PackageRelease,
     PeriodStatus,
     PythonVersionShare,
+    RecentReleases,
+    ReleaseDay,
+    ReleaseItem,
     ReleaseRow,
     ReleasesView,
     RunReport,
@@ -309,6 +315,84 @@ def discover_view(
         stale=age >= discover.DISCOVER_STALE_AFTER,
         rows=rows,
     )
+
+
+RELEASES_STALE_DAYS = 3
+"""Más de esto (contra el reloj del build) y la portada oculta el bloque de releases."""
+_HOME_RELEASES = 5
+
+
+def recent_releases_view(
+    rows: Iterable[PackageRelease],
+    *,
+    catalog: Catalog,
+    downloads_30d: Mapping[str, int],
+    window_end: date,
+    today: date,
+) -> RecentReleases:
+    """/releases/, el bloque de la portada y la última versión de cada ficha.
+
+    `window_end` sale de los datos (la última corrida buena) y `today` del reloj del build: el
+    mismo store da la misma lista con cualquier reloj, y solo la antigüedad cambia. Una versión
+    retirada o borrada no se muestra ni sirve como anterior para el tipo de cambio.
+    """
+    known = set(catalog.projects)
+    by_project: dict[str, list[PackageRelease]] = defaultdict(list)
+    for row in rows:
+        if row.project in known:
+            by_project[row.project].append(row)
+
+    def item(row: PackageRelease) -> ReleaseItem:
+        visible = [r.version for r in by_project[row.project] if r.status not in _HIDDEN]
+        library = catalog.library(row.project)
+        return ReleaseItem(
+            project=row.project,
+            version=row.version,
+            uploaded_on=row.uploaded_at.astimezone(UTC).date(),
+            kind=releases.kind(row.version, visible, calver=library.calver),
+            category=library.category,
+            url=(
+                f"https://pypi.org/project/{quote(row.project, safe='')}/"
+                f"{quote(row.version, safe='')}/"
+            ),
+        )
+
+    shown = [
+        item(row)
+        for row in releases.recent(
+            (r for listed in by_project.values() for r in listed), end=window_end
+        )
+    ]
+    days = tuple(
+        ReleaseDay(day=day, rows=tuple(r for r in shown if r.uploaded_on == day))
+        for day in sorted({r.uploaded_on for r in shown}, reverse=True)
+    )
+    # Una versión por librería: la más nueva entre las mayores y menores de la ventana.
+    newest: dict[str, ReleaseItem] = {}
+    for row in shown:
+        if row.kind in ("major", "minor"):
+            newest.setdefault(row.project, row)
+    top = sorted(newest.values(), key=lambda r: r.uploaded_on, reverse=True)
+    top.sort(key=lambda r: downloads_30d.get(r.project, 0), reverse=True)
+    latest = {}
+    for project, listed in sorted(by_project.items()):
+        stable, pre = releases.latest(listed)
+        latest[project] = LatestRelease(
+            stable=item(stable) if stable else None, pre=item(pre) if pre else None
+        )
+    age = (today - window_end).days
+    return RecentReleases(
+        since=window_end - timedelta(days=releases.WINDOW_DAYS - 1),
+        until=window_end,
+        age_days=age,
+        stale=age > RELEASES_STALE_DAYS,
+        days=days,
+        top=tuple(top[:_HOME_RELEASES]),
+        latest=latest,
+    )
+
+
+_HIDDEN = ("yanked", "removed")
 
 
 def site_status(runs: Sequence[RunReport]) -> SiteStatus:

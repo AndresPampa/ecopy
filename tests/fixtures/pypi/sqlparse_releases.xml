@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>PyPI recent updates for sqlparse</title>
+    <link>https://pypi.org/project/sqlparse/</link>
+    <description>Recent updates to the Python Package Index for sqlparse</description>
+    <language>en</language>    <item>
+      <title>0.6.1</title>
+      <link>https://pypi.org/project/sqlparse/0.6.1/</link>
+      <description>A non-validating SQL parser.</description>
+<author>user@example.com</author>      <pubDate>Sun, 01 Nov 2026 18:06:45 GMT</pubDate>
+    </item>    <item>
+      <title>0.6.0</title>
+      <link>https://pypi.org/project/sqlparse/0.6.0/</link>
+      <description>A non-validating SQL parser.</description>
+<author>user@example.com</author>      <pubDate>Thu, 13 Aug 2026 19:16:04 -0000</pubDate>
+    </item>    <item>
+      <title>0.5.5</title>
+      <link>https://pypi.org/project/sqlparse/0.5.5/</link>
+      <description>A non-validating SQL parser.</description>
+<author>user@example.com</author>      <pubDate>Fri, 19 Dec 2025 07:17:45 GMT</pubDate>
+    </item>  </channel>
+</rss>

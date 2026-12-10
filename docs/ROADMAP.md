@@ -28,17 +28,19 @@
 - 📋 **Guías, cobertura** (plan acordado el 2026-12-02): rondas de una guía por categoría hasta tener las 10 más
   descargadas de cada categoría (unas 260 más); seguir hasta cubrir el 80 % del catálogo (400 de 500). Las de soporte
   dicen que lo son y qué librería las usa. El 20 % restante se decide a criterio al llegar al 80 %.
-- **Orden acordado (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ → 3) diseño de la Etapa 8c.
-- 🚧 **Guías, ronda 3** (rama `guias-ronda-3`, sin commit, 2026-12-10): la siguiente librería sin guía de cada una de
-  las 40 categorías por descargas de 2026 (141 en total). Las 7 de soporte (py4j, googleapis-common-protos,
-  text-unidecode, opentelemetry-semantic-conventions, iniconfig, contourpy, python-multipart) dicen que lo son y qué
-  librería las usa. Test `THIRD_ROUND`: 40, todas con guía, una por categoría y ninguna de rondas anteriores.
-- 📋 **Etapa 8c — Releases recientes del catálogo** (API JSON de PyPI; cadencia a decidir).
+- **Orden acordado (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~Etapa 8c~~ (diseño e implementación, 2026-12-10).
+- 🚧 **Etapa 8c — Releases recientes del catálogo** (implementada el 2026-12-10 en `etapa-8c-releases`, falta el PR):
+  versiones estables de los últimos 7 días de las 500 librerías, desde el RSS por proyecto de PyPI, a diario dentro
+  de `ingest`. Página `/releases/`, bloque en la portada y "Última versión" en la ficha. Diseño: sección 8c de
+  `docs/design/etapa-8-fuente-de-informacion.md`.
+- 📋 **Guías, ronda 4:** la siguiente sin guía de cada categoría, con el ranking recalculado.
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
+- ✅ **Guías, ronda 3** (PR #24, 2026-12-10): la siguiente librería sin guía de cada una de las 40 categorías (141 en
+  total); las 7 de soporte dicen que lo son y qué librería las usa.
 - ✅ **Links externos en pestaña nueva** (PR #23, 2026-12-09): `target="_blank"`, `rel` con `noopener noreferrer` y aviso
   oculto para lectores de pantalla en EN/ES; test sobre plantillas y sitio armado.
 - ✅ **Etapa 8b — Descubrir repos** (PR #21, 2026-12-04): búsqueda semanal de GitHub (Python, creados en 90 días, por

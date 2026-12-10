@@ -1,7 +1,7 @@
 # Diseño — Etapa 8: eco-py como fuente de información e insights
 
 > Fecha: 2026-11-27 · Estado: **aprobado por el usuario (2026-11-30); revisado por `design-reviewer` (REVISE → cambios incorporados);
-> 8a mergeada (PR #16); 8b detallado el 2026-12-02, revisado por `design-reviewer` (REVISE → cambios incorporados), aprobado por el usuario el mismo día e implementado el 2026-12-03 en `etapa-8b-descubrir`** · Ramas `etapa-8a-python`,
+> 8a mergeada (PR #16); 8b detallado el 2026-12-02, revisado por `design-reviewer` (REVISE → cambios incorporados), aprobado por el usuario el mismo día e implementado el 2026-12-03 en `etapa-8b-descubrir`; 8c detallado el 2026-12-10 (`grill-me`), revisado por `design-reviewer` (REVISE → cambios incorporados) y aprobado por el usuario el mismo día** · Ramas `etapa-8a-python`,
 > `etapa-8b-descubrir`, `etapa-8c-releases` (una rama, un commit y un PR por sub-etapa).
 > Alcance y prioridades cerrados con el usuario (`grill-me`, 2026-11-27). Interfaces previas:
 > `docs/design/etapa-4-librerias-y-comparador.md`. Vocabulario: módulo, interfaz, seam, adaptador
@@ -560,13 +560,312 @@ GET /search/repositories
 
 ---
 
-## 8c — Releases recientes del catálogo (alto nivel)
+## 8c — Releases recientes del catálogo (detallado el 2026-12-10)
 
-- Versiones publicadas en los últimos 7 días de las 500 librerías, con el tipo de cambio
-  (mayor/menor/parche, por PEP 440). Bloque en la portada y, quizá, en cada ficha.
-- **Fuente candidata:** la API JSON de PyPI (ya en `sources/pypi.py`), unas 500 consultas en 1–2 min.
-  **Abierto:** cadencia diaria o semanal; si `X-PyPI-Last-Serial`/ETag permite pedir solo lo que cambió;
-  leer los términos de servicio vigentes de PyPI.
+> Alcance cerrado con el usuario (`grill-me`, 2026-12-10, 10 decisiones). Revisado por `design-reviewer` el mismo día
+> (REVISE → cambios incorporados). Rama `etapa-8c-releases`.
+
+### Cambios por la revisión (`design-reviewer`, 2026-12-10: REVISE)
+
+| # | Hallazgo | Cambio |
+|---|---|---|
+| Bloqueante | Una versión **borrada** sale del feed, no se vuelve a consultar y quedaba publicada con enlace roto | Se consulta feed ∪ filas del store en la ventana. Un 404 se guarda como estado: columna `status` (`available`, `yanked`, `removed`, nulo) en lugar de `yanked` |
+| Importante | `ReleaseRow`, `releases_view` y `BrowseView.releases` ya existen (releases de CPython) | Nombres nuevos: `PackageRelease`, `PackageReleaseBatch`, `recent_releases_view`, `Store.package_releases()` |
+| Importante | `today` desde la última corrida hacía que `stale` nunca se active | Dos fechas: `window_end` (de los datos) y `today` (reloj del build, como Descubrir). Una sola `in_window()` para ingesta y vista |
+| Importante | `backfill` decidido por corrida marcaba mal una librería nueva o que falló el primer día | Por proyecto, con dos `append` e ids distintos |
+| Importante | DuckDB no devuelve `TIMESTAMPTZ` sin `pytz` (verificado: falla aun con `SET TimeZone='UTC'`) | `uploaded_at` se lee como `epoch_us(...)` y se arma en UTC en Python |
+| Importante | `--only releases` en `choices` correría ClickPy (cli.py:139); un error relanzado en la referencia salteaba releases | Despacho explícito en `_ingest`; releases corre en un `finally` y el error se relanza al final |
+| Importante | El tope de 1 MB no se cumple con `client.get` (baja todo) | `client.stream` contando bytes descomprimidos; tope también en el JSON por versión |
+| Importante | 45 min de job con estrellas los lunes: poco margen | `deadline` de 6 min y job a 55 min, con un test que fija la suma |
+| Importante | Fallas del JSON por versión no contaban: retiradas sin detectar en silencio | Entran en el 5 % (`status_failed`) |
+| Menores | Fechas sin zona, versiones repetidas en el feed, `..` en la URL, umbral "≥ 3" contra "más de 3", `DOCTYPE`, URL en la vista, `--project` | Ver cada sección |
+
+### Implementación (2026-12-10, rama `etapa-8c-releases`)
+
+- **Corrida real** contra PyPI sobre una copia de `data/`: 500 librerías, 717 pedidos en 46 s, 17.859 versiones
+  (`backfill`), 217 estados consultados, 0 fallas; el Parquet pesa 188 KB. La segunda corrida no escribió nada.
+  El build dio 160 versiones en la ventana (88 parches, 62 menores, 9 por fecha, 1 mayor).
+- **Lista CalVer** (14, con un script sobre los 500 feeds: el primer número coincide con el año de subida):
+  aiofiles, argon2-cffi, attrs, black, cattrs, django-filter, gevent, mysql-connector-python, packaging, pip,
+  pycountry, pyopenssl, sanic, structlog. Descartadas a mano: gunicorn (27.0 en 2026), keyring, pyarrow,
+  readme-renderer.
+- **Desvíos menores:** el bloque de la portada muestra **una versión por librería** (la más nueva entre sus
+  mayores y menores), para que una librería activa no ocupe varios lugares. `ingest_releases` recibe además un
+  `clock` inyectable (para probar el `deadline`) y el adaptador cuenta `requests` e `invalid_versions`.
+- **Mutaciones:** 26 de 26 en rojo. La del rechazo de `DOCTYPE` sobrevivió al principio (expat ya cortaba los
+  tres casos del test) y se sumó un feed válido con `DOCTYPE`.
+
+### Decisiones (cerradas con el usuario)
+
+| # | Decisión | Resultado |
+|---|---|---|
+| 1 | Fuente | **RSS por proyecto** de PyPI para detectar versiones; **JSON de cada versión** dentro de la ventana para saber si fue retirada. Descartadas: Index API, clave `releases` y ClickPy |
+| 2 | Cadencia | **Diaria**, dentro de `ecopy ingest`, después de ClickPy y de la referencia, independiente de las dos |
+| 3 | Qué entra | Lista: **solo estables** de los últimos 7 días. Ficha: la última pre-release, plegada, si es más nueva que la última estable. Las retiradas no se muestran en ningún lado |
+| 4 | Dónde | Página **`/releases/`** EN/ES, **bloque de 5** en la portada y **"Última versión"** en la ficha. **Sin entrada en la navegación** |
+| 5 | Tipo de cambio | Contra la estable más alta anterior (PEP 440): mayor, menor, parche. **Por fecha** si el primer número es ≥ 2000 o si el catálogo dice `versioning: calver`. Ilegible: "—" |
+| 6 | Guardado | `raw/pypi/releases/`, append-only, procedencia por fila. **Sin historial completo**: la primera captura de cada librería es `backfill` |
+| 7 | Retiradas | Las versiones dentro de la ventana (del feed o ya guardadas) se **vuelven a consultar a diario**; las borradas también se detectan |
+| 8 | Fallas | Por librería. Corrida **parcial** si fallan más del **5 %**; `ingest` sale con 1 con **más de 3 días** sin una corrida buena |
+| 9 | Módulos | `sources/pypi.py`, `releases.py` (puro), `pipeline.ingest_releases`, `store`, `catalog`, `metrics`, `site`. Sin ETag entre corridas |
+| 10 | Seguridad | Solo versión, fecha y si fue retirada. User-Agent con la URL del repo. Atribución a PyPI |
+
+**Un cambio respecto de lo hablado:** la etiqueta "primera" se cae. El RSS trae como mucho 40 versiones, así que no
+sabemos si una librería ya tenía estables antes (378 de 500 feeds están llenos). En 7 días no hubo ninguna "primera"
+y las 500 librerías llevan años en PyPI: sin una estable anterior conocida, la versión sale con "—".
+
+### Evidencia (medida el 2026-12-10, sobre las 500 del catálogo)
+
+| Pregunta | Resultado |
+|---|---|
+| RSS por proyecto | 500 pedidos en serie en 91 s, 5,3 MB en total (mediana 11 KB, máximo 22 KB). Hasta 40 ítems; 378 feeds llenos |
+| Index API JSON (PEP 691) | 500 pedidos en 34 s, **249 MB** (mediana 99 KB, p95 2,4 MB, máximo 9,9 MB). ETag y `X-PyPI-Last-Serial` en todas; con `If-None-Match`, 50 de 50 dan 304 |
+| RSS contra Index API | Mismas versiones en 1 día (50) y 7 días (211). En 30 días, 771 contra 800 (el tope de 40) |
+| Volumen | 7 días: 211 versiones en 97 librerías; 60 pre-releases o dev; 1 mayor, 64 menores, 85 parches. 30 días: 800 en 199 librerías, 1 retirada |
+| Más activas (7 días) | litellm 15, pulumi 9, yt-dlp 7, reflex 6, tox 6 |
+| Versiones fuera de PEP 440 | 103 en los historiales, todas viejas (por ejemplo, `1.0beta5prerelease`) |
+| ¿El RSS muestra las retiradas? | **Sí:** spaCy 3.8.20 figura en el feed y su JSON dice `yanked: true` |
+| ClickPy `pypi.projects` | 409 de 800 versiones de 30 días (140 de 199 librerías); **litellm no tiene ninguna fila** |
+| Datos personales | **Cada ítem del RSS trae `<author>` con un email.** El JSON por versión trae `author_email`, `maintainer_email` y el README (75 KB en sqlparse) |
+| Documentación de la API (docs.pypi.org/api) | "For periodically checking for new packages or updates to existing packages, use our RSS feeds." La clave `releases` de `/pypi/<p>/json` está **deprecada**. "Try not to make a lot of requests (thousands) in a short amount of time (minutes)." Pide un User-Agent que identifique al cliente. Sin límites declarados en el borde |
+| Términos (vigentes desde el 2025-02-25) y AUP (2025-02-13) | Suspensión por "abuse or excessively frequent requests"; prohíben usar los datos para spam y exigen cumplir la política de privacidad de la PSF. Nada restringe reusar nombres, versiones y fechas. La AUP aclara que la API no es "scraping" |
+
+### Qué ve el lector
+
+- **`/releases/`** (EN/ES): "Versiones publicadas del <desde> al <hasta>, según PyPI al <fecha de captura>". Tabla
+  agrupada por día, de la más nueva a la más vieja: librería (enlace a su ficha), versión, tipo de cambio, categoría y
+  enlace a PyPI. Unas 150 filas, sin JS. Sin versiones en la ventana: una línea que lo dice.
+- **Portada:** bloque "Releases recientes" debajo del de Descubrir: 5 versiones mayores o menores de la ventana, las
+  de las librerías con más descargas en los últimos 30 días (desempate: la más reciente), y enlace "Ver todas". Si
+  no hay 5, las que haya; si no hay ninguna, el bloque no sale.
+- **Ficha:** "Última versión: 2.8.0 · 3 dic 2026 · menor" con enlace a PyPI. Debajo, plegada, "Pre-release: 3.0.0rc1 ·
+  5 dic 2026" si es más nueva que la última estable.
+- **Antigüedad:** con la última corrida buena de más de 3 días (contra el reloj del build), `/releases/` lo avisa
+  arriba y la portada oculta el bloque, como Descubrir a los 10 días.
+- **Metodología:** fuente (RSS y JSON de PyPI), ventana de 7 días, qué se excluye (pre-releases de la lista,
+  retiradas y borradas), cómo se clasifica (incluido "por fecha") y el límite de que una versión retirada o borrada
+  después de salir de la ventana no se detecta.
+
+### Fuente: `sources/pypi.py`
+
+```python
+class PyPI:
+    def releases_feed(self, project: str) -> tuple[FeedEntry, ...]   # (versión, publicada)
+    def version_status(self, project: str, version: str) -> VersionStatus  # available | yanked | removed
+    def first_upload(self, project: str) -> date | None                 # sin cambios (catalog starts)
+```
+
+- **`releases_feed`:** `GET https://pypi.org/rss/project/<quote(project, safe='')>/releases.xml`. De cada `<item>` se
+  leen **solo** `<title>` (la versión) y `<pubDate>`. `parsedate_to_datetime` devuelve sin zona cuando dice `-0000`:
+  se fija UTC explícito y se exige que la zona sea UTC. `<author>`, `<description>` y `<link>` no se leen. Si el feed
+  repite una versión, queda la de fecha más vieja (así `_append_snapshot` no recibe dos filas con la misma clave).
+  404 → `ProjectNotFound` (subclase de `SourceError`); otro status o error de red → `SourceError`; XML inválido, ítem
+  sin título o fecha ilegible → `MalformedResponse`.
+- **XML:** `xml.etree.ElementTree` de la librería estándar. Un cuerpo con `<!DOCTYPE` se rechaza antes de parsear (el
+  feed real no lo trae), así no hay entidades que expandir. Además, expat ≥ 2.4.1 corta la expansión: un test exige
+  `pyexpat.version_info >= (2, 4, 1)` en el Python que usa uv (local, 2.8.5), y otro que un "billion laughs" y una
+  entidad externa dan `MalformedResponse` en menos de 1 s.
+- **Tope de tamaño:** `client.stream(...)` + `iter_bytes()`, contando bytes ya descomprimidos (corta también una
+  bomba gzip) y abortando al pasar el tope: 1 MB para el feed (el mayor medido, 22 KB) y 5 MB para el JSON por
+  versión (trae el README). `Content-Length` sola no alcanza.
+- **`version_status`:** `GET https://pypi.org/pypi/<quote(project, safe='')>/<quote(version, safe='')>/json`. Se
+  lee solo `info.yanked` (bool estricto, `type(...) is bool`) → `available` o `yanked`. **Un 404 es un dato:**
+  `removed` (la versión se borró de PyPI). `yanked_reason`, autor, emails y README no se leen.
+- **Versión:** el título pasa por `clean_version()` (puro, en `releases.py`): `fullmatch` de
+  `[A-Za-z0-9][A-Za-z0-9._+!-]{0,63}` (empieza alfanumérico: nunca `.` ni `..` en la URL). Si no cumple, el ítem se descarta y cuenta en el registro (`invalid_versions`). No se exige
+  PEP 440 para guardar: una versión legacy válida en PyPI existe igual; solo se queda sin tipo.
+- **Cliente:** `httpx.Client` compartido con `ingest`, timeout de 30 s por pedido (`REFERENCE_TIMEOUT`) y User-Agent
+  **`ecopy (+https://github.com/AndresPampa/ecopy)`**. Hoy solo `github.py` manda User-Agent (`"ecopy"`, :128); este
+  se arma en una constante de `sources/` y no se cambia el de GitHub.
+- **Ritmo:** en serie, un pedido a la vez, como hoy. 500 feeds + unas 200 versiones por día, unos 2,5 minutos.
+
+### Datos
+
+| Dónde | Qué |
+|---|---|
+| `data/raw/pypi/releases/year=<año de captura>/<run>.parquet` (`_Snapshot` nuevo) | clave `project`, `version` (string); valores `uploaded_at` (timestamp UTC, del feed) y `status` (`available`, `yanked`, `removed`, o **nulo** si nunca se consultó). Procedencia: `source="pypi"`, `acquisition`, `captured_at`, `ingestion_run_id` |
+| `data/runs/releases/<id>.json` | Estado (`ok`, `partial`, `failed`), librerías consultadas, fallidas y `skipped` (nombre y código, sin texto de la respuesta), consultas de estado fallidas (`status_failed`), versiones nuevas, retiradas y borradas detectadas, versiones inválidas, pedidos hechos y duración |
+
+- **Por qué `_Snapshot`:** las filas tienen varios valores tipados, nulos y una clave de dos textos; `_Dataset` compara
+  un solo entero (store.py:68-73). `_append_snapshot` ya escribe solo lo que cambió (store.py:388-402) y acepta lotes
+  parciales: las claves que no vienen en el lote quedan como estaban. Se parte por año de captura, como PEPs y ciclos.
+- **Qué entra en cada lote** (lo arma `ingest_releases`, no el store): las versiones que el store no conoce, y las de la
+  ventana cuyo `status` cambió. Una corrección se arma con `replace(known, status=...)`: conserva el `uploaded_at`
+  guardado, no el `pubDate` de hoy. Una versión conocida que no se volvió a consultar **no** se reenvía; si se
+  reenviara con `status` nulo, pisaría el valor guardado como "corrección".
+- **`backfill` por proyecto:** la primera captura de **cada librería** (también una que se suma después al catálogo, o
+  que falló el primer día) entra como `backfill`; después, `observed`. `Store.package_release_projects()` dice qué
+  librerías ya tienen filas, como `backfilled_repos` (store.py:526). Son dos `append` con ids distintos
+  (`<id>-releases-backfill` y `<id>-releases`), así no salta `ImmutabilityError` (store.py:389). La primera corrida
+  entera son unas 15.000 filas, un par de MB; `status` se consulta solo para las de la ventana y el resto queda nulo.
+- **Retroactividad:** sin historial completo. Si una función futura lo necesita, se recupera una vez con la Index API
+  (249 MB).
+- **Lectura:** `Store.package_releases()` devuelve la fila vigente por (proyecto, versión) y
+  `Store.package_releases_runs()` los registros. `site` no toca `store`: `build` arma la vista.
+- **Zona horaria:** DuckDB no devuelve columnas `TIMESTAMPTZ` sin `pytz`, que no está en `uv.lock` (verificado: falla
+  aun con `SET TimeZone='UTC'`). `_Snapshot` suma, por columna, una expresión de lectura: `uploaded_at` se lee como
+  `epoch_us(uploaded_at)` y se arma `datetime` en UTC. Así `known == row` compara igual y `.date()` da el mismo día en
+  cualquier máquina. Test con `TZ=America/Argentina/Buenos_Aires`.
+- **Tamaño:** unas 200 filas nuevas por día. Con una partición por año de captura y lectura de todas (las de
+  `_Snapshot` se leen enteras), son unas 90.000 filas al año: se lee en milisegundos con DuckDB.
+
+### Ingesta: `ingest_releases`
+
+```python
+def ingest_releases(source: PyPI, store: Store, projects: Sequence[str], *,
+                    now: datetime, deadline: timedelta = timedelta(minutes=6)
+                    ) -> PackageReleasesReport
+```
+
+1. Los proyectos se recorren empezando en un desplazamiento que rota por día (ordinal del día UTC módulo la
+   cantidad), así, si el `deadline` corta seguido, no queda siempre la misma cola sin consultar.
+2. Para cada proyecto, `releases_feed`. Un `SourceError` o `MalformedResponse` se anota para ese proyecto y se sigue.
+3. Versiones nuevas = las del feed que el store no tiene.
+4. **A consultar** = (ítems del feed ∪ filas del store de ese proyecto) con `in_window(uploaded_at, end=today)`. Para
+   cada una, `version_status`. Si falla, la versión nueva entra con `status` nulo, la conocida no se toca y suma a
+   `status_failed`. Una versión guardada que ya no está en el feed y da 404 queda `removed`.
+5. Dos `append`: las filas de proyectos sin filas previas, con `acquisition="backfill"`; el resto, `observed`.
+6. **Estado:** `failed` si fallaron todos o si un `append` falló; `partial` si `fallidas * 20 > total` (más del 5 %),
+   si `status_failed * 20 > consultadas`, o si se pasó el `deadline` (lo que falta se anota como `skipped`); si no,
+   `ok`. Lo escrito queda en los tres casos: son datos válidos.
+7. `store.record_package_releases_run(report)` en `data/runs/releases/`. Igual que `runs/reference/`, en su propio
+   directorio: `Store.runs()` no lo lee (test: `store.runs() == ()` después de registrar).
+8. Una excepción inesperada se registra como `internal_error` y **se relanza**, como en pipeline.py:305-312.
+
+- **En `_ingest` (cli.py:135-143), con despacho explícito:** sin `--only`, ClickPy → referencia → releases;
+  `--only reference` corre solo la referencia y `--only releases` solo releases (cambia también el help, cli.py:554).
+  Con `--project` (subconjunto de desarrollo) releases no corre, como la referencia. Releases corre en un `finally`:
+  si ClickPy o la referencia fallan, o la referencia relanza un error inesperado (pipeline.py:314), releases corre
+  igual, y el error se relanza después. El código de salida es el `max` de los tres.
+- **Frescura:** `RELEASES_STALE_AFTER = timedelta(days=3)`. Cuentan como buenas las corridas `ok` y `partial` (una
+  `partial` trajo datos; si se repite, el `::warning` diario lo muestra). Si la última buena tiene **más de 3 días**,
+  `ingest` sale con 1 y lo explica; sin ninguna, se cuenta desde el primer intento (como `stale_sources`). Una corrida
+  `partial` o `failed` aislada deja `::warning`. El paso `ingest` ya tiene `continue-on-error` (update.yml:57) y el job
+  `report` se pone en rojo.
+- **Tiempo:** el paso `ingest` no tiene `timeout-minutes` propio; el job tiene 45 min (update.yml:34), y los lunes
+  estrellas (30) + Descubrir (5) dejan poco margen. El `deadline` baja a **6 minutos** (la corrida medida es de unos
+  2,5) y el job sube a **55 minutos**. Es el único cambio en `update.yml`. Un test en `tests/test_workflows.py` fija
+  que la suma de los `timeout-minutes` de los pasos más el `deadline` y 10 minutos de margen no pasa la del job.
+
+### Clasificación y vista: `releases.py` (puro)
+
+```python
+def clean_version(text: str) -> str | None
+def kind(version: str, earlier: Iterable[str], *, calver: bool) -> Kind   # "major" | "minor" | "patch" | "date" | "unknown"
+def in_window(uploaded_at: datetime, *, end: date, days: int = 7) -> bool
+def recent(rows: Iterable[PackageRelease], *, end: date) -> tuple[PackageRelease, ...]
+def latest(rows: Iterable[PackageRelease]) -> tuple[PackageRelease | None, PackageRelease | None]   # (estable, pre-release)
+```
+
+- **`kind`:** `packaging.version.Version` (ya es dependencia transitiva, 26.3 en `uv.lock`; se declara explícita).
+  Versión ilegible → `unknown`. `calver` o primer número ≥ 2000 → `date`. Si no, la estable (ni pre, ni dev, ni
+  retirada, ni borrada) más alta
+  **menor** que ella entre `earlier`: cambia `major` → mayor; `minor` → menor; si no, parche. Sin anterior →
+  `unknown`. Una post-release (`1.2.3.post1`) cuenta como parche.
+- **Estable:** ni `is_prerelease` ni `is_devrelease`. Una versión legacy (no PEP 440) no es estable ni pre-release:
+  no entra a la lista ni a la ficha.
+- **`in_window`:** `end - 6 <= uploaded_at.date() <= end` (fechas UTC). La misma función decide qué se vuelve a
+  consultar en la ingesta y qué se muestra.
+- **`recent`:** estables, ni retiradas ni borradas (nulo cuenta como disponible), con `in_window(..., end=end)`,
+  ordenadas por fecha descendente y después por proyecto. `latest` también excluye retiradas y borradas.
+- **Dos fechas:** `window_end` sale de los datos (la fecha de la última corrida buena de releases), así el build es
+  reproducible, como `as_of`; `today` es el reloj del build (`_build(args, now().date())`, cli.py:625), como Descubrir, y solo
+  sirve para la antigüedad.
+- **Vista (`metrics.recent_releases_view(rows, *, catalog, downloads_30d, window_end, today)`)**: `RecentReleases`
+  (pydantic, frozen) con `since`, `until`, `age_days`, `stale` (más de 3 días), filas agrupadas por día, el top 5 de
+  la portada y, por proyecto, `latest`. La URL de PyPI se arma en la vista con `quote(..., safe='')`, como
+  `DiscoverRow.url`; la plantilla no arma URLs. Las descargas de 30 días salen de la misma serie que la ficha.
+  Depende de las filas, el catálogo y las descargas; no del store. Con `--project`, `catalog` es `None`
+  (cli.py:315): `build` saltea la vista. El sitemap la suma solo (render.py:316).
+
+### Catálogo
+
+- Campo opcional `versioning: calver` en `libraries.yaml`. `Catalog.load` acepta solo ese valor. Lista inicial,
+  verificada contra los historiales: las librerías con primer número < 2000 que versionan por año (por ejemplo, pip
+  `25.x`, `black`, `attrs`); las de primer número ≥ 2000 (certifi, pytz, tzdata…) ya las cubre la regla. La lista se
+  arma en la implementación con un script que marca candidatas (saltos de primer número que coinciden con el año) y
+  se revisa a mano.
+
+### Módulos
+
+| Módulo | Cambio |
+|---|---|
+| `sources/pypi.py` | `releases_feed`, `version_status`, `ProjectNotFound`, lectura con tope por stream, rechazo de `DOCTYPE`, User-Agent |
+| `releases.py` (nuevo, puro) | `clean_version`, `kind`, `in_window`, `recent`, `latest` |
+| `models.py` | `FeedEntry`, `VersionStatus`, `PackageRelease`, `PackageReleaseBatch`, `PackageReleasesReport`, `RecentReleases`. Los `ReleaseRow`/`ReleasesView` de CPython no cambian |
+| `store.py` | `_Snapshot` `releases` con lectura por expresión (`epoch_us`); `package_releases()`, `package_release_projects()`, `record_package_releases_run()`, `package_releases_runs()` |
+| `pipeline.py` | `ingest_releases`, `RELEASES_STALE_AFTER`, `stale_releases()` |
+| `catalog.py` | `versioning: calver` |
+| `metrics.py` | `recent_releases_view(...) -> RecentReleases` (`releases_view` de CPython no cambia) |
+| `cli.py` | despacho explícito en `_ingest`, `_ingest_releases` en `finally`, `--only releases`; `build` arma la vista si hay alguna corrida y hay catálogo |
+| `.github/workflows/update.yml` | `timeout-minutes` del job: 45 → 55 |
+| `site/` | `releases.html`, bloque en `index.html`, línea en `library.html`, `i18n.py`, `methodology.py`; enlaces con la regla del PR #23 |
+| `docs/prd.md` | Suma la fuente (RSS y JSON de PyPI) y la atribución |
+
+### Tests (seams)
+
+- **Adaptador** (`httpx.MockTransport`, fixtures recortados de respuestas reales del 2026-12-10, con
+  `<author>` reemplazado por `user@example.com` y sin README):
+  - feed de 3 ítems → 3 entradas con fecha UTC (`-0000` y `GMT`); el `<author>` del fixture **no** aparece en ningún
+    valor devuelto; versión repetida en el feed → una sola entrada;
+  - 404 → `ProjectNotFound`; 500 → `SourceError`; XML roto, ítem sin `<title>` o `pubDate` ilegible →
+    `MalformedResponse`;
+  - `DOCTYPE`, "billion laughs" y entidad externa → `MalformedResponse` en menos de 1 s;
+    `pyexpat.version_info >= (2, 4, 1)`;
+  - tope por stream: un `MockTransport` con un generador que falla si se lee más allá del tope; feed > 1 MB y JSON
+    > 5 MB → `MalformedResponse`;
+  - `version_status` con `yanked: true`, `false`, `"true"` (string → `MalformedResponse`) y 404 → `removed`;
+  - nombres y versiones con caracteres raros salen con `quote` en la URL; el User-Agent es el esperado.
+- **`releases.py`** (unitarios y Hypothesis):
+  - mayor, menor, parche, post-release, retroporte (1.2.9 después de 2.0 → parche), CalVer por regla y por catálogo,
+    ilegible, sin anterior → `unknown`; una retirada o borrada no sirve como anterior;
+  - `in_window` en los bordes: 23:59:59 UTC del día `end - 7` (afuera) y 00:00:00 de `end - 6` (adentro);
+  - propiedad: `kind` nunca da `major` si el primer número no cambió; `recent` nunca devuelve pre-releases,
+    retiradas ni fechas fuera de la ventana, y no depende del orden de entrada;
+  - `clean_version` rechaza `<script>`, espacios, `..`, `.1`, 65 caracteres y U+202E.
+- **`ingest_releases`:** primera corrida → `backfill` y consulta solo las de la ventana; segunda sin cambios → no
+  escribe; una versión que pasa a retirada → una fila nueva con el `uploaded_at` guardado; **una versión guardada que
+  falta en el feed y da 404 → `removed`, y no sale ni en la lista ni en la ficha**; una conocida fuera de la ventana no
+  se reenvía; una librería nueva en el catálogo → sus filas como `backfill` aunque el store ya tenga otras; 25 de 500
+  fallidas → `ok`, 26 → `partial`; consultas de estado fallidas por encima del 5 % → `partial`; todas → `failed`;
+  `deadline` vencido → `partial` con `skipped`, y al día siguiente la rotación empieza en otro proyecto; excepción
+  inesperada registrada y relanzada; después de registrar, `store.runs() == ()`.
+- **CLI:** sin `--only` corre las tres; `--only reference` no consulta PyPI y `--only releases` no consulta ClickPy ni
+  la referencia; releases corre aunque ClickPy falle o la referencia relance (y el error sale después); no corre con
+  `--project`; frescura con `now` inyectado: 3 días → 0, 3 días y 1 segundo → 1; `partial` cuenta como buena; sin
+  ninguna buena, desde el primer intento.
+- **Store:** esquema fijo de `releases` (columnas, orden y tipos) en el test de esquemas de 8a; **ninguna columna con
+  `author`, `email`, `maintainer` o `description`**; ida y vuelta de `uploaded_at` con
+  `TZ=America/Argentina/Buenos_Aires`: igualdad y `.date()` iguales a los de UTC.
+- **Workflow:** el job tiene 55 min y la suma de pasos con tope + `deadline` + 10 min de margen no lo supera.
+- **Vista:** `window_end` de los datos y `today` del reloj: con datos de hace 4 días, `stale` es verdadero; el build
+  con los mismos datos y otro reloj da la misma lista.
+- **Sitio:** snapshots de `/releases/`, la portada y una ficha en EN/ES; una versión con `<b>` (inyectada en la vista,
+  saltando `clean_version`) sale escapada; enlaces a PyPI con `target="_blank"` y `rel="noopener noreferrer"`; sin
+  corrida no hay bloque ni página; con 3 días de atraso, aviso y bloque oculto. Chrome sin violaciones de CSP en claro y
+  oscuro, con control positivo.
+- **Mutaciones:** umbral del 5 % (proyectos y consultas de estado), frescura de 3 días, `in_window` compartida, regla
+  CalVer, "retirada no es anterior", reenvío de conocidas fuera de la ventana, `backfill` por proyecto, 404 →
+  `removed`, tope de bytes, rechazo de `DOCTYPE`, descarte de `<author>`.
+
+### Riesgos de 8c
+
+- **Retirada o borrada fuera de la ventana:** si una versión se retira o se borra después de sus 7 días, la ficha
+  puede seguir mostrándola como "Última versión". Pasó 1 vez en 30 días, y dentro de la ventana. Se dice en la
+  metodología.
+- **El formato del RSS no está versionado:** si PyPI lo cambia, la corrida falla entera (`MalformedResponse` en todas)
+  y a los 3 días se pone en rojo. La alternativa (Index API con ETag) queda medida.
+- **Tope de 40 ítems:** una librería con más de 40 versiones en 7 días perdería algunas. Hoy el máximo es 15
+  (litellm).
+- **Clasificación con historial corto:** con 40 versiones, en una librería con muchas pre-releases la estable anterior
+  puede no estar guardada; sale "—", no un tipo equivocado.
+- **CalVer sin marcar:** una librería con versionado por fecha y primer número < 2000 que no está en la lista sale
+  "mayor" una vez por año. Se corrige con una línea en `libraries.yaml`.
+- **Carga a PyPI:** unos 700 pedidos por día, en serie, de 2 a 3 minutos, con User-Agent identificable y contenido
+  cacheado por su CDN. Está dentro de lo que la documentación pide.
+- **Descartadas en la revisión:** un paso propio en `update.yml` para releases (resolvía el tiempo, pero contradice la
+  decisión 2 y suma un paso al test del workflow) y guardar una fila completa por consulta y día (más simple de
+  razonar, pero unas 200 filas de revisión por día sin cambios reales).
 
 ## Etapas candidatas después de la 8
 

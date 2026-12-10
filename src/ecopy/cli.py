@@ -10,7 +10,7 @@ import sys
 import time
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib.metadata import version
@@ -32,6 +32,7 @@ from ecopy.metrics import (
     discover_view,
     library_rows,
     library_view,
+    recent_releases_view,
     releases_view,
     site_status,
     stars_view,
@@ -45,17 +46,22 @@ from ecopy.models import (
     DiscoverView,
     Problem,
     PythonView,
+    RecentReleases,
     StarsView,
     YearView,
 )
 from ecopy.pipeline import (
     REFERENCE_STALE_AFTER,
+    RELEASES_STALE_AFTER,
     REOBSERVE_DAYS,
     ingest,
     ingest_discover,
     ingest_reference,
+    ingest_releases,
     ingest_stars,
     last_good,
+    last_good_releases,
+    stale_releases,
     stale_sources,
     validate_store,
 )
@@ -133,14 +139,25 @@ def _print_problems(problems: Sequence[Problem]) -> None:
 
 
 def _ingest(args: argparse.Namespace, http: httpx.Client | None, now: datetime) -> int:
-    """ClickPy y después, siempre, las fuentes de referencia. Con `--project` (un subconjunto,
-    para desarrollo) la referencia no corre; con `--only reference` corre sola."""
-    code = 0
-    if args.only != "reference":
-        code = _ingest_downloads(args, http, now)
+    """ClickPy, las fuentes de referencia y las versiones recientes, cada una por su lado.
+
+    Con `--only` corre solo esa. Con `--project` (un subconjunto, para desarrollo) corre solo
+    ClickPy. Releases corre aunque las otras fallen o relancen un error, que sale después; el
+    código de salida es el peor de los tres.
+    """
     if args.project:
-        return code
-    return max(code, _ingest_reference(args, http, now))
+        return 0 if args.only else _ingest_downloads(args, http, now)
+    if args.only == "reference":
+        return _ingest_reference(args, http, now)
+    if args.only == "releases":
+        return _ingest_releases(args, http, now)
+    codes = []
+    try:
+        codes.append(_ingest_downloads(args, http, now))
+        codes.append(_ingest_reference(args, http, now))
+    finally:
+        codes.append(_ingest_releases(args, http, now))
+    return max(codes)
 
 
 def _ingest_downloads(args: argparse.Namespace, http: httpx.Client | None, now: datetime) -> int:
@@ -184,6 +201,32 @@ def _ingest_reference(args: argparse.Namespace, http: httpx.Client | None, now: 
         print(
             f"ecopy: sin captura buena hace más de {days} días: {', '.join(stale)}", file=sys.stderr
         )
+        return 1
+    return 0
+
+
+def _ingest_releases(args: argparse.Namespace, http: httpx.Client | None, now: datetime) -> int:
+    """Una corrida `partial` o `failed` es un aviso; más de `RELEASES_STALE_AFTER` sin una
+    buena hace fallar el paso (en Actions sigue y pone en rojo el job `report`)."""
+    store = Store(args.data)
+    with _client(http, REFERENCE_TIMEOUT) as client:
+        report = ingest_releases(PyPI(client), store, Catalog.load(args.catalog).projects, now=now)
+    print(
+        f"releases: {report.projects} librerías, {report.new_versions} versiones nuevas, "
+        f"{report.yanked} retiradas, {report.removed} borradas, {report.requests} pedidos"
+    )
+    _print_problems(report.problems)
+    for project, code in report.failed:
+        print(f"ecopy: [{code}] releases {project}", file=sys.stderr)
+    if report.status != "ok" and os.environ.get("GITHUB_ACTIONS") == "true":
+        print(
+            f"::warning title=Releases::corrida {report.status}: {len(report.failed)} librerías "
+            f"fallidas, {len(report.skipped)} sin consultar, {report.status_failed} estados "
+            "sin revisar"
+        )
+    if stale_releases(store.package_releases_runs(), now=now):
+        days = RELEASES_STALE_AFTER.days
+        print(f"ecopy: releases sin una corrida buena hace más de {days} días", file=sys.stderr)
         return 1
     return 0
 
@@ -286,8 +329,39 @@ def _discover_view(store: Store, catalog: Catalog, today: date) -> DiscoverView 
     )
 
 
+_DOWNLOADS_DAYS = 30
+
+
+def _recent_releases(
+    store: Store, catalog: Catalog, series: dict, as_of: date, today: date
+) -> RecentReleases | None:
+    """La ventana sale de la última corrida buena (build reproducible) y la antigüedad, del
+    reloj; sin ninguna corrida buena no hay página, bloque ni línea en la ficha."""
+    good = last_good_releases(store.package_releases_runs())
+    if good is None:
+        return None
+    since = as_of - timedelta(days=_DOWNLOADS_DAYS - 1)
+    downloads = {
+        project: sum(n for day, n in days.items() if since <= day <= as_of)
+        for project, days in series.items()
+    }
+    return recent_releases_view(
+        store.package_releases().values(),
+        catalog=catalog,
+        downloads_30d=downloads,
+        window_end=good.astimezone(UTC).date(),
+        today=today,
+    )
+
+
 def _browse(
-    pages, years, catalog: Catalog, as_of: date, python: PythonView, found: DiscoverView | None
+    pages,
+    years,
+    catalog: Catalog,
+    as_of: date,
+    python: PythonView,
+    found: DiscoverView | None,
+    recent: RecentReleases | None,
 ) -> BrowseView:
     rows = library_rows(pages)
     return BrowseView(
@@ -297,6 +371,7 @@ def _browse(
         tags=catalog.tags(),
         python=python,
         discover=found,
+        recent=recent,
     )
 
 
@@ -337,6 +412,7 @@ def _build(args: argparse.Namespace, today: date) -> int:
             as_of,
             _python(store, catalog, today),
             _discover_view(store, catalog, today),
+            _recent_releases(store, catalog, series, as_of, today),
         )
         if catalog
         else None
@@ -545,13 +621,18 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--catalog", type=Path, default=Path("catalog"))
         command.add_argument("--data", type=Path, default=Path("data"))
 
-    ingest_command = commands.add_parser("ingest", help="trae datos de ClickPy al store")
+    ingest_command = commands.add_parser(
+        "ingest", help="trae descargas (ClickPy), PEPs y ciclos, y versiones recientes (PyPI)"
+    )
     data_options(ingest_command)
     ingest_command.add_argument("--reobserve-days", type=int, default=REOBSERVE_DAYS)
     ingest_command.add_argument(
         "--only",
-        choices=["reference"],
-        help="solo PEPs y ciclos de Python, sin ClickPy ni registro de corrida del sitio",
+        choices=["reference", "releases"],
+        help=(
+            "reference: solo PEPs y ciclos de Python; releases: solo versiones recientes de "
+            "PyPI. Sin ClickPy ni registro de corrida del sitio"
+        ),
     )
 
     data_options(commands.add_parser("validate", help="revisa los últimos días guardados"))

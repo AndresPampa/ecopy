@@ -1,7 +1,9 @@
 # Catálogo curado de ecopy. Borrador redactado por el agente (2026-11-09), para revisar por excepción.
 # Cada entrada: `project` (nombre en PyPI), `category` (slug de taxonomy.yaml) y, opcionales, `tags`,
-# y `renamed_from` (enlaza, nunca suma). El repo de GitHub va en `repos.yaml`. La categoría `other`
-# agrupa lo que no entra con claridad en otra.
+# `renamed_from` (enlaza, nunca suma) y `versioning: calver` (versiona por año con primer número
+# menor que 2000; lista del 2026-12-10: el primer número coincide con el año de subida en el RSS de
+# PyPI). El repo de GitHub va en `repos.yaml`. La categoría `other` agrupa lo que no entra con
+# claridad en otra.
 - {project: absl-py, category: other}
 - {project: acme, category: cloud-devops}
 - project: aiobotocore
@@ -9,6 +11,7 @@
   tags: [async, aws]
 - project: aiofiles
   category: other
+  versioning: calver
   tags: [async]
 - project: aiohappyeyeballs
   category: foundations
@@ -41,6 +44,7 @@
 - {project: argcomplete, category: cli}
 - project: argon2-cffi
   category: security
+  versioning: calver
   tags: [typed]
 - {project: argparse, category: foundations}
 - {project: arrow, category: other}
@@ -57,6 +61,7 @@
 - {project: atomicwrites, category: foundations}
 - project: attrs
   category: foundations
+  versioning: calver
   tags: [typed]
 - {project: authlib, category: security}
 - {project: av, category: audio-video}
@@ -89,7 +94,7 @@
 - {project: bcrypt, category: security}
 - {project: beautifulsoup4, category: scraping}
 - {project: biopython, category: scientific}
-- {project: black, category: dev-tools}
+- {project: black, category: dev-tools, versioning: calver}
 - {project: bleach, category: foundations}
 - {project: bokeh, category: visualization}
 - project: boto
@@ -109,6 +114,7 @@
 - {project: catboost, category: machine-learning}
 - project: cattrs
   category: serialization
+  versioning: calver
   tags: [typed]
 - {project: celery, category: messaging}
 - {project: certbot-dns-cloudflare, category: cloud-devops}
@@ -183,6 +189,7 @@
   tags: [django]
 - project: django-filter
   category: web
+  versioning: calver
   tags: [django]
 - {project: docker, category: cloud-devops, renamed_from: docker-py}
 - {project: docker-py, category: cloud-devops}
@@ -242,7 +249,7 @@
 - {project: gensim, category: nlp}
 - {project: geopandas, category: geospatial}
 - {project: geopy, category: geospatial}
-- {project: gevent, category: web}
+- {project: gevent, category: web, versioning: calver}
 - project: gitpython
   category: dev-tools
   tags: [typed]
@@ -411,6 +418,7 @@
 - {project: mypy-extensions, category: dev-tools}
 - project: mysql-connector-python
   category: databases
+  versioning: calver
   tags: [typed]
 - project: narwhals
   category: data-science
@@ -469,6 +477,7 @@
 - {project: ortools, category: optimization}
 - project: packaging
   category: foundations
+  versioning: calver
   tags: [typed]
 - {project: panda3d, category: games}
 - project: pandas
@@ -503,6 +512,7 @@
 - {project: pingouin, category: statistics}
 - project: pip
   category: dev-tools
+  versioning: calver
   tags: [packaging]
 - project: pipenv
   category: dev-tools
@@ -556,7 +566,7 @@
   category: dev-tools
   tags: [linter]
   renamed_from: pep8
-- {project: pycountry, category: i18n}
+- {project: pycountry, category: i18n, versioning: calver}
 - {project: pycparser, category: foundations}
 - {project: pycrypto, category: security}
 - project: pycryptodome
@@ -590,7 +600,7 @@
 - {project: pymysql, category: databases}
 - {project: pynacl, category: security}
 - {project: pyodbc, category: databases}
-- {project: pyopenssl, category: security}
+- {project: pyopenssl, category: security, versioning: calver}
 - project: pyparsing
   category: foundations
   tags: [typed]
@@ -694,6 +704,7 @@
   tags: [aws]
 - project: sanic
   category: web
+  versioning: calver
   tags: [async]
 - {project: scalene, category: observability}
 - {project: scikit-learn, category: machine-learning}
@@ -744,6 +755,7 @@
 - {project: streamlit, category: dashboards}
 - project: structlog
   category: observability
+  versioning: calver
   tags: [typed]
 - {project: sympy, category: optimization}
 - {project: tabulate, category: cli}

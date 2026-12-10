@@ -3,6 +3,7 @@
 # 1.000 consultas por hora del GITHUB_TOKEN.
 # Descubrir corre todos los días pero busca solo si su última búsqueda buena tiene 7 días o más
 # (2 a 5 consultas del cupo de búsqueda, que es aparte del de `core`).
+# `ingest` también trae las versiones recientes de PyPI (RSS y JSON por versión, unos 3 min).
 name: update
 
 on:
@@ -31,7 +32,8 @@ jobs:
     # Un `workflow_dispatch` desde otra rama no publica: ni datos en `main` ni deploy.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Estrellas (30) + Descubrir (5) + releases dentro de `ingest` (6) + 10 de margen.
+    timeout-minutes: 55
     permissions:
       contents: write
     outputs:

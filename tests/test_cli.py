@@ -33,7 +33,7 @@ NOW = datetime(2024, 2, 1, 1, 0, tzinfo=UTC)
 TAG = re.compile(r"/\* ecopy:(\w+) \*/")
 FIXTURES = Path(__file__).parent / "fixtures"
 
-REFERENCE_HOSTS = {"peps.python.org", "endoflife.date"}
+REFERENCE_HOSTS = {"peps.python.org", "endoflife.date", "pypi.org"}
 
 
 def reference_payloads() -> dict[str, dict]:
@@ -52,9 +52,19 @@ def reference_payloads() -> dict[str, dict]:
 
 
 def reference_response(request: httpx.Request, down: bool = False) -> httpx.Response:
+    if request.url.host == "pypi.org":
+        return pypi_response(request)
     if down:
         return httpx.Response(503)
     return httpx.Response(200, json=reference_payloads()[request.url.host])
+
+
+EMPTY_FEED = b'<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>'
+
+
+def pypi_response(request: httpx.Request) -> httpx.Response:
+    """Versiones recientes (8c): un feed vacío para cualquier librería."""
+    return httpx.Response(200, content=EMPTY_FEED)
 
 
 def test_version_command_reports_package_name_and_version():

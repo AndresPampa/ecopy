@@ -197,6 +197,38 @@ class PythonCycleBatch:
     rows: tuple[PythonCycle, ...]
 
 
+@dataclass(frozen=True)
+class FeedEntry:
+    """Un ítem del RSS de versiones de PyPI. Del ítem se leen solo título y fecha: el feed trae
+    también el email del autor, que nunca se guarda."""
+
+    version: str
+    uploaded_at: datetime
+    """UTC."""
+
+
+VersionStatus = Literal["available", "yanked", "removed"]
+"""`removed`: PyPI responde 404, la versión se borró."""
+
+
+@dataclass(frozen=True)
+class PackageRelease:
+    """Una versión de una librería del catálogo según PyPI (Etapa 8c)."""
+
+    project: str
+    version: str
+    uploaded_at: datetime
+    """UTC, del `pubDate` del feed la primera vez que se vio."""
+    status: VersionStatus | None
+    """None: nunca se consultó (fuera de la ventana en la primera captura, o la consulta falló)."""
+
+
+@dataclass(frozen=True)
+class PackageReleaseBatch:
+    source: Literal["pypi"]
+    rows: tuple[PackageRelease, ...]
+
+
 Batch = (
     DownloadBatch
     | PypiTotalsBatch
@@ -206,6 +238,7 @@ Batch = (
     | PepBatch
     | PythonCycleBatch
     | DiscoverStarsBatch
+    | PackageReleaseBatch
 )
 
 
@@ -275,6 +308,32 @@ class DiscoverReport:
     dropped: Mapping[str, int]
     chosen: int
     new_rows: int
+    problems: tuple[Problem, ...]
+
+
+@dataclass(frozen=True)
+class PackageReleasesReport:
+    """Corrida de versiones recientes (8c). Solo nombres de librerías del catálogo y conteos:
+    nunca el texto de una respuesta de PyPI."""
+
+    id: str
+    captured_at: datetime
+    status: Literal["ok", "partial", "failed"]
+    projects: int
+    """Librerías consultadas (sin contar las `skipped`)."""
+    failed: tuple[tuple[str, str], ...]
+    """(librería, código): `not_found`, `source_error` o `malformed`."""
+    skipped: tuple[str, ...]
+    """Sin consultar porque venció el `deadline`."""
+    status_checked: int
+    status_failed: int
+    new_versions: int
+    yanked: int
+    removed: int
+    """Versiones que pasaron a retiradas o borradas en esta corrida."""
+    invalid_versions: int
+    requests: int
+    seconds: float
     problems: tuple[Problem, ...]
 
 
@@ -610,6 +669,53 @@ class DiscoverView(BaseModel):
         return self.rows[:5]
 
 
+class ReleaseItem(BaseModel):
+    """Una versión de /releases/, la portada o la ficha. La URL de PyPI ya viene armada."""
+
+    model_config = ConfigDict(frozen=True)
+
+    project: str
+    version: str
+    uploaded_on: date
+    """Día UTC."""
+    kind: Literal["major", "minor", "patch", "date", "unknown"]
+    category: str
+    url: str
+
+
+class ReleaseDay(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    day: date
+    rows: tuple[ReleaseItem, ...]
+
+
+class LatestRelease(BaseModel):
+    """Lo que dice la ficha: la estable más alta y, si es más nueva, la pre-release."""
+
+    model_config = ConfigDict(frozen=True)
+
+    stable: ReleaseItem | None
+    pre: ReleaseItem | None
+
+
+class RecentReleases(BaseModel):
+    """Versiones estables de los últimos 7 días según PyPI (Etapa 8c)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    since: date
+    until: date
+    """Fecha de la última corrida buena: el build es reproducible con los mismos datos."""
+    age_days: int
+    """Del reloj del build contra `until`."""
+    stale: bool
+    """Más de 3 días: la portada oculta el bloque y /releases/ lo avisa."""
+    days: tuple[ReleaseDay, ...]
+    top: tuple[ReleaseItem, ...]
+    latest: Mapping[str, LatestRelease]
+
+
 class BrowseView(BaseModel):
     """Lo que necesitan el catálogo, los dominios, el comparador y los releases."""
 
@@ -620,6 +726,7 @@ class BrowseView(BaseModel):
     releases: ReleasesView
     python: PythonView | None = None
     discover: DiscoverView | None = None
+    recent: RecentReleases | None = None
     tags: tuple[str, ...]
 
 

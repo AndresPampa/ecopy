@@ -240,6 +240,9 @@ def _write_browse(write, browse: BrowseView, common: dict) -> None:
     )
     if browse.discover is not None:
         write("discover/", "discover.html", "discover", discover=browse.discover, **common)
+    if browse.recent is not None:
+        # Sin entrada en la navegación (decisión de 8c): se llega desde la portada y el sitemap.
+        write("releases/", "releases.html", "", recent=browse.recent, **common)
     for domain in browse.domains:
         rows = sorted(
             (r for c in domain.categories for r in c.rows),
@@ -307,6 +310,7 @@ def render_site(
     if browse is not None:
         _write_compare_data(pages, out)
     trends = {row.project: row.trend for row in browse.rows} if browse else {}
+    latest = browse.recent.latest if browse and browse.recent else {}
 
     listed: list[str] = []
 
@@ -351,6 +355,7 @@ def render_site(
                 note=_in_progress_note(view, texts, lang),
                 share=share_chart(view, texts),
                 stars=stars_chart(view.stars, texts) if view.stars else None,
+                release=latest.get(view.project),
                 **common,
             )
         for view in years:

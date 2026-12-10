@@ -27,6 +27,12 @@
 {%- if view.renamed_to %}<span>{{ t.renamed_to }}: <a href="/{{ lang }}/library/{{ view.renamed_to|slug }}/">{{ view.renamed_to }}</a></span>{% endif %}
 </p>
 {%- endif %}
+{%- if release and release.stable %}
+<div class="latest-release"><span>{{ t.release_latest }}:</span> <a href="{{ release.stable.url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab" translate="no">{{ release.stable.version }}</a> · {{ release.stable.uploaded_on|day(lang) }}{% if release.stable.kind != "unknown" %} · {{ m.release_kind(release.stable.kind) }}{% endif %}</div>
+{%- endif %}
+{%- if release and release.pre %}
+<details class="prerelease"><summary>{{ t.release_pre }}</summary><p><a href="{{ release.pre.url }}" rel="noopener noreferrer" target="_blank" aria-describedby="new-tab" translate="no">{{ release.pre.version }}</a> · {{ release.pre.uploaded_on|day(lang) }}</p></details>
+{%- endif %}
 {%- if view.guide %}
 <section class="guide">
 <h2>{{ t.guide_title }}</h2>

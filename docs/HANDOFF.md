@@ -1,13 +1,24 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-10 · branch: `main` → `guias-ronda-3` (ronda 3 de guías implementada, sin commit).
+> Last updated: 2026-12-10 · branch: `main` (8c diseñada, aprobada e implementada, sin commit; va en `etapa-8c-releases`).
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
 - **Links externos en pestaña nueva mergeados** (PR #23, `c50f2dd`, 2026-12-09). Producción todavía sin el cambio el
   2026-12-09: la última corrida de `update` (`3805e3f`) es anterior al merge; sale con la próxima corrida diaria.
-- **Ronda 3 de guías implementada, sin commit** (2026-12-10): 40 guías nuevas en `catalog/library_guides.yaml` (141 en
+- **Etapa 8c implementada, sin commit** (2026-12-10; diseño aprobado por el usuario el mismo día): sección 8c de
+  `docs/design/etapa-8-fuente-de-informacion.md` (decisiones, revisión de `design-reviewer` y "Implementación").
+  `sources/pypi.py` (`releases_feed`, `version_status`, `ProjectNotFound`, tope por stream, rechazo de `DOCTYPE`,
+  User-Agent), `releases.py` (puro: `clean_version`, `kind`, `in_window`, `recent`, `latest`), `_Snapshot` `releases`
+  con lectura `epoch_us` en `store.py`, `pipeline.ingest_releases` + `stale_releases`, `--only releases` y despacho
+  explícito en `cli._ingest` (releases en un `finally`), `metrics.recent_releases_view`, `/releases/`, bloque en la
+  portada y "Última versión" en la ficha, metodología EN/ES, PRD, `versioning: calver` en 14 librerías y
+  `update.yml` con el job a 55 min. 908 tests, ruff limpio, 26 de 26 mutaciones en rojo con el árbol restaurado,
+  Chrome sin violaciones de CSP (16 combinaciones + control positivo con 2). Corrida real sobre una copia de `data/`:
+  500 librerías, 717 pedidos, 46 s, 17.859 versiones, 188 KB. **`data/` real no tiene corrida de releases**: la
+  primera la hace la corrida diaria después del merge (o `uv run ecopy ingest --only releases` a mano).
+- **Ronda 3 de guías mergeada** (PR #24, `7913073`, 2026-12-10): 40 guías nuevas en `catalog/library_guides.yaml` (141 en
   total, al menos dos por categoría) y `THIRD_ROUND` en `tests/test_catalog.py` (40, todas con guía, una por categoría,
   ninguna de `FIRST_BATCH`/`SECOND_ROUND`). Ranking recalculado: igual al del 2026-12-09. 40 de 40 ejemplos corridos
   aislados (detalle en `build/guias-ronda-3-pr.md`), 40 enlaces con 200, 761 tests, CSP limpia en Chrome. Producción
@@ -120,19 +131,21 @@
   `brainstorming.md`, `categorias.md`, `build/`).
 
 ## Next Steps
-- **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) guías, ronda 3 → 3) diseño de 8c.
-- [ ] **Usuario: commitear la ronda 3 de guías** (rama `guias-ronda-3`, sin commit) con
-      `build/guias-ronda-3-commit.txt` y abrir el PR con `build/guias-ronda-3-pr.md`. El commit incluye también las
-      notas de cierre de la sesión del 2026-12-09 en README/ROADMAP/HANDOFF.
-- [ ] **Diseño de la Etapa 8c (siguiente tarea):** releases recientes del catálogo con la API JSON de PyPI; alcance y
-      cadencia con `grill-me`, revisión con `design-reviewer`, en `docs/design/etapa-8-fuente-de-informacion.md`.
+- **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
+  (implementada el 2026-12-10, falta el PR). Siguiente: guías, ronda 4.
+- [ ] **Usuario: rama `etapa-8c-releases` + un commit + PR** con los textos de `build/etapa-8c-commit.txt` y
+      `build/etapa-8c-pr.md` (comandos al final de la sesión del 2026-12-10).
+- [ ] **Después del merge, verificar 8c en producción:** `data/runs/releases/<id>.json` con `ok`, `/es/releases/` con la
+      ventana de 7 días, el bloque "Releases recientes" en la portada y "Última versión" en una ficha (p. ej.
+      `/es/library/pip/`, "por fecha"). La primera corrida es `backfill` (unas 18.000 filas).
 - [ ] **Guías, ronda 4 (después de 8c o cuando se pida):** la siguiente sin guía de cada categoría con la consulta del
       Session Log del 2026-12-02 (script de referencia: DuckDB sobre `downloads_daily/year=2026`, columna `downloads`,
       la captura más reciente por (paquete, día)). Seguir por rondas hasta 10 por categoría y luego hasta el 80 % del
       catálogo (400 de 500). Las 31 guías del PR #17 no tienen lista en los tests: una ronda que repita una de ellas
       no la detecta `THIRD_ROUND` (mutación `pip→mypy` sobrevive).
-- [ ] **Verificar en producción los links externos** después de la próxima corrida diaria: en `/es/library/requests/`
-      el link de documentación tiene `target="_blank"` y la página tiene `<span id="new-tab" hidden>`.
+- [ ] **Verificar en producción los links externos y la ronda 3** después de la próxima corrida diaria (la del
+      2026-12-10 todavía no había arrancado a las 18:55 UTC): en `/es/library/requests/` el link de documentación tiene
+      `target="_blank"` y la página `<span id="new-tab" hidden>`; `/es/library/urllib3/` tiene "Para qué sirve".
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-11 (7 días desde la del 2026-12-04); revisar que el registro salga ok.
@@ -141,7 +154,6 @@
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
-- [ ] **Etapa 8c (releases recientes del catálogo):** diseño y cadencia.
 - [ ] **Octubre de 2027 (salida de 3.16): revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.**
       Criterios en `docs/design/etapa-8-fuente-de-informacion.md` ("YAML contra endoflife.date"). Hasta entonces,
       el YAML manda.
@@ -333,6 +345,14 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Un test de seguridad de XML que pasa sin la defensa** (2026-12-10): "billion laughs", entidad externa y un
+  `<!DOCTYPE>` antes de `<?xml` fallan igual en expat, así que el rechazo de `DOCTYPE` sobrevivía a la mutación. El
+  caso que la prueba es un feed válido con `DOCTYPE` (sin la defensa se parsea bien).
+- **DuckDB no devuelve `TIMESTAMPTZ` sin `pytz`** (2026-12-10): `fetchall()` falla con "Required module 'pytz'" aun con
+  `SET TimeZone='UTC'`. Leer `epoch_us(col)` y armar el `datetime` en UTC en Python (lo usa el diseño de 8c).
+- **ClickPy `pypi.projects` no sirve para releases** (2026-12-10): 409 de 800 versiones de 30 días y ninguna fila de
+  litellm.
+- **El RSS por proyecto de PyPI lista versiones retiradas** (spaCy 3.8.20) **y trae el email del autor** en `<author>`.
 - **Ejemplos de la ronda 3 que fallaban o engañaban** (2026-12-10): `mcp` 2.x renombró `FastMCP` a `MCPServer`
   (`mcp.server.mcpserver`; el módulo viejo lanza un error con la guía de migración); `pybullet` 3.2.7 solo tiene wheels
   hasta cp311 e importa numpy sin declararla; `sentencepiece` corta con `vocab_size` mayor que lo que da el corpus;
@@ -754,3 +774,19 @@ Datos verificados para el texto: `python-rsa` archivado en GitHub desde el 2025-
 docs de W&B redirigen a CoreWeave. 761 tests, ruff limpio en `src`/`tests`, 6 de 7 mutaciones en rojo con el árbol
 restaurado; CSP limpia en Chrome (2 fichas × claro/oscuro, control positivo con 2 violaciones). Sin cambios de
 categorías ni librerías: no hizo falta `freeze` ni `catalog starts`.
+
+### 2026-12-10 (2) — Ronda 3 mergeada (PR #24); permisos; diseño de 8c
+El usuario mergeó el PR #24 y pidió no aprobar cada comando: permisos en `.claude/settings.local.json` (ignorado por
+git) con `uv run`, `curl`, `python3`, git de lectura y utilidades permitidos, y `git add/commit/push/reset/rebase/
+merge/stash/tag`, `gh`, el launcher de `impeccable` y `.env` denegados. Producción todavía sin PR #23/#24 (la corrida
+del día no había arrancado). 8c: evidencia (docs y términos de PyPI; RSS 5,3 MB contra Index API 249 MB; 211 versiones
+en 7 días; ClickPy incompleto), `grill-me` con 10 decisiones, diseño escrito, `design-reviewer` REVISE → incorporado.
+README y ROADMAP actualizados (ronda 3 en Shipped, 8c en diseño).
+
+### 2026-12-10 (3) — Etapa 8c implementada (sin commit)
+El usuario aprobó el diseño de 8c y pidió que, de acá en adelante, cada acrónimo lleve su significado entre comillas
+(guardado en la memoria). TDD por capas: adaptador (42 tests de PyPI), reglas puras (38, con Hypothesis), store, ingesta
+(25), CLI, workflow, catálogo, vista, sitio. Lista CalVer armada con un script sobre los 500 feeds reales y revisada a
+mano (14). Corrida real sobre una copia de `data/`: 717 pedidos en 46 s, sin fallas; la segunda no escribió nada; el
+build dio 160 versiones en la ventana. Chrome: `/es/releases/`, portada y dos fichas en 1280/390 px, claro y oscuro,
+sin violaciones ni desborde. Mutaciones: 26 de 26 en rojo; la de `DOCTYPE` sobrevivió primero y se reforzó el test.

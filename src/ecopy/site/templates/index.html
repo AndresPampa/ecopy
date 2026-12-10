@@ -66,5 +66,16 @@
 <p><a href="/{{ lang }}/discover/">{{ t.discover_all.format(n=browse.discover.rows|length) }}</a></p>
 </section>
 {%- endif %}
+{%- if browse.recent and browse.recent.top and not browse.recent.stale %}
+<section class="releases-home">
+<h2>{{ t.releases_home }}</h2>
+<ol class="rows">
+{%- for r in browse.recent.top %}
+<li><a class="package" href="/{{ lang }}/library/{{ r.project|slug }}/" translate="no">{{ r.project|breakable }}</a><span translate="no">{{ r.version }}</span><span class="note">{{ m.release_kind(r.kind) }}</span></li>
+{%- endfor %}
+</ol>
+<p><a href="/{{ lang }}/releases/">{{ t.releases_all }}</a></p>
+</section>
+{%- endif %}
 {%- endif %}
 {%- endblock %}
