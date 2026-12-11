@@ -1,13 +1,27 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-10 · branch: `main` (8c diseñada, aprobada e implementada, sin commit; va en `etapa-8c-releases`).
+> Last updated: 2026-12-11 · branch: `main` (ronda 4 de guías + buscador y descripciones, sin commit; va en `guias-ronda-4`).
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Links externos en pestaña nueva mergeados** (PR #23, `c50f2dd`, 2026-12-09). Producción todavía sin el cambio el
-  2026-12-09: la última corrida de `update` (`3805e3f`) es anterior al merge; sale con la próxima corrida diaria.
-- **Etapa 8c implementada, sin commit** (2026-12-10; diseño aprobado por el usuario el mismo día): sección 8c de
+- **Ronda 4 de guías + feedback externo, sin commit** (2026-12-11): 40 guías nuevas (181 en total) y `FOURTH_ROUND` y
+  `ORIGINAL_GUIDES` (las 31 del PR #17) en `tests/test_catalog.py`; la mutación `pip→mypy` ya no sobrevive. imaging
+  quedó completa en la ronda 3 (sus 3 librerías), así que son 39 categorías + typing-extensions (la siguiente sin guía
+  de todo el catálogo). Feedback que el usuario pidió sumar al mismo commit: `/python/` heredaba la descripción del
+  sitio ("versiones de Python", que esa página no muestra) y `/library/` no tenía buscador (el filtro por tags quedaba
+  debajo de las categorías). Ahora: descripción propia en `/python/`, `/library/`, `/compare/`, dominios y categorías;
+  buscador por nombre (`<search>`, normalización PEP 503, `?q=` en la URL) junto a los tags en `filter.js`, y enlace
+  "Buscar o filtrar las 500 librerías" arriba. 912 tests, ruff limpio, 14 de 14 mutaciones en rojo con el árbol
+  restaurado (SHA-256), 40 de 40 ejemplos corridos aislados, 40 enlaces con 200, Chrome sin violaciones (control
+  positivo con 2). Textos del commit y del PR en `build/guias-ronda-4-commit.txt` y `build/guias-ronda-4-pr.md`.
+- **8c sin verificar en producción** (2026-12-11 20:54 UTC): la corrida programada del día todavía no había arrancado
+  (la última `update` es del 2026-12-10 21:01, antes del merge del PR #25); `/es/releases/` da 404 por eso.
+- **Producción verificada el 2026-12-11 00:06 UTC** (corrida `f54c289` del 2026-12-10): links externos del PR #23
+  (`target="_blank"` en `/es/library/requests/`) y ronda 3 del PR #24 (`/es/library/urllib3/` con "Para qué sirve")
+  publicados. `/es/releases/` todavía da 404: 8c se mergeó después de esa corrida.
+- **Links externos en pestaña nueva mergeados** (PR #23, `c50f2dd`, 2026-12-09).
+- **Etapa 8c mergeada** (PR #25, `d09dc66`, 2026-12-10; diseño aprobado por el usuario el mismo día): sección 8c de
   `docs/design/etapa-8-fuente-de-informacion.md` (decisiones, revisión de `design-reviewer` y "Implementación").
   `sources/pypi.py` (`releases_feed`, `version_status`, `ProjectNotFound`, tope por stream, rechazo de `DOCTYPE`,
   User-Agent), `releases.py` (puro: `clean_version`, `kind`, `in_window`, `recent`, `latest`), `_Snapshot` `releases`
@@ -132,33 +146,31 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (implementada el 2026-12-10, falta el PR). Siguiente: guías, ronda 4.
-- [ ] **Usuario: rama `etapa-8c-releases` + un commit + PR** con los textos de `build/etapa-8c-commit.txt` y
-      `build/etapa-8c-pr.md` (comandos al final de la sesión del 2026-12-10).
+  (PR #25). Siguiente: guías, ronda 4.
+- [ ] **Usuario: rama `guias-ronda-4` + un commit + PR** con `build/guias-ronda-4-commit.txt` y `build/guias-ronda-4-pr.md`.
+- [ ] **Después del merge, verificar en producción el buscador** (`/es/library/?q=pandas`) y la descripción de
+      `/es/python/` (`<meta name="description">` sin "adopción").
 - [ ] **Después del merge, verificar 8c en producción:** `data/runs/releases/<id>.json` con `ok`, `/es/releases/` con la
       ventana de 7 días, el bloque "Releases recientes" en la portada y "Última versión" en una ficha (p. ej.
       `/es/library/pip/`, "por fecha"). La primera corrida es `backfill` (unas 18.000 filas).
-- [ ] **Guías, ronda 4 (después de 8c o cuando se pida):** la siguiente sin guía de cada categoría con la consulta del
-      Session Log del 2026-12-02 (script de referencia: DuckDB sobre `downloads_daily/year=2026`, columna `downloads`,
-      la captura más reciente por (paquete, día)). Seguir por rondas hasta 10 por categoría y luego hasta el 80 % del
-      catálogo (400 de 500). Las 31 guías del PR #17 no tienen lista en los tests: una ronda que repita una de ellas
-      no la detecta `THIRD_ROUND` (mutación `pip→mypy` sobrevive).
-- [ ] **Verificar en producción los links externos y la ronda 3** después de la próxima corrida diaria (la del
-      2026-12-10 todavía no había arrancado a las 18:55 UTC): en `/es/library/requests/` el link de documentación tiene
-      `target="_blank"` y la página `<span id="new-tab" hidden>`; `/es/library/urllib3/` tiene "Para qué sirve".
+- [ ] **Guías, ronda 5 (cuando se pida):** la siguiente sin guía de cada categoría con la consulta del Session Log del
+      2026-12-02 (DuckDB sobre `downloads_daily/year=2026`, la captura más reciente por (paquete, día)). Ya quedan
+      categorías completas (imaging) o con 1 sola libre (robotics-iot, statistics, synthetic-data). Precedente
+      aprobado en la ronda 4: la vacante se llena con la siguiente sin guía de todo el catálogo; confirmarlo si
+      hay varias vacantes. Seguir hasta 10 por
+      categoría y luego hasta el 80 % del catálogo (400 de 500).
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-11 (7 días desde la del 2026-12-04); revisar que el registro salga ok.
-- [ ] **Usuario:** borrar las ramas mergeadas `etapa-8a-python`, `guias-librerias`, `guias-tanda-1`, `guias-ronda-2`,
-      `etapa-8b-descubrir`, `docs-cierre-8b`, `links-externos` e `investigar-caida-2026-08-25` (local y remota).
+- [ ] **Usuario:** borrar las ramas mergeadas (comandos dados el 2026-12-11): locales `docs-cierre-8b`,
+      `etapa-8b-descubrir`, `etapa-8c-releases`, `guias-librerias`, `guias-ronda-2`, `guias-ronda-3`, `guias-tanda-1`,
+      `investigar-caida-2026-08-25`, `links-externos`; remotas las mismas más `etapa-8a-python`. Ninguna sin mergear.
 - [ ] **Cada octubre (salida de una versión): sumar sus destacados** a `catalog/python_highlights.yaml` (3 a 6, con
       PEP o ancla del What's New verificada) y la versión a `python_releases.yaml`. Hasta entonces el build avisa
       "está en endoflife.date y no en python_releases.yaml".
 - [ ] **Octubre de 2027 (salida de 3.16): revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.**
       Criterios en `docs/design/etapa-8-fuente-de-informacion.md` ("YAML contra endoflife.date"). Hasta entonces,
       el YAML manda.
-- [ ] **Usuario:** borrar la rama mergeada: `git branch -d investigar-caida-2026-08-25` y
-      `git push origin --delete investigar-caida-2026-08-25`.
 - [ ] **Usuario, desde el 2027-01-08: cierre de 2026.** `uv run ecopy catalog refresh` → revisar `git diff
       catalog/top100.yaml` (categorizar en `libraries.yaml` lo que entre; si no, `Catalog.load` falla y con él
       `build`) → si hubo librerías nuevas, `uv run ecopy catalog starts` y revisar `series_start.yaml` →
@@ -211,6 +223,8 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
       otro horario.
 
 ## Key Decisions & Why
+- **Ronda 4 con typing-extensions como guía 40** (usuario, 2026-12-11): imaging ya estaba completa, así que la
+  vacante va a la siguiente sin guía de todo el catálogo por descargas de 2026, en vez de quedarse en 39.
 - **Links externos en pestaña nueva** (2026-12-04, pedido del usuario): `target="_blank"`, `rel` con `noopener
   noreferrer` (los perfiles conservan `me`; Descubrir, `nofollow ugc`) y `aria-describedby="new-tab"`, que apunta a un
   `<span id="new-tab" hidden>` por página con el aviso en el idioma de la página (técnica WCAG G201, sin cambio visual
@@ -345,6 +359,22 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **`git commit -a` fallaba con "invalid object ... for 'data/runs.json'"** (2026-12-12): el hook de pytest corre
+  `tests/test_workflows.py`, cuyo helper `git()` heredaba `GIT_INDEX_FILE` (git lo pasa a los hooks con la ruta
+  absoluta del índice temporal cuando se usa `-a`); el `git add` del repo temporal escribía en el índice del commit
+  del usuario un blob guardado en otro `.git`. Arreglo: `clean_env()` saca las `GIT_*`; test de regresión en el
+  mismo archivo. Sin `-a` no pasaba (la variable es relativa).
+- **`uv run --no-project --with X` no aísla si hay un venv activo** (2026-12-11): con `VIRTUAL_ENV` puesto (por
+  ejemplo, si el runner corre bajo `uv run`) se apoya en el `.venv` del proyecto; certifi salió de ahí. Usar
+  `env -u VIRTUAL_ENV uv run --isolated --no-project ...`.
+- **Ejemplos de la ronda 4 que fallaban** (2026-12-11): pulp 4 ya no tiene `LpVariable(..., lowBound=)`, `LpStatus` ni
+  CBC incluido (`problema.add_variable`, `pulp.COIN_CMD` con `pulp[cbc]`, `resultado.status.name`); sagemaker 3 movió
+  `sagemaker.train.configs` a `sagemaker.core.training.configs` (y su propio `ModelTrainer` sigue importando el shim);
+  sktime `ThetaForecaster` pide statsmodels; `pydub.export` devuelve el archivo abierto (cerrarlo); pytest-asyncio
+  avisa si falta `asyncio_default_fixture_loop_scope`. Avisos internos ignorados solo por módulo: SyntaxWarning de
+  pydub y sagemaker, `audioop` en pydub, numba y `Pandas4Warning` en vectorbt y pingouin.
+- **Leer archivos fuera del repo con la herramienta Read** está bloqueado (`blockReadsOutsideWorkingDirectories`): por
+  eso se sumó `/tmp/claude-1000` a `additionalDirectories` en `.claude/settings.local.json`.
 - **Un test de seguridad de XML que pasa sin la defensa** (2026-12-10): "billion laughs", entidad externa y un
   `<!DOCTYPE>` antes de `<?xml` fallan igual en expat, así que el rechazo de `DOCTYPE` sobrevivía a la mutación. El
   caso que la prueba es un feed válido con `DOCTYPE` (sin la defensa se parsea bien).
@@ -790,3 +820,24 @@ El usuario aprobó el diseño de 8c y pidió que, de acá en adelante, cada acr�
 mano (14). Corrida real sobre una copia de `data/`: 717 pedidos en 46 s, sin fallas; la segunda no escribió nada; el
 build dio 160 versiones en la ventana. Chrome: `/es/releases/`, portada y dos fichas en 1280/390 px, claro y oscuro,
 sin violaciones ni desborde. Mutaciones: 26 de 26 en rojo; la de `DOCTYPE` sobrevivió primero y se reforzó el test.
+
+### 2026-12-11 — 8c mergeada (PR #25); permisos; producción
+El usuario mergeó el PR #25 y pidió no confirmar comandos salvo los destructivos: `.claude/settings.local.json` permite
+todo Bash y pregunta por `rm`, `rmdir`, `mv`, `git clean`, `git branch -d/-D`, `git switch/checkout/restore`, `kill`,
+`sudo`, `chmod`, `chown` y similares; siguen denegados `git add/commit/push/reset/rebase/merge/tag/stash`, `gh`, el
+launcher de `impeccable` y `.env`. Producción: PR #23 y #24 publicados; 8c todavía no (404 en `/es/releases/`).
+Comandos para borrar las ramas mergeadas dados al usuario. Prompt de la próxima sesión en `build/proximo-prompt.md`.
+
+### 2026-12-11 (2) — Ronda 4 de guías, buscador y descripciones (sin commit)
+Corrida diaria del 2026-12-11 sin arrancar a las 20:54 UTC: 8c sigue sin verificar. Ronda 4 con TDD: `FOURTH_ROUND`
+(39 categorías + typing-extensions, porque imaging ya estaba completa) y `ORIGINAL_GUIDES`. 40 guías redactadas, 40
+ejemplos corridos aislados con `-W error` (arneses: moto, pgserver, dbt-duckdb, Qt offscreen, Panda3D offscreen, pines
+simulados de gpiozero, modelo falso para langchain, conexión falsa para Databricks, API verificada para SageMaker).
+El usuario pidió sumar al commit un feedback externo (meta description de `/python/`, sin buscador en `/library/`):
+resuelto con TDD (2 tests nuevos) y `modern-web-guidance` (`<search>`, label visible, `spellcheck="false"`). Permisos:
+scratchpad como directorio adicional para no pedir confirmación.
+
+### 2026-12-12 — typing-extensions confirmada; error de `git commit -a` arreglado (sin commit)
+El usuario confirmó typing-extensions como guía 40 y commiteó la ronda 4 en `guias-ronda-4` (`94d5526`). Al commitear
+el HANDOFF con `-am`, el hook de pytest rompía el índice (ver Failed Approaches): arreglado en
+`tests/test_workflows.py` con TDD. 913 tests, ruff limpio. Falta commitear `tests/test_workflows.py` y el HANDOFF.

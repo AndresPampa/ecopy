@@ -95,6 +95,11 @@ def _number(value: int, lang: str) -> str:
     return text.replace(",", ".") if lang == "es" else text
 
 
+def _search_name(project: str) -> str:
+    """Nombre normalizado como en PEP 503, el mismo que arma filter.js con lo que se escribe."""
+    return re.sub(r"[-_.]+", "-", project).lower()
+
+
 def _slug(project: str) -> str:
     """Nombre de directorio seguro: un nombre externo nunca sale del directorio de salida."""
     return re.sub(r"[^A-Za-z0-9._-]", "-", project).lstrip(".") or "-"
@@ -301,6 +306,7 @@ def render_site(
         points=_points,
         growth=_growth,
         slug=_slug,
+        search_name=_search_name,
         breakable=_breakable,
         label=lambda slug, lang: label(slug, labels, lang),
         spark=svg.sparkline,

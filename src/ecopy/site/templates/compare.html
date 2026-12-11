@@ -1,5 +1,6 @@
 {% extends "_base.html" %}
 {%- block title %}{{ t.compare_title }}{% endblock %}
+{%- block description %}{{ t.compare_description }}{% endblock %}
 {%- block scripts %}
 <script src="{{ asset("vendor/" ~ echarts) }}" defer></script>
 <script src="{{ asset("compare.js") }}" defer></script>
