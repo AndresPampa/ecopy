@@ -1,6 +1,6 @@
 # Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
 # conviene y un ejemplo mínimo. Borradores redactados por el agente (2026-12-01, tanda 1 del 2026-12-02 y rondas
-# 2 y 3 del 2026-12-02 y 2026-12-10), para revisar.
+# 2, 3 y 4 del 2026-12-02, 2026-12-10 y 2026-12-11), para revisar.
 # Reglas (las valida `Catalog.load`):
 # - `project` tiene que estar en libraries.yaml; una guía por proyecto.
 # - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
@@ -3270,3 +3270,1123 @@ guides:
       parse_form(headers, BytesIO(body), fields.append, print)
       print([(field.field_name, field.value) for field in fields])
     docs: https://multipart.fastapiexpert.com/
+
+  - project: pydub
+    use:
+      en: "Editing audio from Python: cutting, joining, changing volume and converting between formats."
+      es: "Editar audio desde Python: cortar, unir, cambiar el volumen y convertir entre formatos."
+    solves:
+      en: "Doing simple audio edits without learning ffmpeg flags or a sound editor."
+      es: "Hacer ediciones simples de audio sin aprender las opciones de ffmpeg ni un editor de sonido."
+    why:
+      en: "Clips are measured in milliseconds and joined with +, so edits read like arithmetic. It calls ffmpeg for formats other than WAV."
+      es: "Los clips se miden en milisegundos y se unen con +, así que las ediciones se leen como cuentas. Llama a ffmpeg para formatos que no sean WAV."
+    example: |
+      # Desde Python 3.13 necesita además audioop-lts
+      from pydub import AudioSegment
+      from pydub.generators import Sine
+
+      tono = Sine(440).to_audio_segment(duration=1000).apply_gain(-6)
+      silencio = AudioSegment.silent(duration=500)
+      clip = (tono + silencio + tono).fade_out(300)
+      print(len(clip), "ms,", clip.channels, "canal")  # 2500 ms, 1 canal
+
+      clip[:1200].export("recorte.wav", format="wav").close()
+      # mp3, ogg y otros formatos necesitan ffmpeg instalado
+    docs: https://github.com/jiaaro/pydub#readme
+
+  - project: databricks-sql-connector
+    use:
+      en: "Running SQL against Databricks SQL warehouses and clusters from Python, following the DB-API standard."
+      es: "Correr SQL contra los warehouses y clusters de Databricks desde Python, con el estándar DB-API."
+    solves:
+      en: "Reading and writing Databricks tables from scripts and services without going through a notebook or ODBC drivers."
+      es: "Leer y escribir tablas de Databricks desde scripts y servicios sin pasar por un notebook ni por drivers ODBC."
+    why:
+      en: "It is the official connector: cursors work like any database, and with the pyarrow extra results can come back as Arrow tables."
+      es: "Es el conector oficial: los cursores funcionan como en cualquier base de datos y, con el extra pyarrow, los resultados vuelven como tablas Arrow."
+    example: |
+      import os
+
+      from databricks import sql
+
+      with sql.connect(
+          server_hostname=os.environ["DATABRICKS_SERVER_HOSTNAME"],
+          http_path=os.environ["DATABRICKS_HTTP_PATH"],
+          access_token=os.environ["DATABRICKS_TOKEN"],
+      ) as connection:
+          with connection.cursor() as cursor:
+              cursor.execute(
+                  "SELECT trip_distance, fare_amount"
+                  " FROM samples.nyctaxi.trips"
+                  " WHERE fare_amount > :fare LIMIT 5",
+                  {"fare": 50},
+              )
+              for row in cursor.fetchall():
+                  print(row.trip_distance, row.fare_amount)
+    docs: https://docs.databricks.com/aws/en/dev-tools/python-sql-connector
+
+  - project: termcolor
+    use:
+      en: "Printing colored and bold text in the terminal with ANSI codes."
+      es: "Imprimir texto con colores y negrita en la terminal con códigos ANSI."
+    solves:
+      en: "Remembering escape codes by hand, and leaking them into files and pipes where they only add noise."
+      es: "Recordar los códigos de escape a mano y que terminen en archivos o tuberías, donde solo ensucian."
+    why:
+      en: "It is tiny, has no dependencies and turns color off by itself when the output is not a terminal or NO_COLOR is set."
+      es: "Es chiquita, no tiene dependencias y apaga el color sola cuando la salida no es una terminal o está NO_COLOR."
+    example: |
+      from termcolor import colored, cprint
+
+      print(colored("ok", "green"), colored("falló", "red", attrs=["bold"]))
+      cprint("aviso: disco al 90 %", "black", "on_yellow")
+
+      for nivel, color in [("INFO", "cyan"), ("ERROR", "light_red")]:
+          print(colored(f"[{nivel}]", color), "mensaje de ejemplo")
+      # Sin terminal (o con NO_COLOR) imprime el texto sin códigos
+    docs: https://github.com/termcolor/termcolor#readme
+
+  - project: s3transfer
+    use:
+      en: "Support library: the transfer manager behind boto3 for uploading and downloading S3 files in parallel parts."
+      es: "Librería de soporte: el gestor de transferencias que boto3 usa para subir y bajar archivos de S3 en partes paralelas."
+    solves:
+      en: "Large files that would be slow or fail if sent in a single request."
+      es: "Archivos grandes que serían lentos o fallarían si se mandaran en un solo pedido."
+    why:
+      en: "boto3 installs it and calls it from upload_file and download_file; TransferConfig is how you tune it."
+      es: "boto3 la instala y la llama desde upload_file y download_file; TransferConfig es la forma de ajustarla."
+    example: |
+      # boto3 usa s3transfer por debajo; se ajusta con TransferConfig
+      import boto3
+      from boto3.s3.transfer import TransferConfig
+
+      config = TransferConfig(
+          multipart_threshold=8 * 1024 * 1024,  # en partes desde 8 MB
+          multipart_chunksize=8 * 1024 * 1024,
+          max_concurrency=4,  # partes en paralelo
+      )
+      s3 = boto3.client("s3")
+      s3.upload_file("datos.csv", "mi-bucket", "crudo/datos.csv", Config=config)
+      s3.download_file("mi-bucket", "crudo/datos.csv", "copia.csv", Config=config)
+    docs: https://docs.aws.amazon.com/boto3/latest/guide/s3.html
+
+  - project: configparser
+    use:
+      en: "Backport: brings the configparser module of the newest Python to older versions, imported from backports."
+      es: "Backport: trae a versiones anteriores de Python el módulo configparser de la versión más nueva, importado desde backports."
+    solves:
+      en: "Using recent configparser features, such as keys without a section, on a Python that does not have them yet."
+      es: "Usar funciones recientes de configparser, como claves sin sección, en un Python que todavía no las tiene."
+    why:
+      en: "The API is the standard library one, so code moves to the plain module when the old Python is dropped."
+      es: "La API es la de la biblioteca estándar, así que el código pasa al módulo normal cuando se deja el Python viejo."
+    example: |
+      # En Python 3.13 o más nuevo alcanza con "import configparser"
+      from backports import configparser
+
+      texto = """
+      nivel = INFO
+
+      [base]
+      dir = /srv/app
+
+      [logs]
+      archivo = ${base:dir}/app.log
+      """
+      config = configparser.ConfigParser(
+          allow_unnamed_section=True,
+          interpolation=configparser.ExtendedInterpolation(),
+      )
+      config.read_string(texto)
+      print(config.get(configparser.UNNAMED_SECTION, "nivel"))  # INFO
+      print(config["logs"]["archivo"])  # /srv/app/app.log
+    docs: https://github.com/jaraco/configparser#readme
+
+  - project: dash
+    use:
+      en: "Interactive web dashboards written only in Python, with Plotly charts."
+      es: "Tableros web interactivos escritos solo en Python, con gráficos de Plotly."
+    solves:
+      en: "Sharing an analysis as a web app without writing JavaScript or a separate frontend."
+      es: "Compartir un análisis como aplicación web sin escribir JavaScript ni un frontend aparte."
+    why:
+      en: "Callbacks link inputs to outputs with plain functions, and it runs on Flask, so it deploys like any web app."
+      es: "Los callbacks unen entradas y salidas con funciones comunes, y corre sobre Flask, así que se despliega como cualquier aplicación web."
+    example: |
+      import plotly.express as px
+      from dash import Dash, Input, Output, dcc, html
+
+      df = px.data.gapminder()
+      app = Dash(__name__)
+      app.layout = html.Div([
+          dcc.Dropdown(sorted(df.country.unique()), "Argentina", id="pais"),
+          dcc.Graph(id="grafico"),
+      ])
+
+
+      @app.callback(Output("grafico", "figure"), Input("pais", "value"))
+      def actualizar(pais):
+          datos = df[df.country == pais]
+          return px.line(datos, x="year", y="lifeExp", title=pais)
+
+
+      if __name__ == "__main__":
+          app.run(debug=True)  # http://127.0.0.1:8050
+    docs: https://dash.plotly.com/
+
+  - project: dbt-core
+    use:
+      en: "Transforming data inside the warehouse with versioned SQL models, tests and documentation."
+      es: "Transformar datos dentro del warehouse con modelos SQL versionados, tests y documentación."
+    solves:
+      en: "Chains of SQL scripts run by hand, in the wrong order, and with nobody checking the results."
+      es: "Cadenas de scripts SQL corridas a mano, en el orden equivocado y sin que nadie controle los resultados."
+    why:
+      en: "Each model is a SELECT; dbt works out the order from the references, builds the tables and runs the tests. It needs an adapter per database."
+      es: "Cada modelo es un SELECT; dbt deduce el orden por las referencias, arma las tablas y corre los tests. Necesita un adaptador por base."
+    example: |
+      # Desde la carpeta de un proyecto dbt, con su adaptador instalado
+      # (por ejemplo dbt-duckdb o dbt-postgres)
+      from dbt.cli.main import dbtRunner
+
+      runner = dbtRunner()
+      resultado = runner.invoke(["build", "--select", "ventas+"])
+
+      if not resultado.success:
+          raise SystemExit(resultado.exception or "falló algún modelo o test")
+      for r in resultado.result:
+          print(r.node.resource_type, r.node.name, r.status)
+    docs: https://docs.getdbt.com/reference/programmatic-invocations
+
+  - project: ipykernel
+    use:
+      en: "Support library: the Python kernel that Jupyter starts to run each notebook cell."
+      es: "Librería de soporte: el kernel de Python que Jupyter arranca para correr cada celda de un notebook."
+    solves:
+      en: "Using a project virtual environment from Jupyter, which by default only sees the environment it was installed in."
+      es: "Usar el entorno virtual de un proyecto desde Jupyter, que de entrada solo ve el entorno donde se instaló."
+    why:
+      en: "Jupyter and JupyterLab install it; registering it from a venv makes that environment show up as a kernel."
+      es: "Jupyter y JupyterLab la instalan; registrarla desde un venv hace que ese entorno aparezca como kernel."
+    example: |
+      # Registrar el venv activo como kernel de Jupyter:
+      #   python -m ipykernel install --user --name mi-proyecto
+      # Así lo usa Jupyter por debajo, mediante jupyter_client:
+      from jupyter_client.manager import start_new_kernel
+
+      manager, client = start_new_kernel(kernel_name="python3")
+      reply = client.execute_interactive("x = 21 * 2\nprint(x)")  # 42
+      print(reply["content"]["status"])  # ok
+      client.stop_channels()
+      manager.shutdown_kernel()
+    docs: https://ipykernel.readthedocs.io/
+
+  - project: asyncpg
+    use:
+      en: "Asynchronous PostgreSQL client for asyncio applications."
+      es: "Cliente asincrónico de PostgreSQL para aplicaciones con asyncio."
+    solves:
+      en: "Talking to PostgreSQL from async code without blocking the event loop."
+      es: "Hablar con PostgreSQL desde código asincrónico sin bloquear el event loop."
+    why:
+      en: "It speaks the PostgreSQL binary protocol directly, which makes it one of the fastest drivers, and includes a connection pool."
+      es: "Habla directamente el protocolo binario de PostgreSQL, lo que la vuelve de los drivers más rápidos, y trae un pool de conexiones."
+    example: |
+      import asyncio
+
+      import asyncpg
+
+
+      async def main():
+          conn = await asyncpg.connect("postgresql://app:clave@localhost/app")
+          await conn.execute(
+              "CREATE TABLE IF NOT EXISTS libros (id serial, titulo text)"
+          )
+          await conn.execute(
+              "INSERT INTO libros (titulo) VALUES ($1)", "Fluent Python"
+          )
+          filas = await conn.fetch("SELECT id, titulo FROM libros")
+          print([dict(fila) for fila in filas])
+          await conn.close()
+
+
+      asyncio.run(main())
+    docs: https://magicstack.github.io/asyncpg/current/
+
+  - project: pyqt5
+    use:
+      en: "Desktop applications with Qt 5 widgets: windows, forms, tables and menus."
+      es: "Aplicaciones de escritorio con los widgets de Qt 5: ventanas, formularios, tablas y menús."
+    solves:
+      en: "Building native looking interfaces for Windows, macOS and Linux from a single Python codebase."
+      es: "Armar interfaces con aspecto nativo para Windows, macOS y Linux desde un solo código en Python."
+    why:
+      en: "It is mature and widely documented, and a lot of existing code uses it. For new projects, PyQt6 or PySide6 target the current Qt."
+      es: "Es madura, está muy documentada y mucho código existente la usa. Para proyectos nuevos, PyQt6 o PySide6 apuntan al Qt actual."
+    example: |
+      import sys
+
+      from PyQt5.QtWidgets import (
+          QApplication, QLabel, QPushButton, QVBoxLayout, QWidget,
+      )
+
+      app = QApplication(sys.argv)
+      ventana = QWidget()
+      ventana.setWindowTitle("Contador")
+      etiqueta = QLabel("0 clics")
+      boton = QPushButton("Sumar")
+      boton.clicked.connect(lambda: etiqueta.setText(
+          f"{int(etiqueta.text().split()[0]) + 1} clics"))
+      layout = QVBoxLayout(ventana)
+      layout.addWidget(etiqueta)
+      layout.addWidget(boton)
+      ventana.show()
+      sys.exit(app.exec_())
+    docs: https://www.riverbankcomputing.com/static/Docs/PyQt5/
+
+  - project: wheel
+    use:
+      en: "Command line tool to inspect and adjust already built wheels: info, unpack, pack and tags."
+      es: "Herramienta de línea de comandos para inspeccionar y retocar wheels ya construidos: info, unpack, pack y tags."
+    solves:
+      en: "Looking inside a .whl or changing its tags without rebuilding the package."
+      es: "Mirar adentro de un .whl o cambiarle las etiquetas sin volver a construir el paquete."
+    why:
+      en: "It comes from the authors of the format. Building wheels moved to setuptools in 2024, so today it is mostly for inspecting them."
+      es: "Viene de los autores del formato. Construir wheels pasó a setuptools en 2024, así que hoy sirve sobre todo para inspeccionarlos."
+    example: |
+      # Con un wheel ya construido en dist/ (por ejemplo con "uv build")
+      import glob
+      import subprocess
+
+      from wheel.wheelfile import WheelFile
+
+      ruta = glob.glob("dist/*.whl")[0]
+      with WheelFile(ruta) as whl:
+          print(whl.parsed_filename.group("name", "ver", "plat"))
+          print([n for n in whl.namelist() if n.endswith("METADATA")])
+
+      subprocess.run(["wheel", "info", ruta], check=True)
+      subprocess.run(["wheel", "unpack", ruta, "-d", "desarmado"], check=True)
+    docs: https://wheel.readthedocs.io/
+
+  - project: dill
+    use:
+      en: "Serializing Python objects that pickle cannot handle, such as lambdas, closures and whole sessions."
+      es: "Serializar objetos de Python que pickle no puede, como lambdas, clausuras y sesiones enteras."
+    solves:
+      en: "Sending functions to other processes or machines, or saving an interpreter state to resume it later."
+      es: "Mandar funciones a otros procesos o máquinas, o guardar el estado de un intérprete para retomarlo después."
+    why:
+      en: "It extends pickle with the same API; multiprocess and Hugging Face datasets use it to move functions between processes."
+      es: "Extiende pickle con la misma API; multiprocess y datasets de Hugging Face la usan para pasar funciones entre procesos."
+    example: |
+      import pickle
+
+      import dill
+
+
+      def multiplicador(n):
+          return lambda x: x * n
+
+
+      doble = multiplicador(2)
+      try:
+          pickle.dumps(doble)
+      except (pickle.PicklingError, AttributeError) as error:
+          print("pickle no puede:", type(error).__name__)
+
+      copia = dill.loads(dill.dumps(doble))
+      print(copia(21))  # 42
+      dill.dump_module("sesion.pkl")  # guarda las variables del módulo
+    docs: https://dill.readthedocs.io/
+
+  - project: sphinx
+    use:
+      en: "Generating documentation sites and PDFs from reStructuredText or Markdown, including the API from docstrings."
+      es: "Generar sitios de documentación y PDFs desde reStructuredText o Markdown, incluida la API a partir de los docstrings."
+    solves:
+      en: "Keeping guides and API reference together, cross linked and in sync with the code."
+      es: "Mantener guías y referencia de la API juntas, enlazadas entre sí y al día con el código."
+    why:
+      en: "It is the tool behind the Python documentation and Read the Docs, with extensions for autodoc, links between projects and themes."
+      es: "Es la herramienta detrás de la documentación de Python y de Read the Docs, con extensiones de autodoc, enlaces entre proyectos y temas."
+    example: |
+      # docs/conf.py; se arma con: sphinx-build -W docs docs/_build
+      # y en docs/index.rst: .. automodule:: mi_paquete
+      project = "mi-paquete"
+      author = "Equipo"
+      extensions = [
+          "sphinx.ext.autodoc",  # toma los docstrings del código
+          "sphinx.ext.napoleon",  # entiende docstrings estilo Google
+          "sphinx.ext.intersphinx",  # enlaza a la documentación de Python
+      ]
+      intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+      html_theme = "alabaster"
+    docs: https://www.sphinx-doc.org/
+
+  - project: pymupdf
+    use:
+      en: "Reading, creating and editing PDFs and other documents: text, images, annotations and pages."
+      es: "Leer, crear y editar PDFs y otros documentos: texto, imágenes, anotaciones y páginas."
+    solves:
+      en: "Extracting text or images from large PDFs quickly, and changing them without leaving Python."
+      es: "Sacar texto o imágenes de PDFs grandes con rapidez y modificarlos sin salir de Python."
+    why:
+      en: "It wraps the MuPDF engine, so it is very fast, and it also renders pages to images. Its AGPL license matters for closed source products."
+      es: "Envuelve el motor MuPDF, así que es muy rápida, y además convierte páginas en imágenes. Su licencia AGPL importa en productos cerrados."
+    example: |
+      import pymupdf
+
+      doc = pymupdf.open()
+      pagina = doc.new_page()
+      pagina.insert_text((72, 72), "Informe trimestral: ventas 1200")
+      doc.save("informe.pdf")
+
+      with pymupdf.open("informe.pdf") as pdf:
+          for pagina in pdf:
+              print(pagina.get_text().strip())
+              print(len(pagina.search_for("ventas")), "coincidencia")
+              pagina.get_pixmap(dpi=100).save("pagina.png")
+    docs: https://pymupdf.readthedocs.io/
+
+  - project: certifi
+    use:
+      en: "Support library: the Mozilla list of trusted root certificates, packaged for Python. requests uses it to verify HTTPS."
+      es: "Librería de soporte: la lista de certificados raíz de confianza de Mozilla, empaquetada para Python. requests la usa para verificar HTTPS."
+    solves:
+      en: "HTTPS verification that depends on certificates that may be missing or outdated in the operating system."
+      es: "Una verificación HTTPS que depende de certificados que pueden faltar o estar viejos en el sistema operativo."
+    why:
+      en: "It is one file with a single function, where(), and updates arrive as new releases of the package."
+      es: "Es un archivo con una sola función, where(), y las actualizaciones llegan como versiones nuevas del paquete."
+    example: |
+      # requests usa certifi por defecto; así se usa con la biblioteca estándar
+      import ssl
+      import urllib.request
+
+      import certifi
+
+      print(certifi.where())  # ruta del archivo de certificados
+      contexto = ssl.create_default_context(cafile=certifi.where())
+      with urllib.request.urlopen("https://pypi.org", context=contexto) as r:
+          print(r.status)  # 200
+    docs: https://github.com/certifi/python-certifi#readme
+
+  - project: panda3d
+    use:
+      en: "3D game and simulation engine with a Python API: scenes, models, cameras, physics and sound."
+      es: "Motor 3D para juegos y simulaciones con API en Python: escenas, modelos, cámaras, física y sonido."
+    solves:
+      en: "Making 3D programs in Python without writing a renderer or moving to C++."
+      es: "Hacer programas 3D en Python sin escribir un motor de render ni pasar a C++."
+    why:
+      en: "The engine is written in C++ for speed but designed to be used from Python, and it ships sample models to start right away."
+      es: "El motor está escrito en C++ por velocidad pero pensado para usarse desde Python, y trae modelos de ejemplo para empezar enseguida."
+    example: |
+      from direct.showbase.ShowBase import ShowBase
+
+
+      class Juego(ShowBase):
+          def __init__(self):
+              super().__init__()
+              self.disableMouse()  # la cámara la mueve el código
+              escena = self.loader.loadModel("models/environment")
+              escena.reparentTo(self.render)
+              escena.setScale(0.25)
+              escena.setPos(-8, 42, 0)
+              self.taskMgr.add(self.girar, "girar")
+
+          def girar(self, task):
+              self.camera.setH(task.time * 10)  # 10 grados por segundo
+              return task.cont
+
+
+      Juego().run()
+    docs: https://docs.panda3d.org/
+
+  - project: geopandas
+    use:
+      en: "Working with maps and geographic data in pandas tables: points, lines, polygons and projections."
+      es: "Trabajar con mapas y datos geográficos en tablas de pandas: puntos, líneas, polígonos y proyecciones."
+    solves:
+      en: "Spatial joins, distances and file formats such as Shapefile or GeoJSON without a desktop GIS."
+      es: "Cruces espaciales, distancias y formatos como Shapefile o GeoJSON sin un GIS de escritorio."
+    why:
+      en: "It adds a geometry column to the DataFrame you already know, and uses Shapely, pyproj and pyogrio underneath."
+      es: "Suma una columna de geometría al DataFrame que ya conocés, y usa Shapely, pyproj y pyogrio por debajo."
+    example: |
+      import geopandas as gpd
+      from shapely.geometry import Point
+
+      ciudades = gpd.GeoDataFrame(
+          {"nombre": ["Buenos Aires", "Rosario", "Córdoba"]},
+          geometry=[
+              Point(-58.38, -34.60), Point(-60.64, -32.95),
+              Point(-64.18, -31.42),
+          ],
+          crs="EPSG:4326",  # longitud y latitud
+      )
+      en_metros = ciudades.to_crs(ciudades.estimate_utm_crs())
+      origen = en_metros.geometry.iloc[0]
+      km = en_metros.distance(origen) / 1000
+      print(ciudades.assign(km=km.round()))
+      ciudades.to_file("ciudades.geojson")
+    docs: https://geopandas.org/
+
+  - project: google-api-core
+    use:
+      en: "Support library: the shared core of the Google Cloud clients, with retries, timeouts, errors and pagination."
+      es: "Librería de soporte: el núcleo común de los clientes de Google Cloud, con reintentos, timeouts, errores y paginación."
+    solves:
+      en: "Each Google client having its own way of retrying and reporting errors."
+      es: "Que cada cliente de Google tenga su propia forma de reintentar y de informar errores."
+    why:
+      en: "google-cloud-storage, google-cloud-bigquery and the other clients install it; its Retry object is what their retry parameters take."
+      es: "google-cloud-storage, google-cloud-bigquery y los demás clientes la instalan; su objeto Retry es lo que reciben sus parámetros retry."
+    example: |
+      # Los clientes google-cloud-* reciben este Retry en sus llamadas
+      from google.api_core import exceptions, retry
+
+      intentos = []
+      reintentar = retry.Retry(
+          initial=0.1, maximum=1.0, timeout=5.0,
+          predicate=retry.if_exception_type(exceptions.ServiceUnavailable),
+      )
+
+
+      @reintentar
+      def leer():
+          intentos.append(1)
+          if len(intentos) < 3:
+              raise exceptions.ServiceUnavailable("ocupado")
+          return "listo"
+
+
+      print(leer(), "en", len(intentos), "intentos")  # listo en 3 intentos
+    docs: https://googleapis.dev/python/google-api-core/latest/
+
+  - project: pycountry
+    use:
+      en: "ISO data on countries, subdivisions, languages, currencies and scripts, with translated names."
+      es: "Datos ISO de países, subdivisiones, idiomas, monedas y escrituras, con nombres traducidos."
+    solves:
+      en: "Keeping hand made lists of countries and codes that get out of date."
+      es: "Mantener listas armadas a mano de países y códigos que se desactualizan."
+    why:
+      en: "It packages the Debian iso-codes database, so the data is official and the names come translated into many languages."
+      es: "Empaqueta la base iso-codes de Debian, así que los datos son oficiales y los nombres vienen traducidos a muchos idiomas."
+    example: |
+      import gettext
+
+      import pycountry
+
+      ar = pycountry.countries.get(alpha_2="AR")
+      print(ar.name, ar.alpha_3, ar.numeric)  # Argentina ARG 032
+      print(pycountry.currencies.get(alpha_3="ARS").name)
+      print(len(pycountry.subdivisions.get(country_code="AR")), "provincias")
+      print(pycountry.countries.search_fuzzy("Bolivia")[0].official_name)
+
+      es = gettext.translation(
+          "iso3166-1", pycountry.LOCALES_DIR, languages=["es"]
+      )
+      print(es.gettext(pycountry.countries.get(alpha_2="DE").name))
+    docs: https://github.com/pycountry/pycountry#readme
+
+  - project: langchain
+    use:
+      en: "Building applications and agents on top of language models, with tools, memory and many providers."
+      es: "Armar aplicaciones y agentes sobre modelos de lenguaje, con herramientas, memoria y muchos proveedores."
+    solves:
+      en: "Writing the loop of calling the model, running the tools it asks for and passing back the results by hand."
+      es: "Escribir a mano el ciclo de llamar al modelo, correr las herramientas que pide y devolverle los resultados."
+    why:
+      en: "create_agent gives a ready agent in a few lines, and switching providers means changing one string."
+      es: "create_agent da un agente listo en pocas líneas, y cambiar de proveedor es cambiar un texto."
+    example: |
+      from langchain.agents import create_agent
+
+
+      def clima(ciudad: str) -> str:
+          """Devuelve el clima de una ciudad."""
+          return f"En {ciudad} hay 24 grados y sol."
+
+
+      agente = create_agent(
+          "openai:gpt-5-mini",  # necesita langchain-openai y OPENAI_API_KEY
+          tools=[clima],
+          system_prompt="Respondé en español y en una sola oración.",
+      )
+      resultado = agente.invoke(
+          {"messages": [{"role": "user", "content": "¿Cómo está Rosario?"}]}
+      )
+      print(resultado["messages"][-1].content)
+    docs: https://docs.langchain.com/oss/python/langchain/overview
+
+  - project: xgboost
+    use:
+      en: "Gradient boosted trees for classification, regression and ranking on tabular data."
+      es: "Árboles con gradient boosting para clasificación, regresión y ranking sobre datos tabulares."
+    solves:
+      en: "Getting high accuracy on tables without deep learning, including missing values and categorical columns."
+      es: "Lograr mucha precisión con tablas sin redes neuronales, incluidos valores faltantes y columnas categóricas."
+    why:
+      en: "It wins many tabular benchmarks, trains on CPU or GPU and follows the scikit-learn API."
+      es: "Gana muchas comparaciones con datos tabulares, entrena en CPU o GPU y sigue la API de scikit-learn."
+    example: |
+      from sklearn.datasets import load_breast_cancer
+      from sklearn.model_selection import train_test_split
+      from xgboost import XGBClassifier
+
+      X, y = load_breast_cancer(return_X_y=True, as_frame=True)
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, stratify=y, random_state=0
+      )
+
+      modelo = XGBClassifier(n_estimators=200, max_depth=4, learning_rate=0.1)
+      modelo.fit(X_train, y_train)
+      print(f"exactitud: {modelo.score(X_test, y_test):.3f}")
+
+      importancia = dict(zip(X.columns, modelo.feature_importances_))
+      print(max(importancia, key=importancia.get))
+    docs: https://xgboost.readthedocs.io/en/stable/
+
+  - project: kombu
+    use:
+      en: "Messaging library for queues over RabbitMQ, Redis, Amazon SQS and other brokers. Celery uses it to move its tasks."
+      es: "Librería de mensajería para colas sobre RabbitMQ, Redis, Amazon SQS y otros brokers. Celery la usa para mover sus tareas."
+    solves:
+      en: "Writing different code for each broker, and handling reconnections and serialization by hand."
+      es: "Escribir código distinto para cada broker y manejar a mano las reconexiones y la serialización."
+    why:
+      en: "One API works with every transport, including an in memory one for tests, and Celery has battle tested it for years."
+      es: "Una sola API sirve para todos los transportes, incluido uno en memoria para tests, y Celery la viene probando hace años."
+    example: |
+      from kombu import Connection
+
+      # En producción: "amqp://usuario:clave@rabbit//" o "redis://localhost"
+      with Connection("memory://") as conexion:
+          cola = conexion.SimpleQueue("tareas")
+          cola.put({"id": 1, "accion": "enviar_mail"})
+
+          mensaje = cola.get(block=True, timeout=1)
+          print(mensaje.payload)  # {'id': 1, 'accion': 'enviar_mail'}
+          mensaje.ack()
+          cola.close()
+    docs: https://docs.celeryq.dev/projects/kombu/en/stable/
+
+  - project: sagemaker
+    use:
+      en: "Training, tuning and deploying machine learning models on Amazon SageMaker from Python."
+      es: "Entrenar, ajustar y desplegar modelos de machine learning en Amazon SageMaker desde Python."
+    solves:
+      en: "Running training on cloud machines and publishing models as endpoints without assembling the AWS calls by hand."
+      es: "Entrenar en máquinas de la nube y publicar modelos como endpoints sin armar a mano las llamadas a AWS."
+    why:
+      en: "It is the official SDK. Version 3 split it into packages and replaced Estimator with ModelTrainer, so older tutorials do not apply."
+      es: "Es el SDK oficial. La versión 3 lo dividió en paquetes y cambió Estimator por ModelTrainer, así que los tutoriales viejos no sirven."
+    example: |
+      # Necesita credenciales de AWS y un rol de SageMaker
+      import os
+
+      from sagemaker.train import ModelTrainer
+      from sagemaker.core.training.configs import (
+          Compute, InputData, SourceCode,
+      )
+
+      entrenador = ModelTrainer(
+          training_image=os.environ["IMAGEN_DE_ENTRENAMIENTO"],  # en ECR
+          source_code=SourceCode(source_dir="src", entry_script="train.py"),
+          compute=Compute(instance_type="ml.m5.xlarge", instance_count=1),
+          role="arn:aws:iam::123456789012:role/SageMakerRole",
+      )
+      entrenador.train(
+          input_data_config=[
+              InputData(channel_name="train", data_source="s3://bucket/train")
+          ]
+      )
+      print(entrenador.latest_training_job.training_job_name)
+    docs: https://sagemaker.readthedocs.io/en/stable/
+
+  - project: spacy
+    use:
+      en: "Industrial natural language processing: tokens, lemmas, parts of speech, named entities and dependencies."
+      es: "Procesamiento de lenguaje natural para producción: tokens, lemas, categorías gramaticales, entidades y dependencias."
+    solves:
+      en: "Analyzing large amounts of text in many languages with trained pipelines instead of hand written rules."
+      es: "Analizar mucho texto en muchos idiomas con pipelines entrenados en lugar de reglas escritas a mano."
+    why:
+      en: "It is fast, has trained models for Spanish and many other languages, and pipelines can be extended or trained with your own data."
+      es: "Es rápida, tiene modelos entrenados para español y muchos otros idiomas, y los pipelines se pueden extender o entrenar con datos propios."
+    example: |
+      # Antes: python -m spacy download es_core_news_sm
+      import spacy
+
+      nlp = spacy.load("es_core_news_sm")
+      doc = nlp("Guido van Rossum publicó Python en Ámsterdam en 1991.")
+
+      for entidad in doc.ents:
+          print(entidad.text, entidad.label_)
+      for token in doc[:4]:
+          print(token.text, token.lemma_, token.pos_)
+    docs: https://spacy.io/usage
+
+  - project: prometheus-client
+    use:
+      en: "Exposing application metrics, such as counters, gauges and histograms, for Prometheus to collect."
+      es: "Exponer métricas de una aplicación, como contadores, medidores e histogramas, para que Prometheus las recolecte."
+    solves:
+      en: "Knowing how many requests a service handles and how long they take, without reading logs."
+      es: "Saber cuántos pedidos atiende un servicio y cuánto tardan, sin leer logs."
+    why:
+      en: "It is the official client: a decorator or a single line per metric, and a /metrics endpoint in the format Prometheus expects."
+      es: "Es el cliente oficial: un decorador o una línea por métrica, y un endpoint /metrics en el formato que espera Prometheus."
+    example: |
+      import random
+      import time
+
+      from prometheus_client import Counter, Histogram, start_http_server
+
+      PEDIDOS = Counter("app_pedidos", "Pedidos atendidos", ["ruta"])
+      DEMORA = Histogram("app_demora_segundos", "Tiempo por pedido")
+
+
+      @DEMORA.time()
+      def atender(ruta):
+          PEDIDOS.labels(ruta=ruta).inc()
+          time.sleep(random.random() / 10)
+
+
+      start_http_server(8000)  # Prometheus lee http://localhost:8000/metrics
+      while True:
+          atender(random.choice(["/", "/api"]))
+    docs: https://prometheus.github.io/client_python/
+
+  - project: pulp
+    use:
+      en: "Modeling linear and integer optimization problems in Python and solving them with CBC, HiGHS and other solvers."
+      es: "Modelar problemas de optimización lineal y entera en Python y resolverlos con CBC, HiGHS y otros solvers."
+    solves:
+      en: "Deciding quantities, assignments or schedules with constraints, without writing a solver file format by hand."
+      es: "Decidir cantidades, asignaciones o turnos con restricciones sin escribir a mano el formato de un solver."
+    why:
+      en: "Constraints are written like math, with sums and inequalities. Since version 4 variables are created from the problem and the solver is installed apart, for example with pulp[cbc]."
+      es: "Las restricciones se escriben como en matemática, con sumas y desigualdades. Desde la versión 4 las variables se crean desde el problema y el solver se instala aparte, por ejemplo con pulp[cbc]."
+    example: |
+      # pip install "pulp[cbc]"
+      import pulp
+
+      # Cuántas mesas (ganancia 30) y sillas (ganancia 10) fabricar
+      problema = pulp.LpProblem("taller", pulp.LpMaximize)
+      mesas = problema.add_variable("mesas", lowBound=0, cat="Integer")
+      sillas = problema.add_variable("sillas", lowBound=0, cat="Integer")
+
+      problema += 30 * mesas + 10 * sillas  # objetivo
+      problema += 4 * mesas + sillas <= 40, "horas_de_carpinteria"
+      problema += 2 * mesas + 2 * sillas <= 30, "horas_de_pintura"
+
+      resultado = problema.solve(pulp.COIN_CMD(msg=False))  # CBC
+      print(resultado.status.name, mesas.value(), sillas.value())
+      print("ganancia:", pulp.value(problema.objective))
+    docs: https://www.coin-or.org/pulp/
+
+  - project: arrow
+    use:
+      en: "Creating, converting, shifting and formatting dates and times with time zones through one friendly type."
+      es: "Crear, convertir, desplazar y formatear fechas y horas con zonas horarias a través de un solo tipo amigable."
+    solves:
+      en: "Juggling datetime, time zones and formatting codes for everyday date tasks."
+      es: "Hacer malabares con datetime, zonas horarias y códigos de formato para tareas cotidianas con fechas."
+    why:
+      en: "It is time zone aware by default and adds humanize in many languages, ranges and spans; cookiecutter uses it."
+      es: "Tiene en cuenta la zona horaria por defecto y suma humanize en muchos idiomas, rangos e intervalos; cookiecutter la usa."
+    example: |
+      import arrow
+
+      ahora = arrow.utcnow()
+      print(ahora.to("America/Argentina/Buenos_Aires").format("DD/MM HH:mm"))
+
+      vuelo = arrow.get("2026-12-24 18:30", tzinfo="Europe/Madrid")
+      print(vuelo.to("America/Argentina/Buenos_Aires").isoformat())
+      print(vuelo.shift(days=3, hours=-2).format("dddd D", locale="es"))
+
+      print(ahora.shift(hours=-3).humanize(locale="es"))  # hace 3 horas
+      inicio, fin = arrow.get("2026-12-11").span("week")
+      print(inicio.date(), fin.date())
+    docs: https://arrow.readthedocs.io/
+
+  - project: vectorbt
+    use:
+      en: "Backtesting and analyzing trading strategies on price series, testing many parameter combinations at once."
+      es: "Probar estrategias de trading sobre series de precios y analizarlas, con muchas combinaciones de parámetros a la vez."
+    solves:
+      en: "Slow event loops when comparing hundreds of variations of a strategy."
+      es: "Lo lento de los ciclos por evento cuando se comparan cientos de variantes de una estrategia."
+    why:
+      en: "It works on whole NumPy and pandas arrays compiled with Numba, and returns statistics and charts for each portfolio."
+      es: "Trabaja sobre arreglos enteros de NumPy y pandas compilados con Numba, y devuelve estadísticas y gráficos de cada cartera."
+    example: |
+      import numpy as np
+      import pandas as pd
+      import vectorbt as vbt
+
+      # Precios simulados; con datos reales: vbt.YFData.download("BTC-USD")
+      rng = np.random.default_rng(0)
+      fechas = pd.date_range("2025-01-01", periods=500, freq="D")
+      precio = pd.Series(
+          100 * np.exp(rng.normal(0, 0.01, 500).cumsum()), index=fechas
+      )
+
+      rapida, lenta = vbt.MA.run_combs(precio, window=[10, 50], r=2)
+      entradas = rapida.ma_crossed_above(lenta)
+      salidas = rapida.ma_crossed_below(lenta)
+
+      cartera = vbt.Portfolio.from_signals(precio, entradas, salidas)
+      print(cartera.total_return())
+      print(cartera.stats()[["Total Trades", "Max Drawdown [%]"]])
+    docs: https://vectorbt.dev/
+
+  - project: gpiozero
+    use:
+      en: "Controlling LEDs, buttons, sensors and motors on the Raspberry Pi GPIO pins."
+      es: "Controlar LEDs, botones, sensores y motores con los pines GPIO de la Raspberry Pi."
+    solves:
+      en: "Low level pin setup and polling loops for simple electronics projects."
+      es: "La configuración de pines a bajo nivel y los ciclos de sondeo para proyectos simples de electrónica."
+    why:
+      en: "Each device is an object with readable actions, events are plain functions, and it ships mock pins to test without hardware."
+      es: "Cada dispositivo es un objeto con acciones legibles, los eventos son funciones comunes y trae pines simulados para probar sin hardware."
+    example: |
+      # Sin Raspberry Pi: GPIOZERO_PIN_FACTORY=mock simula los pines
+      from signal import pause
+
+      from gpiozero import LED, Button
+
+      led = LED(17)
+      boton = Button(2)
+
+      boton.when_pressed = led.on
+      boton.when_released = led.off
+
+      pause()  # espera eventos
+    docs: https://gpiozero.readthedocs.io/
+
+  - project: rdkit
+    use:
+      en: "Cheminformatics: reading molecules, computing descriptors, searching substructures and drawing them."
+      es: "Quimioinformática: leer moléculas, calcular descriptores, buscar subestructuras y dibujarlas."
+    solves:
+      en: "Working with chemical structures as data, for example to filter compound libraries or build features for models."
+      es: "Trabajar con estructuras químicas como datos, por ejemplo para filtrar bibliotecas de compuestos o armar variables para modelos."
+    why:
+      en: "It is the open source standard of the field, with a C++ core, SMILES and SMARTS support and wheels on PyPI."
+      es: "Es el estándar de código abierto del área, con núcleo en C++, soporte de SMILES y SMARTS y wheels en PyPI."
+    example: |
+      from rdkit import Chem
+      from rdkit.Chem import Descriptors, Draw, rdMolDescriptors
+
+      aspirina = Chem.MolFromSmiles("CC(=O)Oc1ccccc1C(=O)O")
+      print(rdMolDescriptors.CalcMolFormula(aspirina))  # C9H8O4
+      print(round(Descriptors.MolWt(aspirina), 2))  # 180.16
+      print(Descriptors.NumHDonors(aspirina), Descriptors.NumHAcceptors(aspirina))
+
+      acido = Chem.MolFromSmarts("C(=O)[OX2H1]")  # ácido carboxílico
+      print(aspirina.HasSubstructMatch(acido))  # True
+      Draw.MolToFile(aspirina, "aspirina.png")
+    docs: https://www.rdkit.org/docs/
+
+  - project: html5lib
+    use:
+      en: "Parsing HTML exactly like a web browser does, following the HTML5 specification."
+      es: "Analizar HTML exactamente como lo hace un navegador, siguiendo la especificación HTML5."
+    solves:
+      en: "Broken real world HTML that other parsers read differently from what the browser shows."
+      es: "El HTML roto de páginas reales, que otros parsers leen distinto de lo que muestra el navegador."
+    why:
+      en: "It implements the standard algorithm in pure Python. It is slower than lxml, and BeautifulSoup can use it as its parser."
+      es: "Implementa el algoritmo estándar en Python puro. Es más lenta que lxml, y BeautifulSoup puede usarla como parser."
+    example: |
+      import html5lib
+
+      roto = "<p>Uno<p>Dos <b>negrita <i>cruzada</b> fin</i><td>celda"
+      doc = html5lib.parse(roto, namespaceHTMLElements=False)
+
+      for parrafo in doc.iter("p"):
+          print(repr("".join(parrafo.itertext())))
+      print(html5lib.serialize(doc, tree="etree"))
+      # Desde BeautifulSoup: BeautifulSoup(roto, "html5lib")
+    docs: https://html5lib.readthedocs.io/
+
+  - project: pyopenssl
+    use:
+      en: "Python wrapper of OpenSSL for TLS connections and certificates. Certbot, through its acme library, uses it."
+      es: "Envoltorio de OpenSSL para Python, para conexiones TLS y certificados. Certbot, a través de su librería acme, la usa."
+    solves:
+      en: "Reaching OpenSSL features that the standard ssl module does not expose."
+      es: "Llegar a funciones de OpenSSL que el módulo ssl de la biblioteca estándar no expone."
+    why:
+      en: "It is maintained by the same team as cryptography, which the project itself recommends for new code; it does not check host names alone."
+      es: "La mantiene el mismo equipo que cryptography, que el propio proyecto recomienda para código nuevo; no verifica nombres de host por sí sola."
+    example: |
+      import socket
+
+      from OpenSSL import SSL
+
+      contexto = SSL.Context(SSL.TLS_CLIENT_METHOD)
+      contexto.set_verify(SSL.VERIFY_PEER)
+      contexto.set_default_verify_paths()
+
+      with socket.create_connection(("pypi.org", 443)) as sock:
+          conexion = SSL.Connection(contexto, sock)
+          conexion.set_tlsext_host_name(b"pypi.org")
+          conexion.set_connect_state()
+          conexion.do_handshake()
+          cert = conexion.get_peer_certificate(as_cryptography=True)
+          print(conexion.get_protocol_version_name())  # TLSv1.3
+          print(cert.subject.rfc4514_string(), cert.not_valid_after_utc)
+          conexion.shutdown()
+    docs: https://www.pyopenssl.org/
+
+  - project: msgpack
+    use:
+      en: "Binary serialization in the MessagePack format: like JSON, but more compact and faster."
+      es: "Serialización binaria en formato MessagePack: como JSON, pero más compacta y rápida."
+    solves:
+      en: "JSON payloads that are too big or slow for caches, queues or internal protocols, and that cannot carry bytes."
+      es: "Datos en JSON demasiado grandes o lentos para cachés, colas o protocolos internos, y que no pueden llevar bytes."
+    why:
+      en: "Its C extension is very fast, it carries bytes and dates, and Dask distributed and Ray use it to talk between processes."
+      es: "Su extensión en C es muy rápida, lleva bytes y fechas, y Dask distributed y Ray la usan para hablar entre procesos."
+    example: |
+      import datetime
+      import json
+
+      import msgpack
+
+      evento = {"id": 7, "tags": ["a", "b"], "ok": True, "valor": 3.5}
+      paquete = msgpack.packb(evento)
+      print(len(paquete), "bytes contra", len(json.dumps(evento)), "en JSON")
+      print(msgpack.unpackb(paquete) == evento)  # True
+
+      hora = datetime.datetime(2026, 12, 11, tzinfo=datetime.timezone.utc)
+      print(msgpack.unpackb(msgpack.packb(hora, datetime=True), timestamp=3))
+
+      lector = msgpack.Unpacker()
+      lector.feed(paquete + paquete)  # varios mensajes seguidos
+      print(sum(1 for _ in lector))  # 2
+    docs: https://msgpack-python.readthedocs.io/
+
+  - project: pingouin
+    use:
+      en: "Statistical tests with tidy results: t tests, ANOVA, correlations, normality and effect sizes."
+      es: "Pruebas estadísticas con resultados ordenados: pruebas t, ANOVA, correlaciones, normalidad y tamaños de efecto."
+    solves:
+      en: "Getting a p value, its effect size and its power by gluing together several SciPy and statsmodels calls."
+      es: "Tener el valor p, el tamaño de efecto y la potencia pegando varias llamadas de SciPy y statsmodels."
+    why:
+      en: "Each test returns a DataFrame with everything a report needs, and the functions take pandas columns directly."
+      es: "Cada prueba devuelve un DataFrame con todo lo que pide un informe, y las funciones toman columnas de pandas directamente."
+    example: |
+      import numpy as np
+      import pandas as pd
+      import pingouin as pg
+
+      rng = np.random.default_rng(0)
+      df = pd.DataFrame({
+          "grupo": ["control"] * 40 + ["tratado"] * 40,
+          "valor": np.r_[rng.normal(100, 15, 40), rng.normal(110, 15, 40)],
+      })
+      control = df.query("grupo == 'control'").valor
+      tratado = df.query("grupo == 'tratado'").valor
+
+      print(pg.ttest(tratado, control).round(3))  # T, p, d de Cohen, potencia
+      print(pg.normality(df, dv="valor", group="grupo"))
+      print(pg.anova(data=df, dv="valor", between="grupo").round(3))
+    docs: https://pingouin-stats.org/
+
+  - project: mimesis
+    use:
+      en: "Generating fake but realistic data, such as names, addresses, emails and dates, in many languages."
+      es: "Generar datos falsos pero realistas, como nombres, direcciones, mails y fechas, en muchos idiomas."
+    solves:
+      en: "Filling test databases, demos and fixtures without using real personal data."
+      es: "Llenar bases de prueba, demos y fixtures sin usar datos personales reales."
+    why:
+      en: "It is fast, reproducible with a seed, and its schemas generate whole rows ready for a DataFrame or a database."
+      es: "Es rápida, reproducible con una semilla, y sus esquemas generan filas enteras listas para un DataFrame o una base."
+    example: |
+      from mimesis import Address, Locale, Person
+      from mimesis.schema import Field, Schema
+
+      persona = Person(Locale.ES, seed=42)
+      print(persona.full_name(), persona.email())
+      print(Address(Locale.ES, seed=42).city())
+
+      campo = Field(Locale.ES, seed=42)
+      esquema = Schema(
+          schema=lambda: {
+              "id": campo("increment"),
+              "nombre": campo("person.full_name"),
+              "nacimiento": campo("datetime.date", start=1960, end=2005),
+          },
+          iterations=3,
+      )
+      for fila in esquema:
+          print(fila)
+    docs: https://mimesis.name/
+
+  - project: pytest-asyncio
+    use:
+      en: "pytest plugin to write tests and fixtures as async functions."
+      es: "Plugin de pytest para escribir tests y fixtures como funciones asincrónicas."
+    solves:
+      en: "Testing asyncio code without starting and closing an event loop by hand in each test."
+      es: "Probar código con asyncio sin abrir y cerrar a mano un event loop en cada test."
+    why:
+      en: "A marker turns any async test into a normal one, and async fixtures get the same scopes as regular ones."
+      es: "Una marca convierte cualquier test asincrónico en uno normal, y las fixtures asincrónicas tienen los mismos alcances que las comunes."
+    example: |
+      # pytest con asyncio_default_fixture_loop_scope = "function"
+      import asyncio
+
+      import pytest
+
+
+      async def buscar(usuario_id):
+          await asyncio.sleep(0.01)  # como un pedido a una base o una API
+          return {"id": usuario_id, "activo": True}
+
+
+      @pytest.mark.asyncio
+      async def test_buscar_devuelve_el_usuario():
+          assert await buscar(7) == {"id": 7, "activo": True}
+
+
+      @pytest.mark.asyncio
+      async def test_varios_a_la_vez():
+          usuarios = await asyncio.gather(*(buscar(i) for i in range(3)))
+          assert [u["id"] for u in usuarios] == [0, 1, 2]
+    docs: https://pytest-asyncio.readthedocs.io/
+
+  - project: sktime
+    use:
+      en: "Machine learning for time series with a scikit-learn style API: forecasting, classification and more."
+      es: "Machine learning para series de tiempo con una API al estilo scikit-learn: pronóstico, clasificación y más."
+    solves:
+      en: "Every forecasting library having its own interface, which makes comparing and combining models hard."
+      es: "Que cada librería de pronóstico tenga su propia interfaz, lo que complica comparar y combinar modelos."
+    why:
+      en: "One fit and predict interface covers its own models and those of statsmodels, Prophet and others, plus time series cross validation."
+      es: "Una sola interfaz fit y predict cubre sus modelos y los de statsmodels, Prophet y otros, además de validación cruzada temporal."
+    example: |
+      # pip install sktime statsmodels
+      from sktime.datasets import load_airline
+      from sktime.forecasting.theta import ThetaForecaster
+      from sktime.performance_metrics.forecasting import (
+          mean_absolute_percentage_error,
+      )
+      from sktime.split import temporal_train_test_split
+
+      y = load_airline()  # pasajeros mensuales, 1949-1960
+      y_train, y_test = temporal_train_test_split(y, test_size=12)
+
+      modelo = ThetaForecaster(sp=12)  # estacionalidad anual
+      modelo.fit(y_train)
+      y_pred = modelo.predict(fh=list(range(1, 13)))
+      print(y_pred.head(3))
+      print(f"error: {mean_absolute_percentage_error(y_test, y_pred):.1%}")
+    docs: https://www.sktime.net/
+
+  - project: cycler
+    use:
+      en: "Support library: composable cycles of style properties. Matplotlib uses it to alternate the colors and lines of each series."
+      es: "Librería de soporte: ciclos combinables de propiedades de estilo. Matplotlib la usa para alternar colores y líneas de cada serie."
+    solves:
+      en: "Setting by hand the color and line style of every series in a chart."
+      es: "Elegir a mano el color y el tipo de línea de cada serie de un gráfico."
+    why:
+      en: "Cycles add up with + and multiply with *, and Matplotlib takes them directly in prop_cycle."
+      es: "Los ciclos se suman con + y se multiplican con *, y Matplotlib los toma directamente en prop_cycle."
+    example: |
+      # Matplotlib usa cycler para el ciclo de estilos de cada gráfico
+      import matplotlib.pyplot as plt
+      from cycler import cycler
+
+      estilos = cycler(color=["#1b9e77", "#d95f02", "#7570b3"]) + cycler(
+          linestyle=["-", "--", ":"]
+      )
+      for estilo in estilos:
+          print(estilo)  # {'color': '#1b9e77', 'linestyle': '-'} ...
+
+      plt.rc("axes", prop_cycle=estilos)
+      for k in range(1, 4):
+          plt.plot([0, 1, 2], [0, k, 2 * k], label=f"serie {k}")
+      plt.legend()
+      plt.savefig("series.png")
+    docs: https://matplotlib.org/cycler/
+
+  - project: werkzeug
+    use:
+      en: "WSGI toolkit: requests, responses, routing, a development server and a test client. Flask is built on it."
+      es: "Caja de herramientas WSGI: pedidos, respuestas, rutas, servidor de desarrollo y cliente de pruebas. Flask está hecho sobre ella."
+    solves:
+      en: "Parsing headers, forms, cookies and files by hand in a Python web application."
+      es: "Leer a mano encabezados, formularios, cookies y archivos en una aplicación web en Python."
+    why:
+      en: "It is a well tested foundation that frameworks reuse, and it can also build small apps and test any WSGI app without a server."
+      es: "Es una base muy probada que los frameworks reusan, y además sirve para apps chicas y para probar cualquier app WSGI sin servidor."
+    example: |
+      from werkzeug.test import Client
+      from werkzeug.wrappers import Request, Response
+
+
+      @Request.application
+      def app(request):
+          nombre = request.args.get("nombre", "mundo")
+          return Response(f"Hola, {nombre}", mimetype="text/plain")
+
+
+      cliente = Client(app)  # prueba la app sin levantar un servidor
+      respuesta = cliente.get("/?nombre=Ada")
+      print(respuesta.status_code, respuesta.get_data(as_text=True))
+
+      if __name__ == "__main__":
+          from werkzeug.serving import run_simple
+
+          run_simple("localhost", 8000, app, use_reloader=True)
+    docs: https://werkzeug.palletsprojects.com/
+
+  - project: typing-extensions
+    use:
+      en: "Support library: new typing features for older Pythons. pydantic, SQLAlchemy and many other libraries depend on it."
+      es: "Librería de soporte: funciones nuevas de typing para Pythons anteriores. pydantic, SQLAlchemy y muchas otras dependen de ella."
+    solves:
+      en: "Using recent type hints without requiring the newest Python version."
+      es: "Usar anotaciones de tipo recientes sin exigir la versión más nueva de Python."
+    why:
+      en: "It is maintained by the Python typing team, and each name behaves like the standard library one when that exists."
+      es: "La mantiene el equipo de typing de Python, y cada nombre se comporta como el de la biblioteca estándar cuando existe."
+    example: |
+      from typing_extensions import ReadOnly, TypedDict, override
+
+
+      class Usuario(TypedDict):
+          id: ReadOnly[int]  # mypy avisa si alguien lo cambia
+          nombre: str
+
+
+      class Cliente:
+          def guardar(self) -> None:
+              print("guardado", Usuario(id=1, nombre="Ada"))
+
+
+      class ClienteVip(Cliente):
+          @override  # mypy avisa si Cliente deja de tener guardar
+          def guardar(self) -> None:
+              super().guardar()
+
+
+      ClienteVip().guardar()
+    docs: https://typing-extensions.readthedocs.io/

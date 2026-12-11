@@ -29,16 +29,20 @@
   descargadas de cada categoría (unas 260 más); seguir hasta cubrir el 80 % del catálogo (400 de 500). Las de soporte
   dicen que lo son y qué librería las usa. El 20 % restante se decide a criterio al llegar al 80 %.
 - **Orden acordado (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~Etapa 8c~~ (diseño e implementación, 2026-12-10).
-- 🚧 **Etapa 8c — Releases recientes del catálogo** (implementada el 2026-12-10 en `etapa-8c-releases`, falta el PR):
+- ✅ **Etapa 8c — Releases recientes del catálogo** (mergeada en el PR #25, 2026-12-10; en producción con la corrida diaria siguiente):
   versiones estables de los últimos 7 días de las 500 librerías, desde el RSS por proyecto de PyPI, a diario dentro
   de `ingest`. Página `/releases/`, bloque en la portada y "Última versión" en la ficha. Diseño: sección 8c de
   `docs/design/etapa-8-fuente-de-informacion.md`.
-- 📋 **Guías, ronda 4:** la siguiente sin guía de cada categoría, con el ranking recalculado.
+- 📋 **Guías, ronda 5:** la siguiente sin guía de cada categoría con librerías pendientes, con el ranking recalculado.
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
+- ✅ **Guías, ronda 4 + buscador y descripciones** (2026-12-11, falta el PR): 40 guías (181 en total), una por cada
+  categoría con librerías sin guía (39; imaging ya estaba completa) más typing-extensions; las 6 de soporte lo dicen y
+  nombran a quien las usa. Por feedback externo: buscador por nombre en `/library/` (junto a los tags, con enlace
+  arriba) y descripción propia en `/python/`, `/library/`, `/compare/`, dominios y categorías.
 - ✅ **Guías, ronda 3** (PR #24, 2026-12-10): la siguiente librería sin guía de cada una de las 40 categorías (141 en
   total); las 7 de soporte dicen que lo son y qué librería las usa.
 - ✅ **Links externos en pestaña nueva** (PR #23, 2026-12-09): `target="_blank"`, `rel` con `noopener noreferrer` y aviso

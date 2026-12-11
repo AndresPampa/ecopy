@@ -41,7 +41,7 @@ combinado** que las mezcle.
   ordenados por estrellas, con la marca "en el catálogo". Lista automática semanal, no una recomendación.
 - **Categorías** en dos niveles (Data & AI, Development, Infrastructure & Operations, Multimedia &
   Specialized, Utilities → subcategorías como ML, desarrollo web o scraping), con página propia, y
-  tags para filtrar por característica.
+  tags para filtrar por característica. En `/library/`, un buscador por nombre se combina con los tags.
 
 Principios: los rankings de años cerrados se congelan, los renombres de paquetes se enlazan pero no se
 suman, y cada dato guarda su procedencia.
@@ -247,9 +247,12 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - **Links externos en pestaña nueva** ✅: todo link que sale del sitio abre en otra pestaña, con aviso para
   lectores de pantalla; la navegación interna sigue en la misma.
 - **Guías, ronda 3** ✅: 40 guías más, la siguiente de cada categoría por descargas de 2026.
-- **Etapa 8c — Releases recientes** ✅: `/releases/` con las versiones estables de los últimos 7 días de las 500
+- **Etapa 8c — Releases recientes** ✅ (PR #25, 2026-12-10): `/releases/` con las versiones estables de los últimos 7 días de las 500
   librerías, bloque en la portada y "Última versión" en cada ficha (RSS y JSON de PyPI, a diario dentro de `ingest`).
-- **Siguiente:** guías, ronda 4.
+- **Guías, ronda 4** ✅: 40 guías más (181 en total): la siguiente de cada categoría por descargas de 2026; imaging ya
+  estaba completa y la 40 es typing-extensions. Suma un buscador por nombre en `/library/` y una descripción propia
+  en cada página de sección (feedback externo).
+- **Siguiente:** guías, ronda 5.
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

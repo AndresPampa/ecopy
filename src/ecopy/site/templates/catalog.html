@@ -1,12 +1,16 @@
 {% extends "_base.html" %}
 {%- import "_macros.html" as m with context %}
 {%- block title %}{{ t.catalog_title }}{% endblock %}
+{%- block description %}{{ t.catalog_description.format(n=browse.rows|length) }}{% endblock %}
 {%- block scripts %}
 <script src="{{ asset("filter.js") }}" defer></script>
 {%- endblock %}
 {%- block content %}
 <h1>{{ t.catalog_title }}</h1>
 <p class="lead">{{ t.catalog_lead }}</p>
+{%- if ranking %}
+<p class="jump"><a href="#all-libraries">{{ t.search_jump.format(n=browse.rows|length) }}</a></p>
+{%- endif %}
 {%- if ranking %}
 <section class="categories">
 <h2>{{ t.categories_title }}</h2>
@@ -38,13 +42,19 @@
 </details>
 </section>
 <section>
-<h2>{{ t.all_libraries }}</h2>
+<h2 id="all-libraries" tabindex="-1">{{ t.all_libraries }}</h2>
 {%- endif %}
-<div id="filters" class="filters" role="group" aria-label="{{ t.filter_label }}" hidden>
+<search id="filters" class="filters" hidden>
+<form id="filter-form" action="" method="get">
+<label for="q">{{ t.search_label }}</label>
+<input type="search" id="q" name="q" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="filter-count">
+<div class="chips" role="group" aria-label="{{ t.filter_label }}">
 {%- for tag in browse.tags %}
 <button class="chip" type="button" data-tag="{{ tag }}" aria-pressed="false">{{ tag|label(lang) }}</button>
 {%- endfor %}
 </div>
+</form>
+</search>
 <p id="filter-count" class="note" role="status" data-template="{{ t.filter_count }}"></p>
 {{ m.library_table(browse.rows) }}
 {%- if ranking %}
