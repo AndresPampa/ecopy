@@ -119,6 +119,26 @@ TEXTS = {
         "trend_col": "Share of PyPI, 36 months",
         "filter_label": "Filter by tag",
         "filter_count": "{shown} of {total} libraries",
+        "search_label": "Search libraries",
+        "search_jump": "Search or filter the {n} libraries",
+        "catalog_description": (
+            "The {n} libraries of the eco-py catalog by monthly downloads, with their category, "
+            "trend and a search by name or tag."
+        ),
+        "python_description": (
+            "Python versions: what each one brings, with its PEPs, support phase, end of life and "
+            "latest patch."
+        ),
+        "compare_description": (
+            "Compare up to four Python libraries on one chart of their share of PyPI downloads."
+        ),
+        "domain_description": (
+            "{name} in the Python ecosystem: share of PyPI downloads per year, its categories and "
+            "libraries."
+        ),
+        "category_description": (
+            "{name} libraries for Python: share of PyPI downloads per year and the most downloaded."
+        ),
         "last_month_col": "Last closed month",
         "movers_home": "Biggest gains in {year}",
         "movers_unit": "In share points.",
@@ -426,6 +446,28 @@ TEXTS = {
         "catalog_lead": "El catálogo de eco-py, por descargas del último mes cerrado.",
         "trend_col": "Cuota de PyPI, 36 meses",
         "filter_label": "Filtrar por tag",
+        "search_label": "Buscar librerías",
+        "search_jump": "Buscar o filtrar las {n} librerías",
+        "catalog_description": (
+            "Las {n} librerías del catálogo de eco-py por descargas mensuales, con su categoría, "
+            "tendencia y un buscador por nombre o tag."
+        ),
+        "python_description": (
+            "Versiones de Python: qué trae cada una, con sus PEPs, fase de soporte, fin de vida y "
+            "último parche."
+        ),
+        "compare_description": (
+            "Compará hasta cuatro librerías de Python en un gráfico de su cuota de las descargas "
+            "de PyPI."
+        ),
+        "domain_description": (
+            "{name} en el ecosistema Python: cuota de las descargas de PyPI por año, sus "
+            "categorías y librerías."
+        ),
+        "category_description": (
+            "Librerías de Python de {name}: cuota de las descargas de PyPI por año y las más "
+            "descargadas."
+        ),
         "filter_count": "{shown} de {total} librerías",
         "last_month_col": "Último mes cerrado",
         "movers_home": "Mayores subas de {year}",

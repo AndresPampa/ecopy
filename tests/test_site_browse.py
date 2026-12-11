@@ -242,6 +242,43 @@ def test_rows_and_controls_are_ready_for_the_tag_filter(tmp_path):
     assert re.search(r'<script src="/static/filter\.js\?v=[0-9a-f]{12}" defer>', html)
 
 
+def test_the_catalog_has_a_search_by_name_next_to_the_tag_filter(tmp_path):
+    """Feedback externo (2026-12-11): con 500 librerías no se encontraba buscador ni filtros."""
+    build(tmp_path, data=browse(row(project="Flask_SQLAlchemy")))
+
+    for lang, label in (("en", "Search libraries"), ("es", "Buscar librerías")):
+        html = read(tmp_path, "library", lang)
+        controls = re.search(r'<search id="filters"[^>]*hidden>(.*?)</search>', html, re.S)
+        assert controls, lang
+        assert f'<label for="q">{label}</label>' in controls.group(1)
+        assert re.search(r'<input type="search" id="q" name="q"[^>]*spellcheck="false"', html)
+        assert 'data-tag="async"' in controls.group(1)
+        assert 'data-name="flask-sqlalchemy"' in html
+        assert 'href="#all-libraries"' in html and 'id="all-libraries"' in html
+
+
+DESCRIBED_PAGES = ("library", "python", "compare", "domain/development", "category/web")
+
+
+def meta_description(html: str) -> str:
+    return re.search(r'<meta name="description" content="([^"]*)">', html).group(1)
+
+
+def test_each_section_page_has_a_description_of_its_own_content(tmp_path):
+    """Feedback externo (2026-12-11): /python/ heredaba la descripción del sitio, que habla de
+    adopción de versiones, y esa página no la muestra."""
+    build(tmp_path)
+
+    for lang in ("en", "es"):
+        home = meta_description((tmp_path / lang / "index.html").read_text())
+        descriptions = {p: meta_description(read(tmp_path, p, lang)) for p in DESCRIBED_PAGES}
+        assert home not in descriptions.values(), lang
+        assert len(set(descriptions.values())) == len(DESCRIBED_PAGES), lang
+        assert "adop" not in descriptions["python"].lower(), lang
+    assert "Web development" in meta_description(read(tmp_path, "category/web"))
+    assert "Desarrollo" in meta_description(read(tmp_path, "domain/development", "es"))
+
+
 def test_domain_and_category_pages_show_share_per_year_and_their_libraries(tmp_path):
     build(tmp_path)
 

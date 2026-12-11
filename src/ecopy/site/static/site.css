@@ -770,6 +770,39 @@ table.ranking .track {
   display: none;
 }
 
+.filters form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.filters label {
+  margin-bottom: -6px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.filters input[type="search"] {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.filters .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jump {
+  margin-top: -4px;
+  font-size: 0.875rem;
+}
+
+#all-libraries {
+  scroll-margin-top: 16px;
+}
+
 .chip {
   padding: 3px 12px;
   border: 1px solid var(--rule);

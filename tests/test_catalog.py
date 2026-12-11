@@ -532,6 +532,49 @@ def test_the_real_guides_are_valid_and_cover_the_best_known_libraries():
         assert catalog.guide(project) is not None, project
 
 
+# Guías del PR #17 (2026-12-01): las primeras 31, de las librerías más conocidas.
+ORIGINAL_GUIDES = [
+    "requests",
+    "httpx",
+    "aiohttp",
+    "fastapi",
+    "django",
+    "flask",
+    "uvicorn",
+    "pydantic",
+    "attrs",
+    "sqlalchemy",
+    "alembic",
+    "numpy",
+    "pandas",
+    "polars",
+    "pyarrow",
+    "matplotlib",
+    "scikit-learn",
+    "torch",
+    "pytest",
+    "mypy",
+    "click",
+    "typer",
+    "rich",
+    "tqdm",
+    "jinja2",
+    "pyyaml",
+    "beautifulsoup4",
+    "pillow",
+    "boto3",
+    "celery",
+    "python-dateutil",
+]
+
+
+def test_the_original_guides_are_there():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in ORIGINAL_GUIDES if catalog.guide(p) is None] == []
+    assert len(set(ORIGINAL_GUIDES)) == 31
+
+
 # Tanda 1 de guías (2026-12-02): librerías de uso directo, una o dos por categoría.
 FIRST_BATCH = [
     "cryptography",
@@ -675,9 +718,67 @@ def test_the_third_round_adds_one_guide_per_category():
 
     assert [p for p in THIRD_ROUND if catalog.guide(p) is None] == []
     assert len(set(THIRD_ROUND)) == 40
-    assert set(THIRD_ROUND).isdisjoint(FIRST_BATCH + SECOND_ROUND)
+    assert set(THIRD_ROUND).isdisjoint(ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND)
     categories = {catalog.library(p).category for p in THIRD_ROUND}
     assert len(categories) == 40
+
+
+# Ronda 4 (2026-12-11): la siguiente sin guía de cada categoría por descargas de 2026. imaging
+# ya tenía guía en sus 3 librerías, así que son 39 categorías; la 40 es la siguiente sin guía de
+# todo el catálogo (typing-extensions).
+FOURTH_ROUND = [
+    "pydub",
+    "databricks-sql-connector",
+    "termcolor",
+    "s3transfer",
+    "configparser",
+    "dash",
+    "dbt-core",
+    "ipykernel",
+    "asyncpg",
+    "pyqt5",
+    "wheel",
+    "dill",
+    "sphinx",
+    "pymupdf",
+    "certifi",
+    "panda3d",
+    "geopandas",
+    "google-api-core",
+    "pycountry",
+    "langchain",
+    "xgboost",
+    "kombu",
+    "sagemaker",
+    "spacy",
+    "prometheus-client",
+    "pulp",
+    "arrow",
+    "vectorbt",
+    "gpiozero",
+    "rdkit",
+    "html5lib",
+    "pyopenssl",
+    "msgpack",
+    "pingouin",
+    "mimesis",
+    "pytest-asyncio",
+    "sktime",
+    "cycler",
+    "werkzeug",
+    "typing-extensions",
+]
+
+
+def test_the_fourth_round_adds_the_next_guide_of_every_category_with_libraries_left():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in FOURTH_ROUND if catalog.guide(p) is None] == []
+    assert len(set(FOURTH_ROUND)) == 40
+    assert set(FOURTH_ROUND).isdisjoint(ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND + THIRD_ROUND)
+    categories = {catalog.library(p).category for p in FOURTH_ROUND}
+    assert len(categories) == 39
+    assert "imaging" not in categories
 
 
 # --- Repos excluidos de Descubrir (8b) ---
