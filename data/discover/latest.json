@@ -1,8 +1,8 @@
 {
- "captured_at": "2026-12-04T02:46:14.257309+00:00",
- "run_id": "20261204T024614Z",
+ "captured_at": "2026-12-11T22:08:54.108541+00:00",
+ "run_id": "20261211T220854Z",
  "source": "github",
- "query": "language:Python created:>=2026-09-05 stars:>=50 fork:false archived:false template:false",
+ "query": "language:Python created:>=2026-09-12 stars:>=50 fork:false archived:false template:false",
  "repos": [
   {
    "repo_id": 1423101235,
@@ -17,7 +17,7 @@
     "android-tv-launcher",
     "apple-tv"
    ],
-   "stars": 62794
+   "stars": 64324
   },
   {
    "repo_id": 1375382253,
@@ -32,16 +32,7 @@
     "huggingface",
     "jev"
    ],
-   "stars": 36168
-  },
-  {
-   "repo_id": 1421825221,
-   "full_name": "deepseek-ai/DeepInfer",
-   "description": "DeepInfer: High-performance, large-scale inference framework for DeepSeek models",
-   "created_at": "2026-10-16T07:47:23+00:00",
-   "license": "Apache-2.0",
-   "topics": [],
-   "stars": 27694
+   "stars": 36302
   },
   {
    "repo_id": 1407951147,
@@ -50,16 +41,16 @@
    "created_at": "2026-10-06T21:48:11+00:00",
    "license": "Apache-2.0",
    "topics": [],
-   "stars": 26813
+   "stars": 28047
   },
   {
-   "repo_id": 1373655162,
-   "full_name": "browser-use/jev-ultrafast",
-   "description": "Fastest and cheapest web agent",
-   "created_at": "2026-09-16T21:30:12+00:00",
-   "license": "MIT",
+   "repo_id": 1421825221,
+   "full_name": "deepseek-ai/DeepInfer",
+   "description": "DeepInfer: High-performance, large-scale inference framework for DeepSeek models",
+   "created_at": "2026-10-16T07:47:23+00:00",
+   "license": "Apache-2.0",
    "topics": [],
-   "stars": 24848
+   "stars": 27991
   },
   {
    "repo_id": 1368596582,
@@ -74,7 +65,16 @@
     "claude-code",
     "claude-code-plugin"
    ],
-   "stars": 24754
+   "stars": 26799
+  },
+  {
+   "repo_id": 1373655162,
+   "full_name": "browser-use/jev-ultrafast",
+   "description": "Fastest and cheapest web agent",
+   "created_at": "2026-09-16T21:30:12+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 25005
   },
   {
    "repo_id": 1438661890,
@@ -89,7 +89,7 @@
     "claude-code",
     "codex"
    ],
-   "stars": 16001
+   "stars": 18186
   },
   {
    "repo_id": 1368447577,
@@ -98,7 +98,7 @@
    "created_at": "2026-09-13T14:09:50+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 11798
+   "stars": 13009
   },
   {
    "repo_id": 1403115747,
@@ -113,35 +113,7 @@
     "claude",
     "claude-code"
    ],
-   "stars": 11391
-  },
-  {
-   "repo_id": 1375069862,
-   "full_name": "jaredpalmer/kev",
-   "description": "Jev-like family of decision models built on top of Qwen3.5/3.8 you can train and run on your own",
-   "created_at": "2026-09-17T20:49:39+00:00",
-   "license": "Apache-2.0",
-   "topics": [
-    "decision-model",
-    "jev",
-    "qwen3"
-   ],
-   "stars": 10223
-  },
-  {
-   "repo_id": 1397016507,
-   "full_name": "rehan-remade/universal-modder",
-   "description": "Point Claude at any game. Skills, tools and the fal MCP that let Claude Code mod almost any PC game you own: recon, reverse engineering, fal-generated art/3D/audio, in-game testing, showcase videos.",
-   "created_at": "2026-09-30T05:00:35+00:00",
-   "license": "MIT",
-   "topics": [
-    "age-of-empires",
-    "claude-code",
-    "claude-code-plugin",
-    "fal",
-    "game-assets"
-   ],
-   "stars": 10027
+   "stars": 12031
   },
   {
    "repo_id": 1424183124,
@@ -156,7 +128,50 @@
     "curriculum-standards",
     "dataset"
    ],
-   "stars": 9912
+   "stars": 10846
+  },
+  {
+   "repo_id": 1375069862,
+   "full_name": "jaredpalmer/kev",
+   "description": "Jev-like family of decision models built on top of Qwen3.5/3.8 you can train and run on your own",
+   "created_at": "2026-09-17T20:49:39+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "decision-model",
+    "jev",
+    "qwen3"
+   ],
+   "stars": 10707
+  },
+  {
+   "repo_id": 1461163610,
+   "full_name": "microsoft/FreeHand",
+   "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itse…",
+   "created_at": "2026-11-17T09:07:41+00:00",
+   "license": "MIT",
+   "topics": [
+    "agent-harness",
+    "agentopt",
+    "ai-agents",
+    "cli",
+    "coding-agent"
+   ],
+   "stars": 10451
+  },
+  {
+   "repo_id": 1397016507,
+   "full_name": "rehan-remade/universal-modder",
+   "description": "Point Claude at any game. Skills, tools and the fal MCP that let Claude Code mod almost any PC game you own: recon, reverse engineering, fal-generated art/3D/audio, in-game testing, showcase videos.",
+   "created_at": "2026-09-30T05:00:35+00:00",
+   "license": "MIT",
+   "topics": [
+    "age-of-empires",
+    "claude-code",
+    "claude-code-plugin",
+    "fal",
+    "game-assets"
+   ],
+   "stars": 10145
   },
   {
    "repo_id": 1431851693,
@@ -171,7 +186,7 @@
     "coloros",
     "debloat"
    ],
-   "stars": 9307
+   "stars": 9600
   },
   {
    "repo_id": 1416442720,
@@ -186,7 +201,7 @@
     "ai-coding-assistant",
     "anthropic"
    ],
-   "stars": 8346
+   "stars": 8859
   },
   {
    "repo_id": 1375615157,
@@ -201,7 +216,7 @@
     "codex",
     "computer-vision"
    ],
-   "stars": 8146
+   "stars": 8431
   },
   {
    "repo_id": 1458720005,
@@ -210,7 +225,7 @@
    "created_at": "2026-11-15T11:16:46+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 7170
+   "stars": 7971
   },
   {
    "repo_id": 1377211520,
@@ -225,21 +240,7 @@
     "laya",
     "local-ai"
    ],
-   "stars": 7142
-  },
-  {
-   "repo_id": 1363417187,
-   "full_name": "yi1108/printfilm",
-   "description": "PRINTFILM: AI short-video marketing and AI short-drama creation platform",
-   "created_at": "2026-09-10T02:08:47+00:00",
-   "license": "MIT",
-   "topics": [
-    "ai",
-    "ai-video",
-    "short-drama",
-    "short-video"
-   ],
-   "stars": 7094
+   "stars": 7154
   },
   {
    "repo_id": 1420305104,
@@ -254,7 +255,7 @@
     "mcp",
     "sfx"
    ],
-   "stars": 6409
+   "stars": 6928
   },
   {
    "repo_id": 1368913638,
@@ -268,103 +269,7 @@
     "minimax-h3",
     "video-generation"
    ],
-   "stars": 5792
-  },
-  {
-   "repo_id": 1433297111,
-   "full_name": "interplains/Zero-Breach-Toolkit",
-   "description": "Free, offline checks for known mercenary spyware on Windows, Mac, Linux, iPhone and Android - plus the doors left open, suspicious links, emails, files and QR codes, your accounts, home network and n…",
-   "created_at": "2026-10-25T14:41:34+00:00",
-   "license": "Apache-2.0",
-   "topics": [],
-   "stars": 5418
-  },
-  {
-   "repo_id": 1422883896,
-   "full_name": "aicodeking/leanrea",
-   "description": "One 8 KB skill that replaces REA (Reverse Engineer Anything): plain CLI tools, no MCP. Benchmarked: 38% faster, 35% cheaper.",
-   "created_at": "2026-10-17T02:53:24+00:00",
-   "license": "MIT",
-   "topics": [],
-   "stars": 5338
-  },
-  {
-   "repo_id": 1438326535,
-   "full_name": "BryceYuuu/RUN",
-   "description": "RUN · 润：中国护照持有人的海外移居手册。欧洲 36 国 110 条移民路线 + 13 个主要移民地区：数字游民签证、欧盟蓝卡、技术移民、留学转工作、创业自雇、投资居留，每条附官方来源，持续更新。",
-   "created_at": "2026-10-29T11:28:43+00:00",
-   "license": "CC-BY-SA-4.0",
-   "topics": [
-    "china",
-    "chinese",
-    "digital-nomad",
-    "digital-nomad-visa",
-    "emigration"
-   ],
-   "stars": 5186
-  },
-  {
-   "repo_id": 1407504032,
-   "full_name": "zhongerxin/iPhone-use",
-   "description": "让 Codex 通过 USB 操作真实 iPhone：引导安装、App 自动化、实时屏幕与截图回退。",
-   "created_at": "2026-10-06T15:09:33+00:00",
-   "license": "MIT",
-   "topics": [],
-   "stars": 5149
-  },
-  {
-   "repo_id": 1416386910,
-   "full_name": "Arekejoker/qwen21-nsfw-pose-skill",
-   "description": "Qwen-Image 2.1 NSFW/姿势出图 skill：作者级提示词 + NSFW LoRA + 136 个 VNCCS 3D 姿势 + 288 组在线姿势参考 + 12 库角色参考（5,703 条，按需下载）",
-   "created_at": "2026-10-13T03:09:42+00:00",
-   "license": "Apache-2.0",
-   "topics": [
-    "agent-skill",
-    "character-reference",
-    "comfyui",
-    "image-generation",
-    "openclaw"
-   ],
-   "stars": 5021
-  },
-  {
-   "repo_id": 1372482979,
-   "full_name": "TheoLeeCJ/SemIf-OpenJev",
-   "description": "Semantic ifs from open models, on a 3090 at home. Independent; not affiliated with Jev or TypeSafe.",
-   "created_at": "2026-09-16T03:51:21+00:00",
-   "license": "MIT",
-   "topics": [],
-   "stars": 4998
-  },
-  {
-   "repo_id": 1388594776,
-   "full_name": "feitangyuan/onetake",
-   "description": "Motion films that never cut to the next slide: every beat grows out of the one before, one continuous camera, continuity measured by an oracle. Product launch films and feature demos, made with a cod…",
-   "created_at": "2026-09-26T05:35:17+00:00",
-   "license": "NOASSERTION",
-   "topics": [
-    "agent-skill",
-    "animation",
-    "canvas",
-    "claude-skill",
-    "launch-video"
-   ],
-   "stars": 4767
-  },
-  {
-   "repo_id": 1413495967,
-   "full_name": "ChiefGyk3D/Clouds-Against-Humanity",
-   "description": "Learn cloud security by building it! An open-source homelab teaching Zero Trust, DevSecOps, IaC, and cloud architecture from the ground up.",
-   "created_at": "2026-10-10T17:50:27+00:00",
-   "license": "Apache-2.0",
-   "topics": [
-    "aws",
-    "azure",
-    "cloud-computing",
-    "cloud-security",
-    "cybersecurity"
-   ],
-   "stars": 4715
+   "stars": 6229
   },
   {
    "repo_id": 1419708427,
@@ -379,7 +284,94 @@
     "blender",
     "blender-python"
    ],
-   "stars": 4683
+   "stars": 5694
+  },
+  {
+   "repo_id": 1433297111,
+   "full_name": "interplains/Zero-Breach-Toolkit",
+   "description": "Free, offline checks for known mercenary spyware on Windows, Mac, Linux, iPhone and Android - plus the doors left open, suspicious links, emails, files and QR codes, your accounts, home network and n…",
+   "created_at": "2026-10-25T14:41:34+00:00",
+   "license": "Apache-2.0",
+   "topics": [],
+   "stars": 5502
+  },
+  {
+   "repo_id": 1422883896,
+   "full_name": "aicodeking/leanrea",
+   "description": "One 8 KB skill that replaces REA (Reverse Engineer Anything): plain CLI tools, no MCP. Benchmarked: 38% faster, 35% cheaper.",
+   "created_at": "2026-10-17T02:53:24+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 5480
+  },
+  {
+   "repo_id": 1473500322,
+   "full_name": "gary23w/f-ck_data_brokers",
+   "description": "f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
+   "created_at": "2026-11-26T17:53:07+00:00",
+   "license": "MIT",
+   "topics": [
+    "ccpa",
+    "cli",
+    "data-brokers",
+    "data-deletion",
+    "gdpr"
+   ],
+   "stars": 5424
+  },
+  {
+   "repo_id": 1438326535,
+   "full_name": "BryceYuuu/RUN",
+   "description": "RUN · 润：中国护照持有人的海外移居手册。欧洲 36 国 111 条移民路线 + 13 个主要移民地区：数字游民签证、欧盟蓝卡、技术移民、留学转工作、创业自雇、投资居留，每条附官方来源，持续更新。",
+   "created_at": "2026-10-29T11:28:43+00:00",
+   "license": "CC-BY-SA-4.0",
+   "topics": [
+    "china",
+    "chinese",
+    "digital-nomad",
+    "digital-nomad-visa",
+    "emigration"
+   ],
+   "stars": 5288
+  },
+  {
+   "repo_id": 1413495967,
+   "full_name": "ChiefGyk3D/Clouds-Against-Humanity",
+   "description": "Learn cloud security by building it! An open-source homelab teaching Zero Trust, DevSecOps, IaC, and cloud architecture from the ground up.",
+   "created_at": "2026-10-10T17:50:27+00:00",
+   "license": "Apache-2.0",
+   "topics": [
+    "aws",
+    "azure",
+    "cloud-computing",
+    "cloud-security",
+    "cybersecurity"
+   ],
+   "stars": 5204
+  },
+  {
+   "repo_id": 1407504032,
+   "full_name": "zhongerxin/iPhone-use",
+   "description": "让 Codex 通过 USB 操作真实 iPhone：引导安装、App 自动化、实时屏幕与截图回退。",
+   "created_at": "2026-10-06T15:09:33+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 5179
+  },
+  {
+   "repo_id": 1388594776,
+   "full_name": "feitangyuan/onetake",
+   "description": "Motion films that never cut to the next slide: every beat grows out of the one before, one continuous camera, continuity measured by an oracle. Product launch films and feature demos, made with a cod…",
+   "created_at": "2026-09-26T05:35:17+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "agent-skill",
+    "animation",
+    "canvas",
+    "claude-skill",
+    "launch-video"
+   ],
+   "stars": 5144
   },
   {
    "repo_id": 1434992606,
@@ -388,28 +380,25 @@
    "created_at": "2026-10-26T22:26:28+00:00",
    "license": "NOASSERTION",
    "topics": [],
-   "stars": 4588
+   "stars": 5138
   },
   {
-   "repo_id": 1431830406,
-   "full_name": "t3dotgg/tstack",
-   "description": "The agent skills I use every day. Works with Claude Code and Codex.",
-   "created_at": "2026-10-24T05:00:20+00:00",
+   "repo_id": 1372482979,
+   "full_name": "TheoLeeCJ/SemIf-OpenJev",
+   "description": "Semantic ifs from open models, on a 3090 at home. Independent; not affiliated with Jev or TypeSafe.",
+   "created_at": "2026-09-16T03:51:21+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 4504
+   "stars": 5032
   },
   {
-   "repo_id": 1394045721,
-   "full_name": "nykooi1/vibe-wise",
-   "description": "A Claude Code / Codex plugin that helps you learn how to build while AI writes the code.",
-   "created_at": "2026-09-29T01:29:57+00:00",
+   "repo_id": 1471167766,
+   "full_name": "baidu/Unlimited-SVG",
+   "description": "Unlimited SVG Works: Trace On — Projection of Visual Worlds into SVG-Anything",
+   "created_at": "2026-11-25T03:33:15+00:00",
    "license": "MIT",
-   "topics": [
-    "claude-code-plugin",
-    "codex-plugin"
-   ],
-   "stars": 4493
+   "topics": [],
+   "stars": 4850
   },
   {
    "repo_id": 1401461555,
@@ -418,7 +407,16 @@
    "created_at": "2026-10-02T09:43:06+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 4449
+   "stars": 4790
+  },
+  {
+   "repo_id": 1431830406,
+   "full_name": "t3dotgg/tstack",
+   "description": "The agent skills I use every day. Works with Claude Code and Codex.",
+   "created_at": "2026-10-24T05:00:20+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 4632
   },
   {
    "repo_id": 1405117672,
@@ -433,7 +431,7 @@
     "oxr",
     "rsi"
    ],
-   "stars": 4402
+   "stars": 4604
   },
   {
    "repo_id": 1396939768,
@@ -448,16 +446,19 @@
     "claude-code-skill",
     "claude-skills"
    ],
-   "stars": 4249
+   "stars": 4549
   },
   {
-   "repo_id": 1443650212,
-   "full_name": "shanselman/gputaskman",
-   "description": "A GPU task manager for Windows, Linux, and WSL: per-process VRAM, GPU activity, and LLM model/KV-cache insights for NVIDIA, AMD, and Intel GPUs (plus Huawei Ascend on Linux).",
-   "created_at": "2026-11-03T00:49:34+00:00",
+   "repo_id": 1394045721,
+   "full_name": "nykooi1/vibe-wise",
+   "description": "A Claude Code / Codex plugin that helps you learn how to build while AI writes the code.",
+   "created_at": "2026-09-29T01:29:57+00:00",
    "license": "MIT",
-   "topics": [],
-   "stars": 4001
+   "topics": [
+    "claude-code-plugin",
+    "codex-plugin"
+   ],
+   "stars": 4535
   },
   {
    "repo_id": 1421473933,
@@ -472,7 +473,16 @@
     "awesome",
     "awesome-list"
    ],
-   "stars": 3904
+   "stars": 4132
+  },
+  {
+   "repo_id": 1443650212,
+   "full_name": "shanselman/gputaskman",
+   "description": "A GPU task manager for Windows, Linux, and WSL: per-process VRAM, GPU activity, and LLM model/KV-cache insights for NVIDIA, AMD, and Intel GPUs (plus Huawei Ascend on Linux).",
+   "created_at": "2026-11-03T00:49:34+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 4086
   },
   {
    "repo_id": 1397771878,
@@ -487,16 +497,7 @@
     "claude-code",
     "codex"
    ],
-   "stars": 3647
-  },
-  {
-   "repo_id": 1444112593,
-   "full_name": "sarpstar/cinecode",
-   "description": "Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.",
-   "created_at": "2026-11-03T10:08:16+00:00",
-   "license": "MIT",
-   "topics": [],
-   "stars": 3349
+   "stars": 3719
   },
   {
    "repo_id": 1456590729,
@@ -511,46 +512,7 @@
     "edge-ai",
     "gguf"
    ],
-   "stars": 3323
-  },
-  {
-   "repo_id": 1391948723,
-   "full_name": "KingKongRobotics/jumper",
-   "description": "🦀 Jumper — an crab robot.",
-   "created_at": "2026-09-28T05:56:04+00:00",
-   "license": "Apache-2.0",
-   "topics": [
-    "crab-robot",
-    "robot",
-    "robotics"
-   ],
-   "stars": 3307
-  },
-  {
-   "repo_id": 1412045987,
-   "full_name": "SubmitGame/awesome-decomp-games",
-   "description": "Rated, auto-refreshed list of decompiled, recompiled & reverse-engineered games: decomps, static recomps, source ports, engine remakes, browser ports.",
-   "created_at": "2026-10-09T15:15:18+00:00",
-   "license": "CC0-1.0",
-   "topics": [
-    "awesome",
-    "awesome-list",
-    "decompilation",
-    "game-preservation",
-    "recompilation"
-   ],
-   "stars": 3283
-  },
-  {
-   "repo_id": 1425469723,
-   "full_name": "UniXNU/UniXNU",
-   "description": "Run iOS and macOS on non-Apple ARM64 hardware through UEFI.",
-   "created_at": "2026-10-19T10:46:55+00:00",
-   "license": "NOASSERTION",
-   "topics": [
-    "unixnu"
-   ],
-   "stars": 3272
+   "stars": 3677
   },
   {
    "repo_id": 1463963309,
@@ -565,25 +527,27 @@
     "ffmpeg",
     "gameplay-clipper"
    ],
-   "stars": 3257
+   "stars": 3513
   },
   {
-   "repo_id": 1384094559,
-   "full_name": "Contrastive-LM/CLM",
-   "description": "Contrastive Language Models (CLMs) are a new class of System One model trained with a contrastive learning objective that connects states and actions.",
-   "created_at": "2026-09-23T19:29:56+00:00",
-   "license": "Apache-2.0",
-   "topics": [],
-   "stars": 3221
-  },
-  {
-   "repo_id": 1455952445,
-   "full_name": "Immortal-Protocols/lastbook",
-   "description": "Offline knowledge AI, maps and videos for survival and rebuilding",
-   "created_at": "2026-11-12T23:49:03+00:00",
+   "repo_id": 1444112593,
+   "full_name": "sarpstar/cinecode",
+   "description": "Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.",
+   "created_at": "2026-11-03T10:08:16+00:00",
    "license": "MIT",
    "topics": [],
-   "stars": 3206
+   "stars": 3450
+  },
+  {
+   "repo_id": 1425469723,
+   "full_name": "UniXNU/UniXNU",
+   "description": "Run iOS and macOS on non-Apple ARM64 hardware through UEFI.",
+   "created_at": "2026-10-19T10:46:55+00:00",
+   "license": "NOASSERTION",
+   "topics": [
+    "unixnu"
+   ],
+   "stars": 3408
   },
   {
    "repo_id": 1460417668,
@@ -598,22 +562,53 @@
     "inference",
     "llm"
    ],
-   "stars": 3202
+   "stars": 3358
   },
   {
-   "repo_id": 1366072565,
-   "full_name": "ithtelab/workbuddy-manager",
-   "description": "腾讯 CodeBuddy 账号池管理控制台，内置 OpenAI 兼容反代网关：扫码批量纳管账号、定时签到与保活、密钥分组分发、IP 与模型白名单、调用日志与用量统计；支持带签名校验的一键更新。",
-   "created_at": "2026-09-11T12:37:03+00:00",
-   "license": "NOASSERTION",
+   "repo_id": 1391948723,
+   "full_name": "KingKongRobotics/jumper",
+   "description": "🦀 Jumper — an crab robot.",
+   "created_at": "2026-09-28T05:56:04+00:00",
+   "license": "Apache-2.0",
    "topics": [
-    "account-manager",
-    "api-gateway",
-    "codebuddy",
-    "fastapi",
-    "nextjs"
+    "crab-robot",
+    "robot",
+    "robotics"
    ],
-   "stars": 3200
+   "stars": 3342
+  },
+  {
+   "repo_id": 1412045987,
+   "full_name": "SubmitGame/awesome-decomp-games",
+   "description": "Rated, auto-refreshed list of decompiled, recompiled & reverse-engineered games: decomps, static recomps, source ports, engine remakes, browser ports.",
+   "created_at": "2026-10-09T15:15:18+00:00",
+   "license": "CC0-1.0",
+   "topics": [
+    "awesome",
+    "awesome-list",
+    "decompilation",
+    "game-preservation",
+    "recompilation"
+   ],
+   "stars": 3339
+  },
+  {
+   "repo_id": 1455952445,
+   "full_name": "Immortal-Protocols/lastbook",
+   "description": "Offline knowledge AI, maps and videos for survival and rebuilding",
+   "created_at": "2026-11-12T23:49:03+00:00",
+   "license": "MIT",
+   "topics": [],
+   "stars": 3288
+  },
+  {
+   "repo_id": 1384094559,
+   "full_name": "Contrastive-LM/CLM",
+   "description": "Contrastive Language Models (CLMs) are a new class of System One model trained with a contrastive learning objective that connects states and actions.",
+   "created_at": "2026-09-23T19:29:56+00:00",
+   "license": "Apache-2.0",
+   "topics": [],
+   "stars": 3266
   },
   {
    "repo_id": 1421497958,
@@ -628,16 +623,16 @@
     "text-rendering",
     "text-to-image"
    ],
-   "stars": 3164
+   "stars": 3254
   },
   {
-   "repo_id": 1406372374,
-   "full_name": "academa-labs/manimgx",
-   "description": "The animation engine for agents: blazingly fast math and 3D videos with Manim's Python API, on a Rust GPU core.",
-   "created_at": "2026-10-05T20:57:05+00:00",
-   "license": "MIT",
+   "repo_id": 1455261455,
+   "full_name": "AgenticOrgLab/ExecOrchestra",
+   "description": "Heterogeneous Resource Routing and Orchestration",
+   "created_at": "2026-11-12T12:19:20+00:00",
+   "license": null,
    "topics": [],
-   "stars": 2996
+   "stars": 3233
   }
  ]
 }
