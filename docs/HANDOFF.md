@@ -155,9 +155,8 @@
       `/es/library/pip/`, "por fecha"). La primera corrida es `backfill` (unas 18.000 filas).
 - [ ] **Guías, ronda 5 (cuando se pida):** la siguiente sin guía de cada categoría con la consulta del Session Log del
       2026-12-02 (DuckDB sobre `downloads_daily/year=2026`, la captura más reciente por (paquete, día)). Ya quedan
-      categorías completas (imaging) o con 1 sola libre (robotics-iot, statistics, synthetic-data). Precedente
-      aprobado en la ronda 4: la vacante se llena con la siguiente sin guía de todo el catálogo; confirmarlo si
-      hay varias vacantes. Seguir hasta 10 por
+      categorías completas (imaging) o con 1 sola libre (robotics-iot, statistics, synthetic-data): decidir con el
+      usuario si las vacantes se llenan con la siguiente de todo el catálogo, como en la ronda 4. Seguir hasta 10 por
       categoría y luego hasta el 80 % del catálogo (400 de 500).
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
@@ -359,11 +358,6 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
-- **`git commit -a` fallaba con "invalid object ... for 'data/runs.json'"** (2026-12-12): el hook de pytest corre
-  `tests/test_workflows.py`, cuyo helper `git()` heredaba `GIT_INDEX_FILE` (git lo pasa a los hooks con la ruta
-  absoluta del índice temporal cuando se usa `-a`); el `git add` del repo temporal escribía en el índice del commit
-  del usuario un blob guardado en otro `.git`. Arreglo: `clean_env()` saca las `GIT_*`; test de regresión en el
-  mismo archivo. Sin `-a` no pasaba (la variable es relativa).
 - **`uv run --no-project --with X` no aísla si hay un venv activo** (2026-12-11): con `VIRTUAL_ENV` puesto (por
   ejemplo, si el runner corre bajo `uv run`) se apoya en el `.venv` del proyecto; certifi salió de ahí. Usar
   `env -u VIRTUAL_ENV uv run --isolated --no-project ...`.
@@ -836,8 +830,3 @@ simulados de gpiozero, modelo falso para langchain, conexión falsa para Databri
 El usuario pidió sumar al commit un feedback externo (meta description de `/python/`, sin buscador en `/library/`):
 resuelto con TDD (2 tests nuevos) y `modern-web-guidance` (`<search>`, label visible, `spellcheck="false"`). Permisos:
 scratchpad como directorio adicional para no pedir confirmación.
-
-### 2026-12-12 — typing-extensions confirmada; error de `git commit -a` arreglado (sin commit)
-El usuario confirmó typing-extensions como guía 40 y commiteó la ronda 4 en `guias-ronda-4` (`94d5526`). Al commitear
-el HANDOFF con `-am`, el hook de pytest rompía el índice (ver Failed Approaches): arreglado en
-`tests/test_workflows.py` con TDD. 913 tests, ruff limpio. Falta commitear `tests/test_workflows.py` y el HANDOFF.
