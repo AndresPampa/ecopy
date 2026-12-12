@@ -171,10 +171,34 @@ def test_the_token_reaches_only_the_push_and_the_github_steps():
     assert "github.token" in push["env"]["REMOTE"]
 
 
+def clean_env(**extra: str) -> dict[str, str]:
+    """El entorno sin las GIT_* que git pasa a los hooks (GIT_INDEX_FILE, GIT_DIR...): si no, un
+    pytest corrido desde el hook de pre-commit toca el índice del commit del usuario."""
+    base = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return {**base, "GIT_CONFIG_GLOBAL": os.devnull, **extra}
+
+
 def git(cwd: Path, *args: str) -> str:
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    env = clean_env(GIT_CONFIG_NOSYSTEM="1")
     done = subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True)
     return done.stdout.decode().strip()
+
+
+def test_these_tests_ignore_the_index_of_the_commit_that_runs_them(tmp_path, monkeypatch):
+    """`git commit -a` pasa a los hooks GIT_INDEX_FILE con la ruta absoluta de su índice
+    temporal; si estos tests la heredan, su `git add` escribe en el commit del usuario un blob
+    que no existe ahí."""
+    outside = tmp_path / "indice-del-commit"
+    monkeypatch.setenv("GIT_INDEX_FILE", str(outside))
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "otro-repo.git"))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    (repo / "runs.json").write_text("[]")
+    git(repo, "add", ".")
+
+    assert not outside.exists()
+    assert git(repo, "ls-files") == "runs.json"
 
 
 @pytest.fixture
@@ -198,7 +222,7 @@ def checkout(tmp_path):
 def push_data(work: Path, origin: Path) -> subprocess.CompletedProcess:
     update = load("update.yml")["jobs"]["update"]
     script = next(s for s in steps(update) if s.get("name") == "Commit de datos")["run"]
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "REMOTE": str(origin)}
+    env = clean_env(REMOTE=str(origin))
     return subprocess.run(["bash", "-e", "-c", script], cwd=work, env=env, capture_output=True)
 
 

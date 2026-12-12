@@ -222,6 +222,8 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
       otro horario.
 
 ## Key Decisions & Why
+- **Ronda 4 con typing-extensions como guía 40** (usuario, 2026-12-11): imaging ya estaba completa, así que la
+  vacante va a la siguiente sin guía de todo el catálogo por descargas de 2026, en vez de quedarse en 39.
 - **Links externos en pestaña nueva** (2026-12-04, pedido del usuario): `target="_blank"`, `rel` con `noopener
   noreferrer` (los perfiles conservan `me`; Descubrir, `nofollow ugc`) y `aria-describedby="new-tab"`, que apunta a un
   `<span id="new-tab" hidden>` por página con el aviso en el idioma de la página (técnica WCAG G201, sin cambio visual
