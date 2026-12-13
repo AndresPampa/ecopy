@@ -1,0 +1,17 @@
+{
+ "id": "20261213T200542Z",
+ "captured_at": "2026-12-13 20:05:42.955835+00:00",
+ "status": "ok",
+ "projects": 500,
+ "failed": [],
+ "skipped": [],
+ "status_checked": 208,
+ "status_failed": 0,
+ "new_versions": 20,
+ "yanked": 0,
+ "removed": 0,
+ "invalid_versions": 0,
+ "requests": 708,
+ "seconds": 24.3,
+ "problems": []
+}
