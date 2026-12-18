@@ -1,6 +1,7 @@
 """`ecopy discover`: autocontrol de 7 días, aviso a los 10, token, `--force`, `--prune` y plazo."""
 
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -266,3 +267,21 @@ def test_a_ten_day_old_list_leaves_the_home_page(tmp_path):
 
     assert "o1/r1" not in (out / "en/index.html").read_text()
     assert 'class="stale"' in (out / "en/discover/index.html").read_text()
+
+
+def test_build_compares_the_list_with_the_previous_weekly_search(tmp_path):
+    from ecopy.models import DiscoverStar, DiscoverStarsBatch, Run
+
+    saved_list(tmp_path)  # o1, o2, o3 con 99, 98 y 97 estrellas
+    week_ago = NOW - timedelta(days=7)
+    rows = (DiscoverStar(2, week_ago.date(), 50), DiscoverStar(1, week_ago.date(), 40))
+    Store(tmp_path / "data").append(
+        DiscoverStarsBatch("github", rows), Run("w1-discover", week_ago, "observed")
+    )
+
+    _, out = built(tmp_path)
+
+    page = (out / "en/discover/index.html").read_text()
+    assert re.findall(r'<span class="move (\w+)">', page) == ["up", "down", "new"]
+    home = (out / "en/index.html").read_text()
+    assert 'class="move up"' in home

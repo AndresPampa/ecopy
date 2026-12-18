@@ -640,6 +640,39 @@ def test_the_dark_palette_is_the_same_for_the_system_and_for_the_switch():
     assert from_system == tokens(':root[data-theme="dark"]')
 
 
+def _motion_blocks(css: str) -> tuple[str, str]:
+    """El CSS dentro de `@media (prefers-reduced-motion: no-preference)` y el resto."""
+    inside, outside, at = [], [], 0
+    for match in re.finditer(r"@media \(prefers-reduced-motion: no-preference\) \{", css):
+        outside.append(css[at : match.start()])
+        depth, i = 1, match.end()
+        while depth:
+            depth += {"{": 1, "}": -1}.get(css[i], 0)
+            i += 1
+        inside.append(css[match.end() : i - 1])
+        at = i
+    outside.append(css[at:])
+    return "".join(inside), "".join(outside)
+
+
+def test_motion_only_runs_for_people_who_did_not_ask_to_reduce_it():
+    moving, still = _motion_blocks((site_render.STATIC / "site.css").read_text())
+
+    assert "@view-transition" in moving and "navigation: auto" in moving
+    assert "eco-deposit" in moving and "eco-draw" in moving and "eco-grow" in moving
+    motion = r"\banimation(-name)?:|@keyframes|@view-transition|view-transition-name"
+    assert not re.search(motion, still)
+
+
+def test_motion_starts_from_the_final_state_so_nothing_stays_hidden():
+    moving, _ = _motion_blocks((site_render.STATIC / "site.css").read_text())
+
+    # Las animaciones solo definen el punto de partida (`from`): el final es el estado normal.
+    assert re.findall(r"@keyframes [\w-]+ \{\s*(\w+)", moving)
+    assert set(re.findall(r"@keyframes [\w-]+ \{\s*(\w+)", moving)) <= {"from", "to"}
+    assert "both" in moving
+
+
 def test_the_current_section_is_marked_in_the_navigation(tmp_path):
     render_site([view()], tmp_path, years=(year(),), labels=LABELS)
 

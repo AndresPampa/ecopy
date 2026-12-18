@@ -58,11 +58,15 @@
 <section class="discover-home">
 <h2>{{ t.discover_home }}</h2>
 <p class="note">{{ t.discover_warning }}</p>
-<ol class="rows">
+{%- set moves = browse.discover.previous_on %}
+<table class="plain discover-top">
+<thead><tr><th scope="col" class="num">{{ t.discover_rank }}</th>{% if moves %}<th scope="col"><span class="visually-hidden">{{ t.discover_move }}</span></th>{% endif %}<th scope="col">{{ t.discover_repo }}</th><th scope="col" class="num">{{ t.discover_stars }}</th></tr></thead>
+<tbody>
 {%- for r in browse.discover.top %}
-<li><a class="package" href="{{ r.url }}" rel="nofollow ugc noopener noreferrer" target="_blank" aria-describedby="new-tab" translate="no">{{ r.full_name|breakable }}</a><b>{{ r.stars|number(lang) }}</b></li>
+<tr><td class="num">{{ r.rank }}</td>{% if moves %}<td>{{ m.move(r) }}</td>{% endif %}<th scope="row"><a class="package" href="{{ r.url }}" rel="nofollow ugc noopener noreferrer" target="_blank" aria-describedby="new-tab" translate="no">{{ r.full_name|breakable }}</a></th><td class="num">{{ r.stars|number(lang) }}</td></tr>
 {%- endfor %}
-</ol>
+</tbody>
+</table>
 <p><a href="/{{ lang }}/discover/">{{ t.discover_all.format(n=browse.discover.rows|length) }}</a></p>
 </section>
 {%- endif %}

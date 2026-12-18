@@ -146,6 +146,10 @@ TEXTS = {
                     "repository can be malicious. If the search fails, the previous list stays; "
                     "after 10 days without a good search the page says so and the home page hides "
                     "it.",
+                    "Weekly moves: each repository is compared with its place in the previous "
+                    "weekly search, like a music chart. A green arrow means it went up, a red "
+                    "one that it went down and a yellow one that it kept its place; new means it "
+                    "was not in that list. Excluded repositories leave both lists.",
                     "Removal requests: open an issue at github.com/AndresPampa/ecopy with the "
                     "Removal request template. The repository leaves the site and the current "
                     "list with the next update; earlier versions stay in the history of the data "
@@ -309,6 +313,11 @@ TEXTS = {
                     "estrellas se pueden comprar y un repositorio puede ser malicioso. Si la "
                     "búsqueda falla, queda la lista anterior; con 10 días sin una búsqueda buena, "
                     "la página lo avisa y la portada la oculta.",
+                    "Movimiento semanal: cada repositorio se compara con su puesto en la "
+                    "búsqueda semanal anterior, como en un ranking musical. Una flecha verde "
+                    "indica que subió, una roja que bajó y una amarilla que mantuvo el puesto; "
+                    "nuevo indica que no estaba en esa lista. Los repositorios excluidos salen "
+                    "de las dos listas.",
                     "Pedidos de retiro: abrí un issue en github.com/AndresPampa/ecopy con la "
                     "plantilla Pedido de retiro. El repositorio sale del sitio y de la lista "
                     "vigente con la actualización siguiente; las versiones anteriores quedan en la "

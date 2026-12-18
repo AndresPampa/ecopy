@@ -781,6 +781,62 @@ def test_the_fourth_round_adds_the_next_guide_of_every_category_with_libraries_l
     assert "imaging" not in categories
 
 
+FIFTH_ROUND = [
+    "yt-dlp",
+    "pyspark",
+    "argcomplete",
+    "s3fs",
+    "dynaconf",
+    "panel",
+    "delta-spark",
+    "pandas-stubs",
+    "pymongo",
+    "flet",
+    "virtualenv",
+    "cloudpickle",
+    "readme-renderer",
+    "python-docx",
+    "idna",
+    "arcade",
+    "geopy",
+    "grpcio",
+    "python-i18n",
+    "google-genai",
+    "torchvision",
+    "amqp",
+    "optuna",
+    "gensim",
+    "opentelemetry-exporter-otlp",
+    "cvxpy",
+    "pendulum",
+    "backtrader",
+    "astropy",
+    "scrapy",
+    "defusedxml",
+    "email-validator",
+    "pytest-cov",
+    "darts",
+    "altair",
+    "itsdangerous",
+    "charset-normalizer",
+    "cffi",
+    "six",
+    "pycparser",
+]
+
+
+def test_the_fifth_round_adds_the_next_guide_of_every_category_with_libraries_left():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in FIFTH_ROUND if catalog.guide(p) is None] == []
+    assert len(set(FIFTH_ROUND)) == 40
+    earlier = ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND + THIRD_ROUND + FOURTH_ROUND
+    assert set(FIFTH_ROUND).isdisjoint(earlier)
+    categories = {catalog.library(p).category for p in FIFTH_ROUND}
+    assert len(categories) == 36
+    assert categories.isdisjoint({"imaging", "robotics-iot", "statistics", "synthetic-data"})
+
+
 # --- Repos excluidos de Descubrir (8b) ---
 
 

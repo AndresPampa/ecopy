@@ -326,6 +326,7 @@ def _discover_view(store: Store, catalog: Catalog, today: date) -> DiscoverView 
         excluded=catalog.excluded_repos(),
         catalog_repos=catalog.repos(),
         today=today,
+        history=store.discover_stars(),
     )
 
 

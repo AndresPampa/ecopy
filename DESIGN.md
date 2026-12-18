@@ -36,6 +36,10 @@ Fuentes del sistema. Monoespaciada solo para nombres de paquete, que son código
   (cantidad de librerías y cuota del último año). Debajo, plegado, el ranking de las 40 categorías con una
   barra medida contra la mayor; la barra tiene un piso para que ninguna cuota desaparezca.
 - Toda lista ordenada por cuota muestra la cuota: si muestra otra cifra, el orden parece desordenado.
+- Descubrir muestra el movimiento contra la búsqueda semanal anterior, como un ranking musical: flecha SVG
+  verde si subió (con los puestos), roja si bajó, amarilla si mantuvo el puesto y "nuevo" si no estaba. Cada
+  flecha lleva su texto para lectores de pantalla. Colores `--move-*`, con 4,5:1 o más sobre el fondo en los dos
+  temas; en el claro, el amarillo es ocre (#8a6100) porque el amarillo puro no llega.
 
 ## Gráficos
 
@@ -45,3 +49,18 @@ Fuentes del sistema. Monoespaciada solo para nombres de paquete, que son código
 - Las discontinuidades son una línea vertical rotulada, sin atribuirles causa.
 - Sparklines: cuota de PyPI, 36 meses cerrados, escala propia y la magnitud al lado.
 - SVG generado en Python con atributos y clases; ECharts para lo interactivo. Nada inline.
+
+## Movimiento
+
+Variante B, elegida el 2026-12-17 entre tres vistas previas (A, continuidad; B, estratos; C, serpiente).
+
+- El momento central es el dato: las columnas de la portada suben desde la base del gráfico, año tras año
+  (30 ms entre columnas, 640 ms cada una); los sparklines de "Mayores subas" se dibujan y el punto final aparece
+  después (en /library/ no: serían 500 a la vez); las barras del ranking de categorías crecen desde cero.
+- Entre páginas, transición de vista entre documentos: la cabecera queda quieta y el contenido entra en 260 ms.
+  Sin soporte (Firefox), la navegación es la de siempre.
+- Filas, enlaces, botones y el cambio de tema cambian de color en 150 a 200 ms.
+- Todo lo que se mueve va dentro de `prefers-reduced-motion: no-preference` (lo exige un test); los cambios de
+  color quedan para todos. Las animaciones solo definen el punto de partida: el estado final es el normal, así
+  que nada queda oculto si una animación no corre.
+- Solo CSS, sin scripts ni estilos inline: la CSP no cambia.

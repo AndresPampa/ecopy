@@ -68,6 +68,16 @@ TEXTS = {
         "license_other": "other / unidentified",
         "license_none": "no license",
         "in_catalog": "in the catalog",
+        "discover_move": "Trend",
+        "move_up": "up from #{n}",
+        "move_down": "down from #{n}",
+        "move_same": "same place as in the previous search",
+        "move_new": "new",
+        "move_new_long": "new in the list",
+        "discover_compared": (
+            "Compared with the search of {date}: green arrow, up; red, down; yellow, same place; "
+            "new, not in that list."
+        ),
         "discover_home": "New on GitHub",
         "discover_all": "All {n} repositories",
         "discover_source": (
@@ -392,6 +402,16 @@ TEXTS = {
         "license_other": "otra / no identificada",
         "license_none": "sin licencia",
         "in_catalog": "en el catálogo",
+        "discover_move": "Tendencia",
+        "move_up": "subió desde el puesto {n}",
+        "move_down": "bajó desde el puesto {n}",
+        "move_same": "mismo puesto que en la búsqueda anterior",
+        "move_new": "nuevo",
+        "move_new_long": "nuevo en la lista",
+        "discover_compared": (
+            "Comparado con la búsqueda del {date}: flecha verde, subió; roja, bajó; amarilla, "
+            "mismo puesto; nuevo, no estaba en esa lista."
+        ),
         "discover_home": "Nuevos en GitHub",
         "discover_all": "Los {n} repositorios",
         "discover_source": (

@@ -11,6 +11,9 @@
   --band: #e9edf2;
   --accent: #1f65b8;
   --notice: #b4231f;
+  --move-up: #1a7f37;
+  --move-down: #b4231f;
+  --move-same: #8a6100;
   --d-data-ai: #eb6834;
   --d-development: #6250d6;
   --d-multimedia-specialized: #1baf7a;
@@ -43,6 +46,9 @@
     --band: #20262e;
     --accent: #7db2f0;
     --notice: #f0635a;
+    --move-up: #4ac26b;
+    --move-down: #f0635a;
+    --move-same: #e3b341;
     --d-data-ai: #d95926;
     --d-development: #9085e9;
     --d-multimedia-specialized: #199e70;
@@ -79,6 +85,9 @@
   --band: #20262e;
   --accent: #7db2f0;
   --notice: #f0635a;
+  --move-up: #4ac26b;
+  --move-down: #f0635a;
+  --move-same: #e3b341;
   --d-data-ai: #d95926;
   --d-development: #9085e9;
   --d-multimedia-specialized: #199e70;
@@ -1233,6 +1242,76 @@ table.discover .topics {
   margin-top: 40px;
 }
 
+/* Movimiento semanal de Descubrir: flecha y número; el texto para lectores va aparte. */
+.move {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.move .arrow {
+  display: inline-block;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-right: 3px;
+  vertical-align: -0.0625rem;
+  fill: currentcolor;
+}
+
+.move.up {
+  color: var(--move-up);
+}
+
+.move.down {
+  color: var(--move-down);
+}
+
+.move.same {
+  color: var(--move-same);
+}
+
+.move.new {
+  padding: 0 6px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+table.discover-top {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Como las otras listas de la portada: el repo ocupa el ancho y se lee como enlace. */
+table.discover-top th[scope="row"] {
+  width: 100%;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+table.discover-top td:has(.move) {
+  padding-right: 12px;
+  white-space: nowrap;
+}
+
+table.discover-top .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* /releases/ (Etapa 8c): versiones recientes por día; bloque de la portada; línea de la ficha. */
 table.releases {
   margin-top: 8px;
@@ -1287,4 +1366,118 @@ details.prerelease {
 
 details.prerelease p {
   margin: 4px 0 0;
+}
+
+/* Movimiento (variante B, elegida el 2026-12-17): ver DESIGN.md, "Movimiento". */
+/* Cambios de color: también con movimiento reducido (no desplazan nada). */
+a,
+.chip {
+  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+table tbody tr {
+  transition: background-color 150ms ease-out;
+}
+
+table tbody tr:hover {
+  background-color: var(--band);
+}
+
+body {
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Navegación entre páginas: la cabecera queda quieta y el contenido entra suave. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  header.site {
+    view-transition-name: masthead;
+  }
+
+  ::view-transition-old(root) {
+    animation: 120ms ease-in both eco-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.16, 1, 0.3, 1) both eco-in;
+  }
+
+  @keyframes eco-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes eco-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+}
+
+/* El momento central: los datos se dibujan al llegar. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Portada: cada columna sube desde la base del gráfico, con sus capas juntas, año tras año. */
+  .strata rect {
+    transform-box: view-box;
+    transform-origin: 0 100%;
+    animation: eco-deposit 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .strata a:nth-of-type(2) rect { animation-delay: 30ms; }
+  .strata a:nth-of-type(3) rect { animation-delay: 60ms; }
+  .strata a:nth-of-type(4) rect { animation-delay: 90ms; }
+  .strata a:nth-of-type(5) rect { animation-delay: 120ms; }
+  .strata a:nth-of-type(6) rect { animation-delay: 150ms; }
+  .strata a:nth-of-type(7) rect { animation-delay: 180ms; }
+  .strata a:nth-of-type(8) rect { animation-delay: 210ms; }
+  .strata a:nth-of-type(9) rect { animation-delay: 240ms; }
+  .strata a:nth-of-type(10) rect { animation-delay: 270ms; }
+  .strata a:nth-of-type(n + 11) rect { animation-delay: 300ms; }
+
+  @keyframes eco-deposit {
+    from {
+      scale: 1 0;
+    }
+  }
+
+  /* Sparklines de la portada: la línea se dibuja y después aparece el punto. Solo en la lista
+     corta: en /library/ serían 500 a la vez. */
+  .rows .spark polyline {
+    stroke-dasharray: 400;
+    animation: eco-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .rows .spark circle {
+    animation: eco-fade 200ms 500ms ease-out both;
+  }
+
+  @keyframes eco-draw {
+    from {
+      stroke-dashoffset: 400;
+    }
+  }
+
+  @keyframes eco-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Ranking de categorías: cada barra crece desde el cero. */
+  table.ranking .bar rect:not(.track) {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: eco-grow 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes eco-grow {
+    from {
+      scale: 0 1;
+    }
+  }
 }
