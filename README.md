@@ -39,6 +39,8 @@ combinado** que las mezcle.
 - **Estrellas de GitHub** por librería, con su evolución semanal.
 - **Descubrir:** repos nuevos de GitHub con Python como lenguaje principal (creados en los últimos 90 días)
   ordenados por estrellas, con la marca "en el catálogo". Lista automática semanal, no una recomendación.
+  Como un ranking musical, cada repo muestra si subió (flecha verde), bajó (roja), mantuvo el puesto (amarilla) o
+  es nuevo contra la búsqueda anterior; la portada muestra los 5 primeros con sus estrellas.
 - **Categorías** en dos niveles (Data & AI, Development, Infrastructure & Operations, Multimedia &
   Specialized, Utilities → subcategorías como ML, desarrollo web o scraping), con página propia, y
   tags para filtrar por característica. En `/library/`, un buscador por nombre se combina con los tags.
@@ -252,7 +254,12 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - **Guías, ronda 4** ✅: 40 guías más (181 en total): la siguiente de cada categoría por descargas de 2026; imaging ya
   estaba completa y la 40 es typing-extensions. Suma un buscador por nombre en `/library/` y una descripción propia
   en cada página de sección (feedback externo).
-- **Siguiente:** guías, ronda 5.
+- **Guías, ronda 5 + Descubrir semanal + movimiento** ✅: 40 guías más (221 en total), una por cada una de las 36
+  categorías con librerías libres más 4 vacantes con las siguientes de todo el catálogo (charset-normalizer, cffi,
+  six, pycparser). Descubrir marca el movimiento de cada repo contra la búsqueda anterior, la portada muestra sus
+  estrellas en una tabla, y el sitio suma animaciones solo en CSS (variante B: los datos se dibujan al llegar,
+  transición entre páginas), siempre respetando "reducir movimiento".
+- **Siguiente:** guías, ronda 6.
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

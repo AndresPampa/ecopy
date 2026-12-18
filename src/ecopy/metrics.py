@@ -282,19 +282,48 @@ def stars_view(
     return StarsView(repo=repo, total=total, points=tuple(points), shared_with=tuple(shared_with))
 
 
+def _previous_ranks(
+    history: Mapping[int, Mapping[date, int]], before: date, excluded: frozenset[int]
+) -> tuple[date, dict[int, int]] | None:
+    """El día y el puesto de cada repo en la última búsqueda anterior a `before`, con el orden
+    de la búsqueda (`-stars`, `repo_id`) y el mismo corte; `None` si no hubo búsqueda."""
+    days = {day for stars in history.values() for day in stars if day < before}
+    if not days:
+        return None
+    last = max(days)
+    listed = sorted(
+        (-stars[last], repo_id)
+        for repo_id, stars in history.items()
+        if last in stars and repo_id not in excluded
+    )
+    return last, {repo_id: rank for rank, (_, repo_id) in enumerate(listed[: discover.LIMIT], 1)}
+
+
+def _movement(rank: int, previous: int | None, has_previous: bool):
+    if not has_previous:
+        return None
+    if previous is None:
+        return "new"
+    return "up" if previous > rank else "down" if previous < rank else "same"
+
+
 def discover_view(
     snapshot: DiscoverSnapshot,
     *,
     excluded: frozenset[int],
     catalog_repos: Sequence[str],
     today: date,
+    history: Mapping[int, Mapping[date, int]] | None = None,
 ) -> DiscoverView:
     """Filtra los excluidos y marca "en el catálogo" en cada build: una exclusión o un repo
-    nuevo en `repos.yaml` se ven sin esperar otra búsqueda."""
+    nuevo en `repos.yaml` se ven sin esperar otra búsqueda. `history` (las estrellas de cada
+    búsqueda, de `Store.discover_stars`) da el movimiento contra la búsqueda anterior."""
     known = {name.lower() for name in catalog_repos}
     kept = [repo for repo in snapshot.repos if repo.repo_id not in excluded][: discover.LIMIT]
     captured_on = snapshot.captured_at.astimezone(UTC).date()
     age = (today - captured_on).days
+    found = _previous_ranks(history or {}, captured_on, excluded)
+    previous_on, previous = found if found else (None, None)
     rows = tuple(
         DiscoverRow(
             rank=rank,
@@ -306,6 +335,8 @@ def discover_view(
             license=repo.license,
             topics=repo.topics,
             in_catalog=repo.full_name.lower() in known,
+            movement=_movement(rank, (previous or {}).get(repo.repo_id), previous is not None),
+            previous_rank=(previous or {}).get(repo.repo_id),
         )
         for rank, repo in enumerate(kept, 1)
     )
@@ -314,6 +345,7 @@ def discover_view(
         age_days=age,
         stale=age >= discover.DISCOVER_STALE_AFTER,
         rows=rows,
+        previous_on=previous_on,
     )
 
 

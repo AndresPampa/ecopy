@@ -651,6 +651,9 @@ class DiscoverRow(BaseModel):
     license: str | None
     topics: tuple[str, ...]
     in_catalog: bool
+    movement: Literal["up", "down", "same", "new"] | None = None
+    """Contra la búsqueda anterior, como un ranking musical; `None` si no hay búsqueda anterior."""
+    previous_rank: int | None = None
 
 
 class DiscoverView(BaseModel):
@@ -663,6 +666,8 @@ class DiscoverView(BaseModel):
     stale: bool
     """10 días o más: la portada oculta el bloque y /discover/ lo avisa."""
     rows: tuple[DiscoverRow, ...]
+    previous_on: date | None = None
+    """Día de la búsqueda anterior contra la que se mide el movimiento; `None` si no hubo."""
 
     @property
     def top(self) -> tuple[DiscoverRow, ...]:

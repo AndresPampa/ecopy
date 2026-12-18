@@ -1,22 +1,28 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-11 · branch: `main` (ronda 4 de guías + buscador y descripciones, sin commit; va en `guias-ronda-4`).
+> Last updated: 2026-12-17 · branch: `main` (`32510e4`) con la ronda 5, Descubrir semanal y animaciones sin commit
+> (rama sugerida `guias-ronda-5`; textos en `build/guias-ronda-5-commit.txt` y `build/guias-ronda-5-pr.md`).
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Ronda 4 de guías + feedback externo, sin commit** (2026-12-11): 40 guías nuevas (181 en total) y `FOURTH_ROUND` y
-  `ORIGINAL_GUIDES` (las 31 del PR #17) en `tests/test_catalog.py`; la mutación `pip→mypy` ya no sobrevive. imaging
-  quedó completa en la ronda 3 (sus 3 librerías), así que son 39 categorías + typing-extensions (la siguiente sin guía
-  de todo el catálogo). Feedback que el usuario pidió sumar al mismo commit: `/python/` heredaba la descripción del
-  sitio ("versiones de Python", que esa página no muestra) y `/library/` no tenía buscador (el filtro por tags quedaba
-  debajo de las categorías). Ahora: descripción propia en `/python/`, `/library/`, `/compare/`, dominios y categorías;
-  buscador por nombre (`<search>`, normalización PEP 503, `?q=` en la URL) junto a los tags en `filter.js`, y enlace
-  "Buscar o filtrar las 500 librerías" arriba. 912 tests, ruff limpio, 14 de 14 mutaciones en rojo con el árbol
-  restaurado (SHA-256), 40 de 40 ejemplos corridos aislados, 40 enlaces con 200, Chrome sin violaciones (control
-  positivo con 2). Textos del commit y del PR en `build/guias-ronda-4-commit.txt` y `build/guias-ronda-4-pr.md`.
-- **8c sin verificar en producción** (2026-12-11 20:54 UTC): la corrida programada del día todavía no había arrancado
-  (la última `update` es del 2026-12-10 21:01, antes del merge del PR #25); `/es/releases/` da 404 por eso.
+- **Ronda 5 + Descubrir semanal + animaciones, sin commit** (2026-12-17): 221 guías (`FIFTH_ROUND`: 36 categorías más
+  charset-normalizer, cffi, six y pycparser, elegidas por el usuario siguiendo el precedente de la ronda 4).
+  Descubrir sigue ordenado por estrellas y buscando cada 7 días; ahora cada repo muestra su movimiento contra la
+  búsqueda anterior (`discover_view(history=store.discover_stars())`: flecha SVG verde/roja/amarilla o "nuevo",
+  `previous_on`, metodología EN/ES) y la portada muestra los 5 primeros en una tabla con "Estrellas". Animaciones
+  solo en CSS, variante B elegida por el usuario entre tres vistas previas (`build/preview-animaciones/{a,b,c}`):
+  DESIGN.md, sección "Movimiento". 930 tests, ruff limpio, 17 de 17 mutaciones en rojo con el árbol restaurado,
+  Chrome sin violaciones de CSP en 24 combinaciones (control positivo con 2) y 0 animaciones con movimiento reducido.
+- **Producción verificada el 2026-12-12** (corrida `update` del 2026-12-11 22:08 UTC, commit `cc9adf5`): 8c publicada.
+  `data/runs/releases/20261211T220843Z.json` con `ok` (500 proyectos, 695 pedidos, sin fallas), 17.859 filas
+  `backfill` en `data/raw/pypi/releases/`, `/es/releases/` con la ventana de 7 días, "Releases recientes" en la
+  portada y "Última versión: 26.3.1 · 10 dic 2026" en `/es/library/pip/`. Búsqueda semanal de Descubrir ok
+  (`data/runs/discover/20261211T220854Z.json`: 200 candidatos, 50 elegidos). El buscador de `/library/` y la
+  descripción nueva de `/python/` ya se ven en producción.
+- **Ronda 4 de guías + buscador y descripciones mergeados** (PR #27, `9cdd80c`, 2026-12-12): 181 guías,
+  `FOURTH_ROUND` y `ORIGINAL_GUIDES`; descripción propia por página de sección; buscador por nombre en `/library/`;
+  arreglo de `tests/test_workflows.py` (ver Failed Approaches). 913 tests.
 - **Producción verificada el 2026-12-11 00:06 UTC** (corrida `f54c289` del 2026-12-10): links externos del PR #23
   (`target="_blank"` en `/es/library/requests/`) y ronda 3 del PR #24 (`/es/library/urllib3/` con "Para qué sirve")
   publicados. `/es/releases/` todavía da 404: 8c se mergeó después de esa corrida.
@@ -146,21 +152,17 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (PR #25). Siguiente: guías, ronda 4.
-- [ ] **Usuario: rama `guias-ronda-4` + un commit + PR** con `build/guias-ronda-4-commit.txt` y `build/guias-ronda-4-pr.md`.
-- [ ] **Después del merge, verificar en producción el buscador** (`/es/library/?q=pandas`) y la descripción de
-      `/es/python/` (`<meta name="description">` sin "adopción").
-- [ ] **Después del merge, verificar 8c en producción:** `data/runs/releases/<id>.json` con `ok`, `/es/releases/` con la
-      ventana de 7 días, el bloque "Releases recientes" en la portada y "Última versión" en una ficha (p. ej.
-      `/es/library/pip/`, "por fecha"). La primera corrida es `backfill` (unas 18.000 filas).
-- [ ] **Guías, ronda 5 (cuando se pida):** la siguiente sin guía de cada categoría con la consulta del Session Log del
-      2026-12-02 (DuckDB sobre `downloads_daily/year=2026`, la captura más reciente por (paquete, día)). Ya quedan
-      categorías completas (imaging) o con 1 sola libre (robotics-iot, statistics, synthetic-data): decidir con el
-      usuario si las vacantes se llenan con la siguiente de todo el catálogo, como en la ronda 4. Seguir hasta 10 por
-      categoría y luego hasta el 80 % del catálogo (400 de 500).
+  (PR #25) → ~~guías, ronda 4~~ (PR #27) → guías, ronda 5 + Descubrir semanal + animaciones (sin commit).
+- [ ] **Usuario: rama, commit y PR de la ronda 5** con `build/guias-ronda-5-commit.txt` y `build/guias-ronda-5-pr.md`.
+      Después del merge, verificar en producción `/es/discover/` (flechas), la portada (tabla y columnas que suben) y
+      `/es/library/six/`. `build/preview-animaciones/` (139 MB, fuera de git) se puede borrar.
+- [ ] **Guías, ronda 6 (cuando se pida):** misma consulta (Session Log del 2026-12-02). Después de la ronda 5 quedan
+      completas además configuration, games, i18n, nlp, optimization, quant-finance, scraping y time-series: serían 28
+      categorías y 12 vacantes; decidir con el usuario cómo llenarlas. Seguir hasta 10 por categoría y luego hasta el
+      80 % del catálogo (400 de 500).
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
-- [ ] **Próxima búsqueda automática:** el 2026-12-11 (7 días desde la del 2026-12-04); revisar que el registro salga ok.
+- [ ] **Próxima búsqueda automática:** el 2026-12-18; revisar que el registro salga ok (la del 2026-12-11 salió ok).
 - [ ] **Usuario:** borrar las ramas mergeadas (comandos dados el 2026-12-11): locales `docs-cierre-8b`,
       `etapa-8b-descubrir`, `etapa-8c-releases`, `guias-librerias`, `guias-ronda-2`, `guias-ronda-3`, `guias-tanda-1`,
       `investigar-caida-2026-08-25`, `links-externos`; remotas las mismas más `etapa-8a-python`. Ninguna sin mergear.
@@ -358,6 +360,15 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Verificar ejemplos de la ronda 5** (2026-12-17): jdk4py trae una JRE recortada sin `jdk.incubator.vector` y
+  Spark 4 no arranca; sirve una Temurin 21 bajada con `install-jdk` al scratchpad (Ivy guarda los jars de Delta en
+  `~/.ivy2.5.2`). Ejecutar un `mongod` bajado lo bloquea el clasificador de auto mode: pymongo se verificó con
+  mongomock. No hay broker AMQP local: amqp se verificó contra las firmas reales. `arcade.run()` en modo
+  `ARCADE_HEADLESS` no termina con `arcade.exit()`: se manejan los cuadros a mano. flet 1.x ya no tiene
+  `ElevatedButton` (`ft.Button`) y se usa `ft.run`; panel 1.11 deprecó `name=` (`label=`); scrapy 2.20 pide `mode`
+  en `FEEDS`; yt-dlp necesita deno para YouTube. La documentación de Python ya no recomienda defusedxml (Expat 2.7.2+).
+- **`npx modern-web-guidance retrieve` guarda en `/tmp`**, que la herramienta Read no puede leer: correrlo con
+  `TMPDIR=<scratchpad>`.
 - **`uv run --no-project --with X` no aísla si hay un venv activo** (2026-12-11): con `VIRTUAL_ENV` puesto (por
   ejemplo, si el runner corre bajo `uv run`) se apoya en el `.venv` del proyecto; certifi salió de ahí. Usar
   `env -u VIRTUAL_ENV uv run --isolated --no-project ...`.
@@ -830,3 +841,19 @@ simulados de gpiozero, modelo falso para langchain, conexión falsa para Databri
 El usuario pidió sumar al commit un feedback externo (meta description de `/python/`, sin buscador en `/library/`):
 resuelto con TDD (2 tests nuevos) y `modern-web-guidance` (`<search>`, label visible, `spellcheck="false"`). Permisos:
 scratchpad como directorio adicional para no pedir confirmación.
+
+### 2026-12-12 (2) — PR #27 mergeado; 8c verificada en producción
+El usuario mergeó el PR #27. La corrida diaria del 2026-12-11 (22:08 UTC) publicó 8c: registro de releases ok,
+17.859 filas `backfill`, `/es/releases/`, bloque de la portada y "Última versión" en pip. Descubrir ok. El buscador y
+las descripciones nuevas ya están en producción.
+
+### 2026-12-17 — Guías, ronda 5; Descubrir semanal con movimiento; animaciones (sin commit)
+`git pull` sin cambios; búsqueda de Descubrir del 2026-12-18 todavía no corrió. Ranking recalculado: 36 categorías y,
+para las 4 vacantes, el usuario eligió las siguientes de todo el catálogo. TDD: `FIFTH_ROUND` en rojo, después las 40
+guías; 39 ejemplos corridos aislados (`-W error`; amqp contra las firmas de su API) y 40 links con 200. El usuario pidió además una semana en Descubrir:
+aclaró que es el mismo ranking por estrellas, renovado cada 7 días, con flechas como en un ranking musical, y la
+portada como tabla con estrellas; todo en un solo PR. Movimiento calculado de `discover_stars` (ya había dos búsquedas:
+2026-12-04 y 2026-12-11). Animaciones: `modern-web-guidance` (transiciones entre documentos, movimiento) e
+`impeccable` sin launcher; tres variantes y el usuario eligió la B. Ajustes por revisión visual: flechas SVG en lugar
+de glifos, encabezado "Tendencia" oculto a la vista en la portada, sparklines animados solo en la portada (en
+`/library/` eran 1000 animaciones a la vez).

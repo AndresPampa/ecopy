@@ -180,3 +180,76 @@ def test_the_removal_template_labels_its_issues():
 
     assert template["labels"] == ["retiro"]
     assert template["body"][1]["validations"]["required"] is True
+
+
+# --- Movimiento semanal (flechas) y tabla de la portada ---
+
+
+def charted() -> DiscoverView:
+    return DiscoverView(
+        captured_on=date(2026, 12, 3),
+        age_days=0,
+        stale=False,
+        previous_on=date(2026, 11, 26),
+        rows=(
+            row(1, movement="up", previous_rank=4),
+            row(2, movement="down", previous_rank=1),
+            row(3, movement="same", previous_rank=3),
+            row(4, movement="new"),
+        ),
+    )
+
+
+def cells(html: str) -> list[str]:
+    return re.findall(r'<span class="move (\w+)">(.*?)</span></td>', html)
+
+
+def test_each_row_shows_its_move_with_a_color_class_and_words(tmp_path):
+    build(tmp_path, charted())
+
+    page = read(tmp_path)
+    assert [kind for kind, _ in cells(page)] == ["up", "down", "same", "new"]
+    assert re.search(r'<span aria-hidden="true"><svg class="arrow"[^>]*>.*?</svg>3</span>', page)
+    assert re.search(r'<span aria-hidden="true"><svg class="arrow"[^>]*>.*?</svg>1</span>', page)
+    assert page.count('<svg class="arrow"') == 3  # nuevo va sin flecha
+    assert "▲" not in page and "▼" not in page and "▶" not in page
+    assert '<span class="visually-hidden">up from #4</span>' in page
+    assert '<span class="visually-hidden">down from #1</span>' in page
+    assert ">Trend</th>" in page
+    assert "Compared with the search of" in page and "Nov 26, 2026" in page
+
+
+def test_the_moves_are_translated(tmp_path):
+    build(tmp_path, charted())
+
+    page = read(tmp_path, lang="es")
+    assert '<span class="visually-hidden">subió desde el puesto 4</span>' in page
+    assert '<span class="visually-hidden">mismo puesto que en la búsqueda anterior</span>' in page
+    assert ">nuevo<" in page and ">Tendencia</th>" in page
+
+
+def test_without_a_previous_search_there_is_no_trend_column(tmp_path):
+    build(tmp_path, discover())
+
+    page = read(tmp_path)
+    assert ">Trend</th>" not in page and 'class="move' not in page
+    assert "Compared with the search of" not in page
+
+
+def test_the_home_page_lists_the_top_five_in_a_table_with_stars_and_moves(tmp_path):
+    build(tmp_path, charted())
+
+    home = read(tmp_path, "")
+    block = home[home.index('<section class="discover-home">') :]
+    block = block[: block.index("</section>")]
+    assert '<table class="plain discover-top">' in block
+    assert '<th scope="col" class="num">Stars</th>' in block
+    assert '<td class="num">62,783</td>' in block
+    assert [kind for kind, _ in cells(block)] == ["up", "down", "same", "new"]
+
+
+def test_the_methodology_explains_the_weekly_moves(tmp_path):
+    build(tmp_path, charted())
+
+    assert "previous weekly search" in read(tmp_path, "methodology")
+    assert "búsqueda semanal anterior" in read(tmp_path, "methodology", "es")

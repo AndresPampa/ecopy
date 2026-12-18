@@ -4,6 +4,17 @@
 <svg class="spark" viewBox="0 0 120 28" width="120" height="28" role="img" aria-label="{{ t.trend_alt.format(project=name) }}"><polyline points="{{ s.points }}"/><circle cx="{{ s.last_x }}" cy="{{ s.last_y }}" r="2.5"/></svg>
 {%- endif -%}
 {%- endmacro -%}
+{%- macro move(r) -%}
+{%- if r.movement == "up" -%}
+<span class="move up"><span aria-hidden="true"><svg class="arrow" viewBox="0 0 10 10" focusable="false"><path d="M5 1.5 9 8.5H1z"/></svg>{{ r.previous_rank - r.rank }}</span><span class="visually-hidden">{{ t.move_up.format(n=r.previous_rank) }}</span></span>
+{%- elif r.movement == "down" -%}
+<span class="move down"><span aria-hidden="true"><svg class="arrow" viewBox="0 0 10 10" focusable="false"><path d="M1 1.5h8L5 8.5z"/></svg>{{ r.rank - r.previous_rank }}</span><span class="visually-hidden">{{ t.move_down.format(n=r.previous_rank) }}</span></span>
+{%- elif r.movement == "same" -%}
+<span class="move same"><span aria-hidden="true"><svg class="arrow" viewBox="0 0 10 10" focusable="false"><path d="M1.5 1 8.5 5 1.5 9z"/></svg></span><span class="visually-hidden">{{ t.move_same }}</span></span>
+{%- elif r.movement == "new" -%}
+<span class="move new">{{ t.move_new }}</span>
+{%- endif -%}
+{%- endmacro -%}
 {%- macro chart_box(name, alt, payload) %}
 <div id="chart-{{ name }}" class="chart" data-chart role="img" aria-label="{{ alt }}"></div>
 <script id="chart-{{ name }}-data" type="application/json">{{ payload|tojson }}</script>

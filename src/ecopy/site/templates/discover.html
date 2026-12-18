@@ -1,4 +1,5 @@
 {% extends "_base.html" %}
+{%- import "_macros.html" as m with context %}
 {%- set rel = "nofollow ugc noopener noreferrer" %}
 {%- block title %}{{ t.discover_title }}{% endblock %}
 {%- block description %}{{ t.discover_description }}{% endblock %}
@@ -10,12 +11,15 @@
 <p class="stale" role="status">{{ (t.discover_stale|e).format(date=discover.captured_on|day(lang)) }}</p>
 {%- endif %}
 <p class="provisional">{{ t.discover_warning }}</p>
+{%- if discover.previous_on %}
+<p class="note">{{ (t.discover_compared|e).format(date=discover.previous_on|day(lang)) }}</p>
+{%- endif %}
 <div class="scroll" tabindex="0">
 <table class="plain discover">
-<thead><tr><th scope="col" class="num">{{ t.discover_rank }}</th><th scope="col">{{ t.discover_repo }}</th><th scope="col">{{ t.discover_about }}</th><th scope="col" class="num">{{ t.discover_stars }}</th><th scope="col" class="num">{{ t.discover_age }}</th><th scope="col">{{ t.discover_license }}</th><th scope="col">{{ t.discover_topics }}</th></tr></thead>
+<thead><tr><th scope="col" class="num">{{ t.discover_rank }}</th>{% if discover.previous_on %}<th scope="col">{{ t.discover_move }}</th>{% endif %}<th scope="col">{{ t.discover_repo }}</th><th scope="col">{{ t.discover_about }}</th><th scope="col" class="num">{{ t.discover_stars }}</th><th scope="col" class="num">{{ t.discover_age }}</th><th scope="col">{{ t.discover_license }}</th><th scope="col">{{ t.discover_topics }}</th></tr></thead>
 <tbody>
 {%- for r in discover.rows %}
-<tr><td class="num">{{ r.rank }}</td><th scope="row"><a href="{{ r.url }}" rel="{{ rel }}" target="_blank" aria-describedby="new-tab" translate="no">{{ r.full_name|breakable }}</a>{% if r.in_catalog %} <span class="badge">{{ t.in_catalog }}</span>{% endif %}</th><td class="about"{% if r.description %} translate="no"{% endif %}>{{ r.description or "—" }}</td><td class="num">{{ r.stars|number(lang) }}</td><td class="num">{{ t.days_count.format(n=r.age_days) }}</td><td>{% if r.license == "NOASSERTION" %}{{ t.license_other }}{% elif r.license %}<span translate="no">{{ r.license }}</span>{% else %}{{ t.license_none }}{% endif %}</td><td class="topics" translate="no">{{ r.topics|join(", ") or "—" }}</td></tr>
+<tr><td class="num">{{ r.rank }}</td>{% if discover.previous_on %}<td>{{ m.move(r) }}</td>{% endif %}<th scope="row"><a href="{{ r.url }}" rel="{{ rel }}" target="_blank" aria-describedby="new-tab" translate="no">{{ r.full_name|breakable }}</a>{% if r.in_catalog %} <span class="badge">{{ t.in_catalog }}</span>{% endif %}</th><td class="about"{% if r.description %} translate="no"{% endif %}>{{ r.description or "—" }}</td><td class="num">{{ r.stars|number(lang) }}</td><td class="num">{{ t.days_count.format(n=r.age_days) }}</td><td>{% if r.license == "NOASSERTION" %}{{ t.license_other }}{% elif r.license %}<span translate="no">{{ r.license }}</span>{% else %}{{ t.license_none }}{% endif %}</td><td class="topics" translate="no">{{ r.topics|join(", ") or "—" }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>

@@ -1,6 +1,6 @@
 # Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
 # conviene y un ejemplo mínimo. Borradores redactados por el agente (2026-12-01, tanda 1 del 2026-12-02 y rondas
-# 2, 3 y 4 del 2026-12-02, 2026-12-10 y 2026-12-11), para revisar.
+# 2 a 5 del 2026-12-02, 2026-12-10, 2026-12-11 y 2026-12-16), para revisar.
 # Reglas (las valida `Catalog.load`):
 # - `project` tiene que estar en libraries.yaml; una guía por proyecto.
 # - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
@@ -4390,3 +4390,1100 @@ guides:
 
       ClienteVip().guardar()
     docs: https://typing-extensions.readthedocs.io/
+
+  - project: yt-dlp
+    use:
+      en: "Downloading video and audio, or just their metadata, from YouTube and many other sites, from the terminal or from Python."
+      es: "Bajar video y audio, o solo sus metadatos, de YouTube y muchos otros sitios, desde la terminal o desde Python."
+    solves:
+      en: "Sites that change their pages often and break the scripts that try to extract their media."
+      es: "Sitios que cambian sus páginas seguido y rompen los scripts que intentan sacar sus archivos."
+    why:
+      en: "It is updated very often and supports many sites. For YouTube it also needs a JavaScript runtime such as deno, and it recommends ffmpeg."
+      es: "Se actualiza muy seguido y soporta muchos sitios. Para YouTube pide además un runtime de JavaScript como deno, y recomienda ffmpeg."
+    example: |
+      # Para YouTube, yt-dlp pide además un runtime de JavaScript, como deno
+      from yt_dlp import YoutubeDL
+
+      url = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+      with YoutubeDL({"quiet": True}) as ydl:
+          info = ydl.extract_info(url, download=False)  # solo los metadatos
+      print(info["title"], info["duration"], "segundos")
+
+      opciones = {
+          "format": "bestaudio/best",
+          "outtmpl": "%(title)s.%(ext)s",
+          "quiet": True,
+          "noprogress": True,
+      }
+      with YoutubeDL(opciones) as ydl:
+          ydl.download([url])  # respetá los derechos y los términos del sitio
+    docs: https://github.com/yt-dlp/yt-dlp#readme
+
+  - project: pyspark
+    use:
+      en: "The Python API of Apache Spark: processing tables too large for one machine, on a cluster or locally."
+      es: "La API de Python de Apache Spark: procesar tablas demasiado grandes para una sola máquina, en un clúster o en local."
+    solves:
+      en: "Data that does not fit in memory, and jobs that have to be split across many machines by hand."
+      es: "Datos que no entran en memoria y trabajos que habría que repartir a mano entre muchas máquinas."
+    why:
+      en: "The same DataFrame and SQL code runs on a laptop or a cluster, and Spark plans and distributes the work. It needs Java 17 or newer."
+      es: "El mismo código de DataFrame y SQL corre en una notebook o en un clúster, y Spark planifica y reparte el trabajo. Necesita Java 17 o posterior."
+    example: |
+      from pyspark.sql import SparkSession
+      from pyspark.sql import functions as F
+
+      spark = SparkSession.builder.master("local[2]").appName("ventas").getOrCreate()
+      ventas = spark.createDataFrame(
+          [("ar", 120.0), ("uy", 80.0), ("ar", 45.0), ("cl", 60.0)],
+          ["pais", "monto"],
+      )
+      resumen = (
+          ventas.groupBy("pais")
+          .agg(F.sum("monto").alias("total"), F.count("*").alias("ventas"))
+          .orderBy(F.desc("total"))
+      )
+      resumen.show()
+      resumen.write.mode("overwrite").parquet("resumen")  # en un clúster, HDFS o S3
+      spark.stop()
+    docs: https://spark.apache.org/docs/latest/api/python/
+
+  - project: argcomplete
+    use:
+      en: "Tab completion in bash and zsh for command line tools written with argparse."
+      es: "Autocompletado con Tab en bash y zsh para herramientas de línea de comandos hechas con argparse."
+    solves:
+      en: "Users who have to remember subcommands, options and valid values by heart."
+      es: "Usuarios que tienen que recordar de memoria subcomandos, opciones y valores válidos."
+    why:
+      en: "It reads the existing parser, so choices and options are completed without describing them twice. pipx depends on it."
+      es: "Lee el parser que ya existe, así que completa opciones y valores sin describirlos dos veces. pipx depende de ella."
+    example: |
+      #!/usr/bin/env python
+      # PYTHON_ARGCOMPLETE_OK
+      import argparse
+
+      import argcomplete
+
+      parser = argparse.ArgumentParser(prog="deploy")
+      parser.add_argument("entorno", choices=["dev", "staging", "prod"])
+      parser.add_argument("--region", choices=["us-east-1", "eu-west-1"])
+      argcomplete.autocomplete(parser)
+      args = parser.parse_args()
+      print(args.entorno, args.region)
+      # En bash: eval "$(register-python-argcomplete deploy)", y Tab completa
+    docs: https://kislyuk.github.io/argcomplete/
+
+  - project: s3fs
+    use:
+      en: "Using Amazon S3 buckets like a file system from Python: open, list, copy and delete objects."
+      es: "Usar buckets de Amazon S3 como un sistema de archivos desde Python: abrir, listar, copiar y borrar objetos."
+    solves:
+      en: "Writing boto3 calls for every read and write, and code that only works with local files."
+      es: "Escribir llamadas de boto3 para cada lectura y escritura, y código que solo funciona con archivos locales."
+    why:
+      en: "It implements the fsspec interface, so pandas, Dask and xarray read s3:// paths directly with it."
+      es: "Implementa la interfaz de fsspec, así que pandas, Dask y xarray leen rutas s3:// directamente con ella."
+    example: |
+      import s3fs
+
+      fs = s3fs.S3FileSystem()  # credenciales de AWS del entorno, como boto3
+      with fs.open("mi-bucket/reportes/2026.csv", "w") as archivo:
+          archivo.write("mes,ventas\nenero,120\nfebrero,95\n")
+
+      print(fs.ls("mi-bucket/reportes"))
+      print(fs.cat("mi-bucket/reportes/2026.csv").decode())
+      # pandas la usa por debajo: pd.read_csv("s3://mi-bucket/reportes/2026.csv")
+    docs: https://s3fs.readthedocs.io/
+
+  - project: dynaconf
+    use:
+      en: "Managing application settings from files, environment variables and secrets, by environment."
+      es: "Manejar la configuración de una aplicación desde archivos, variables de entorno y secretos, por entorno."
+    solves:
+      en: "Settings scattered across code, files and variables, with no validation and different values per environment."
+      es: "Configuración repartida entre código, archivos y variables, sin validación y con valores distintos por entorno."
+    why:
+      en: "It reads TOML, YAML, JSON, INI and .env, lets environment variables override files and validates required values on startup."
+      es: "Lee TOML, YAML, JSON, INI y .env, deja que las variables de entorno pisen los archivos y valida los valores obligatorios al arrancar."
+    example: |
+      from dynaconf import Dynaconf, Validator
+
+      # settings.toml:
+      # [default]
+      # database_url = "sqlite:///dev.db"
+      # debug = true
+      # [production]
+      # debug = false
+      settings = Dynaconf(
+          envvar_prefix="APP",  # APP_DEBUG=false pisa el archivo
+          settings_files=["settings.toml", ".secrets.toml"],
+          environments=True,  # ENV_FOR_DYNACONF=production cambia de sección
+          validators=[Validator("DATABASE_URL", must_exist=True)],
+      )
+      print(settings.DATABASE_URL, settings.DEBUG)
+    docs: https://www.dynaconf.com/
+
+  - project: panel
+    use:
+      en: "Building dashboards and data apps in pure Python, from a notebook or as a web app."
+      es: "Armar tableros y aplicaciones de datos en Python puro, desde una notebook o como aplicación web."
+    solves:
+      en: "Having to learn HTML and JavaScript to turn an analysis into something others can use."
+      es: "Tener que aprender HTML y JavaScript para que otros puedan usar un análisis."
+    why:
+      en: "It works with almost any plotting library and the same code runs in Jupyter, as a server or as a static page."
+      es: "Funciona con casi cualquier librería de gráficos y el mismo código corre en Jupyter, como servidor o como página estática."
+    example: |
+      import panel as pn
+
+      pn.extension()
+      nombre = pn.widgets.TextInput(label="Nombre", value="Ada")
+      veces = pn.widgets.IntSlider(label="Veces", start=1, end=5, value=2)
+
+
+      def saludo(nombre, veces):
+          return f"Hola, {nombre}! " * veces
+
+
+      app = pn.Column("# Saludador", nombre, veces, pn.bind(saludo, nombre, veces))
+      app.servable()  # panel serve example.py lo publica en el navegador
+    docs: https://panel.holoviz.org/
+
+  - project: delta-spark
+    use:
+      en: "The Python API of Delta Lake for Spark: tables over Parquet files with transactions and history."
+      es: "La API de Python de Delta Lake para Spark: tablas sobre archivos Parquet con transacciones e historial."
+    solves:
+      en: "Data lakes where a failed write leaves files half written and there is no way to see a previous version."
+      es: "Data lakes donde una escritura fallida deja archivos a medias y no hay forma de ver una versión anterior."
+    why:
+      en: "Writes are atomic, each one is a version you can query back (time travel), and it adds merge, update and delete over files."
+      es: "Las escrituras son atómicas, cada una es una versión que se puede volver a consultar (time travel) y suma merge, update y delete sobre archivos."
+    example: |
+      from delta import configure_spark_with_delta_pip
+      from delta.tables import DeltaTable
+      from pyspark.sql import SparkSession
+
+      builder = (
+          SparkSession.builder.master("local[2]")
+          .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+          .config("spark.sql.catalog.spark_catalog",
+                  "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+      )
+      spark = configure_spark_with_delta_pip(builder).getOrCreate()
+      spark.range(5).write.format("delta").save("tabla")
+      spark.range(5, 8).write.format("delta").mode("append").save("tabla")
+
+      historia = DeltaTable.forPath(spark, "tabla").history()
+      historia.select("version", "operation").show()
+      antes = spark.read.format("delta").option("versionAsOf", 0).load("tabla")
+      print(antes.count(), spark.read.format("delta").load("tabla").count())
+      spark.stop()
+    docs: https://docs.delta.io/index.html
+
+  - project: pandas-stubs
+    use:
+      en: "Type annotations for pandas, so mypy, pyright and editors can check code that uses it."
+      es: "Anotaciones de tipos para pandas, para que mypy, pyright y los editores revisen el código que la usa."
+    solves:
+      en: "Typos and wrong types in pandas code that only show up when the code runs."
+      es: "Errores de tipeo y de tipos en código de pandas que solo aparecen al correrlo."
+    why:
+      en: "It is maintained by the pandas team, versioned together with pandas, and only matters to type checkers: it does not change runtime."
+      es: "La mantiene el equipo de pandas, sus versiones acompañan a las de pandas y solo la usan los verificadores de tipos: no cambia la ejecución."
+    example: |
+      # pip install pandas pandas-stubs mypy, y después: mypy example.py
+      import pandas as pd
+
+      ventas = pd.DataFrame({"mes": ["ene", "feb"], "monto": [120, 80]})
+      fecha = pd.Timestamp("2026-12-16")
+      dias = (fecha - pd.Timestamp("2026-01-01")).days
+      print(dias + 1, fecha.day_name())
+      print(ventas["monto"].mean())
+
+      # Con pandas-stubs, mypy marca estos errores sin correr el código:
+      # fecha.dia_nombre()  -> "Timestamp" has no attribute "dia_nombre"
+      # dias.upper()        -> "int" has no attribute "upper"
+    docs: https://github.com/pandas-dev/pandas-stubs
+
+  - project: pymongo
+    use:
+      en: "The official MongoDB driver for Python: inserting, querying and updating JSON-like documents."
+      es: "El driver oficial de MongoDB para Python: insertar, consultar y actualizar documentos parecidos a JSON."
+    solves:
+      en: "Talking to the database protocol by hand, and handling connections, retries and replica sets."
+      es: "Hablar a mano con el protocolo de la base y manejar conexiones, reintentos y réplicas."
+    why:
+      en: "It is maintained by MongoDB, documents map to Python dictionaries, and it has sync and async clients."
+      es: "La mantiene MongoDB, los documentos se ven como diccionarios de Python y tiene cliente sincrónico y asincrónico."
+    example: |
+      from pymongo import ASCENDING, MongoClient
+
+      with MongoClient("mongodb://localhost:27017") as cliente:
+          libros = cliente["biblioteca"]["libros"]
+          libros.insert_many([
+              {"titulo": "Fluent Python", "anio": 2022, "temas": ["python"]},
+              {"titulo": "Effective Python", "anio": 2019, "temas": ["python"]},
+              {"titulo": "Designing Data-Intensive Applications", "anio": 2017},
+          ])
+          libros.create_index([("anio", ASCENDING)])
+          consulta = {"anio": {"$gte": 2019}}
+          for libro in libros.find(consulta, {"_id": 0, "titulo": 1}):
+              print(libro)
+          print(libros.count_documents({"temas": "python"}))
+    docs: https://www.mongodb.com/docs/languages/python/pymongo-driver/current/
+
+  - project: flet
+    use:
+      en: "Building desktop, web and mobile apps in Python, with Flutter controls."
+      es: "Hacer aplicaciones de escritorio, web y móviles en Python, con controles de Flutter."
+    solves:
+      en: "Having to learn Dart, JavaScript or a native toolkit to give a Python script a graphical interface."
+      es: "Tener que aprender Dart, JavaScript o un toolkit nativo para darle una interfaz gráfica a un script de Python."
+    why:
+      en: "The same code opens as a window, in the browser or on a phone, and the controls look modern without writing CSS."
+      es: "El mismo código abre como ventana, en el navegador o en un celular, y los controles se ven modernos sin escribir CSS."
+    example: |
+      import flet as ft
+
+
+      def main(page: ft.Page):
+          page.title = "Contador"
+          contador = ft.Text("0", size=40)
+
+          def sumar(e):
+              contador.value = str(int(contador.value) + 1)
+              page.update()
+
+          page.add(contador, ft.Button("Sumar", on_click=sumar))
+
+
+      ft.run(main)  # ventana de escritorio; con view=ft.AppView.WEB_BROWSER, web
+    docs: https://flet.dev/docs/
+
+  - project: virtualenv
+    use:
+      en: "Creating isolated Python environments, each with its own interpreter and packages."
+      es: "Crear entornos de Python aislados, cada uno con su intérprete y sus paquetes."
+    solves:
+      en: "Projects that need different versions of the same package on one machine."
+      es: "Proyectos que necesitan versiones distintas del mismo paquete en una misma máquina."
+    why:
+      en: "It is faster than the standard venv thanks to a cache, finds other Python versions, and tox and Hatch use it."
+      es: "Es más rápido que venv de la biblioteca estándar gracias a un caché, encuentra otras versiones de Python, y tox y Hatch la usan."
+    example: |
+      from virtualenv import cli_run
+
+      # Lo mismo que en la terminal: virtualenv entorno --python 3.12
+      sesion = cli_run(["entorno", "--python", "3.12"])
+      print(sesion.creator.dest)
+      print(sesion.creator.exe)
+    docs: https://virtualenv.pypa.io/
+
+  - project: cloudpickle
+    use:
+      en: "Serializing functions, lambdas and closures to run them in another process or machine. Dask uses it to send tasks to its workers."
+      es: "Serializar funciones, lambdas y clausuras para correrlas en otro proceso o máquina. Dask la usa para mandar tareas a sus workers."
+    solves:
+      en: "pickle only saves functions by name, so a lambda or a function defined in a notebook cannot be sent."
+      es: "pickle solo guarda las funciones por nombre, así que no se puede mandar una lambda o una función definida en una notebook."
+    why:
+      en: "It writes the code of the function itself, and the other side reads it with plain pickle. Only load data you trust."
+      es: "Guarda el código de la función, y del otro lado se lee con pickle común. Solo hay que cargar datos de confianza."
+    example: |
+      import pickle
+
+      import cloudpickle
+
+
+      def descuento(porcentaje):
+          return lambda precio: precio * (1 - porcentaje / 100)
+
+
+      funciones = [lambda precio: round(precio * 1.21, 2), descuento(10)]
+      # pickle.dumps(funciones) falla: una lambda no se puede guardar por nombre
+      datos = cloudpickle.dumps(funciones)
+      copias = pickle.loads(datos)  # del otro lado alcanza con pickle
+      print([f(100) for f in copias])
+    docs: https://github.com/cloudpipe/cloudpickle
+
+  - project: readme-renderer
+    use:
+      en: "Support library: renders package descriptions the way PyPI shows them. twine check uses it before uploading."
+      es: "Librería de soporte: convierte la descripción de un paquete en HTML como la muestra PyPI. twine check la usa antes de subir."
+    solves:
+      en: "Descriptions that look broken or empty on PyPI because of an error in the reStructuredText."
+      es: "Descripciones que se ven rotas o vacías en PyPI por un error en el reStructuredText."
+    why:
+      en: "It is the same renderer PyPI uses, it supports reStructuredText, Markdown and plain text, and it cleans the HTML."
+      es: "Es el mismo que usa PyPI, entiende reStructuredText, Markdown y texto plano, y limpia el HTML."
+    example: |
+      # twine check usa readme-renderer para validar la descripción del paquete
+      from readme_renderer.rst import render
+
+      texto = """
+      Mi paquete
+      ==========
+
+      Convierte **CSV** en tablas. Ver `la documentación <https://example.com>`_.
+      """
+      print(render(texto))
+      peligroso = ".. raw:: html\n\n   <script>alert(1)</script>\n"
+      print(render(peligroso))  # None: la directiva raw no se acepta
+    docs: https://github.com/pypa/readme_renderer
+
+  - project: python-docx
+    use:
+      en: "Creating and editing Word documents (.docx) from Python: headings, paragraphs, tables and styles."
+      es: "Crear y editar documentos de Word (.docx) desde Python: títulos, párrafos, tablas y estilos."
+    solves:
+      en: "Building reports, letters or contracts by hand from data."
+      es: "Armar a mano informes, cartas o contratos a partir de datos."
+    why:
+      en: "It does not need Word installed, its API follows the parts of a document, and it can start from a template with your styles."
+      es: "No necesita Word instalado, su API sigue las partes de un documento y puede partir de una plantilla con tus estilos."
+    example: |
+      from docx import Document
+      from docx.shared import Pt
+
+      doc = Document()
+      doc.styles["Normal"].font.size = Pt(11)
+      doc.add_heading("Informe mensual", level=1)
+      parrafo = doc.add_paragraph("Ventas totales: ")
+      parrafo.add_run("1.250 unidades").bold = True
+      tabla = doc.add_table(rows=1, cols=2, style="Table Grid")
+      tabla.rows[0].cells[0].text, tabla.rows[0].cells[1].text = "Mes", "Ventas"
+      for mes, ventas in [("Enero", "600"), ("Febrero", "650")]:
+          fila = tabla.add_row().cells
+          fila[0].text, fila[1].text = mes, ventas
+      doc.save("informe.docx")
+      print(len(Document("informe.docx").tables[0].rows), "filas")
+    docs: https://python-docx.readthedocs.io/
+
+  - project: idna
+    use:
+      en: "Support library: converts internationalized domain names to ASCII and back. requests uses it for domains with accents."
+      es: "Librería de soporte: convierte nombres de dominio con caracteres no ASCII a ASCII y de vuelta. requests la usa para dominios con acentos."
+    solves:
+      en: "Domains such as bücher.example that DNS cannot handle without converting them first."
+      es: "Dominios como bücher.example que el DNS no entiende sin convertirlos antes."
+    why:
+      en: "It follows IDNA 2008 and UTS 46, which are newer than the codec of the standard library, and it rejects invalid labels."
+      es: "Sigue IDNA 2008 y UTS 46, más nuevos que el codec de la biblioteca estándar, y rechaza etiquetas inválidas."
+    example: |
+      # requests usa idna para los dominios con caracteres no ASCII
+      import idna
+
+      ascii_ = idna.encode("bücher.example")
+      print(ascii_)
+      print(idna.decode(ascii_))
+      try:
+          idna.encode("ejemplo-.com")
+      except idna.IDNAError as error:
+          print("inválido:", error)
+    docs: https://github.com/kjd/idna
+
+  - project: arcade
+    use:
+      en: "Making 2D games in Python, with sprites, physics, sound and a game loop."
+      es: "Hacer juegos 2D en Python, con sprites, física, sonido y un bucle de juego."
+    solves:
+      en: "Writing the window, drawing and timing code before getting to the game itself."
+      es: "Escribir el código de ventana, dibujo y tiempos antes de llegar al juego en sí."
+    why:
+      en: "It draws with OpenGL through pyglet, its API is designed for teaching and its documentation is full of examples."
+      es: "Dibuja con OpenGL a través de pyglet, su API está pensada para enseñar y su documentación está llena de ejemplos."
+    example: |
+      import arcade
+
+
+      class Juego(arcade.Window):
+          def __init__(self):
+              super().__init__(640, 360, "Pelota")
+              self.x, self.velocidad = 50.0, 240.0  # píxeles por segundo
+
+          def on_update(self, delta_time):
+              self.x += self.velocidad * delta_time
+              if not 20 <= self.x <= 620:
+                  self.velocidad = -self.velocidad
+
+          def on_draw(self):
+              self.clear()
+              arcade.draw_circle_filled(self.x, 180, 20, arcade.color.ORANGE)
+
+
+      Juego()
+      arcade.run()
+    docs: https://api.arcade.academy/
+
+  - project: geopy
+    use:
+      en: "Geocoding addresses with many services and measuring distances between coordinates."
+      es: "Geocodificar direcciones con muchos servicios y medir distancias entre coordenadas."
+    solves:
+      en: "Learning a different API for each geocoding service, and measuring distances on the Earth by hand."
+      es: "Aprender una API distinta para cada servicio de geocodificación, y medir distancias sobre la Tierra a mano."
+    why:
+      en: "One interface for Nominatim, Google, Bing and others, and geodesic distances on the WGS 84 ellipsoid without network."
+      es: "Una sola interfaz para Nominatim, Google, Bing y otros, y distancias geodésicas sobre el elipsoide WGS 84 sin red."
+    example: |
+      from geopy.distance import geodesic, great_circle
+
+      buenos_aires = (-34.6037, -58.3816)
+      montevideo = (-34.9011, -56.1645)
+      print(round(geodesic(buenos_aires, montevideo).km, 1), "km (elipsoide)")
+      print(round(great_circle(buenos_aires, montevideo).km, 1), "km (esfera)")
+
+      # Geocodificar usa un servicio externo, con sus propias reglas de uso:
+      from geopy.geocoders import Nominatim
+
+      geo = Nominatim(user_agent="mi-app/1.0", timeout=10)
+      lugar = geo.geocode("Obelisco, Buenos Aires")
+      print(lugar.latitude, lugar.longitude)
+    docs: https://geopy.readthedocs.io/
+
+  - project: grpcio
+    use:
+      en: "The gRPC library for Python: clients and servers that call each other over HTTP/2."
+      es: "La librería de gRPC para Python: clientes y servidores que se llaman entre sí sobre HTTP/2."
+    solves:
+      en: "Services written in different languages that need fast, typed calls, including streaming."
+      es: "Servicios escritos en distintos lenguajes que necesitan llamadas rápidas y tipadas, incluido streaming."
+    why:
+      en: "The contract is a .proto file, grpcio-tools generates the code, and Google Cloud clients and many systems use it."
+      es: "El contrato es un archivo .proto, grpcio-tools genera el código, y lo usan los clientes de Google Cloud y muchos sistemas."
+    example: |
+      from concurrent import futures
+
+      import grpc
+
+      # Sin .proto, con bytes (lo habitual es generar el código con grpcio-tools)
+      servicio = grpc.method_handlers_generic_handler(
+          "demo.Eco",
+          {"Gritar": grpc.unary_unary_rpc_method_handler(lambda b, ctx: b.upper())},
+      )
+      servidor = grpc.server(futures.ThreadPoolExecutor(max_workers=2))
+      servidor.add_generic_rpc_handlers((servicio,))
+      puerto = servidor.add_insecure_port("127.0.0.1:0")
+      servidor.start()
+
+      with grpc.insecure_channel(f"127.0.0.1:{puerto}") as canal:
+          gritar = canal.unary_unary("/demo.Eco/Gritar")
+          print(gritar(b"hola grpc", timeout=5))
+      servidor.stop(None)
+    docs: https://grpc.io/docs/languages/python/
+
+  - project: python-i18n
+    use:
+      en: "Translating application messages with keys, placeholders and plurals, from YAML or JSON files."
+      es: "Traducir los mensajes de una aplicación con claves, variables y plurales, desde archivos YAML o JSON."
+    solves:
+      en: "Texts written directly in the code, and having to choose singular or plural by hand."
+      es: "Textos escritos directamente en el código, y tener que elegir a mano entre singular y plural."
+    why:
+      en: "It is small and simple, with a fallback language. Its last release on PyPI is from 2020: for gettext projects, Babel is the usual choice."
+      es: "Es chica y simple, con idioma de respaldo. Su última versión en PyPI es de 2020: en proyectos con gettext, lo habitual es Babel."
+    example: |
+      import i18n
+
+      i18n.add_translation("saludo", "Hola, %{nombre}", locale="es")
+      i18n.add_translation("saludo", "Hello, %{nombre}", locale="en")
+      i18n.add_translation(
+          "nuevos",
+          {"one": "1 mensaje nuevo", "many": "%{count} mensajes nuevos"},
+          locale="es",
+      )
+      i18n.set("locale", "es")
+      i18n.set("fallback", "en")
+      print(i18n.t("saludo", nombre="Ada"))
+      print(i18n.t("nuevos", count=1), "|", i18n.t("nuevos", count=3))
+      print(i18n.t("saludo", locale="en", nombre="Ada"))
+      # En un proyecto real, archivos YAML o JSON en i18n.load_path
+    docs: https://github.com/danhper/python-i18n
+
+  - project: google-genai
+    use:
+      en: "The official Google SDK for the Gemini API and Vertex AI: generating text, images and calling tools."
+      es: "El SDK oficial de Google para la API de Gemini y Vertex AI: generar texto e imágenes y llamar herramientas."
+    solves:
+      en: "Writing HTTP requests by hand for each model, with different clients for the Gemini API and Vertex AI."
+      es: "Escribir a mano los pedidos HTTP para cada modelo, con clientes distintos para la API de Gemini y Vertex AI."
+    why:
+      en: "One client for both services, typed settings, and it replaces the older google-generativeai package."
+      es: "Un solo cliente para los dos servicios, configuración tipada, y reemplaza al paquete anterior google-generativeai."
+    example: |
+      from google import genai
+      from google.genai import types
+
+      cliente = genai.Client()  # lee la clave de GEMINI_API_KEY
+      respuesta = cliente.models.generate_content(
+          model="gemini-4-hydrogen",
+          contents="Explicá en una oración qué es un decorador de Python.",
+          config=types.GenerateContentConfig(
+              system_instruction="Respondé en español y sin código.",
+              temperature=0.2,
+              max_output_tokens=200,
+          ),
+      )
+      print(respuesta.text)
+      print(respuesta.usage_metadata.total_token_count, "tokens")
+    docs: https://googleapis.github.io/python-genai/
+
+  - project: torchvision
+    use:
+      en: "Datasets, transforms and pretrained models for computer vision with PyTorch."
+      es: "Datasets, transformaciones y modelos preentrenados para visión por computadora con PyTorch."
+    solves:
+      en: "Writing image preprocessing and classic network architectures from scratch."
+      es: "Escribir desde cero el preprocesamiento de imágenes y las arquitecturas de redes clásicas."
+    why:
+      en: "It is part of PyTorch, its v2 transforms also work on boxes and masks, and it ships ResNet, ViT and detection models."
+      es: "Es parte de PyTorch, sus transformaciones v2 también sirven para cajas y máscaras, y trae ResNet, ViT y modelos de detección."
+    example: |
+      import torch
+      from torchvision.models import resnet18
+      from torchvision.transforms import v2
+
+      transformar = v2.Compose([
+          v2.RandomResizedCrop(size=(224, 224), antialias=True),
+          v2.RandomHorizontalFlip(p=0.5),
+          v2.ToDtype(torch.float32, scale=True),
+          v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+      ])
+      imagen = torch.randint(0, 256, (3, 480, 640), dtype=torch.uint8)
+      lote = torch.stack([transformar(imagen) for _ in range(4)])
+      print(lote.shape, lote.dtype)
+
+      modelo = resnet18(weights=None, num_classes=10).eval()  # o weights="DEFAULT"
+      with torch.no_grad():
+          print(modelo(lote).shape)
+    docs: https://docs.pytorch.org/vision/stable/
+
+  - project: amqp
+    use:
+      en: "Support library: a low level AMQP 0.9.1 client for RabbitMQ. kombu uses it, and through kombu so does Celery."
+      es: "Librería de soporte: un cliente AMQP 0.9.1 de bajo nivel para RabbitMQ. kombu la usa, y a través de kombu también Celery."
+    solves:
+      en: "Implementing the AMQP protocol by hand to publish and consume queue messages."
+      es: "Implementar a mano el protocolo AMQP para publicar y consumir mensajes de una cola."
+    why:
+      en: "It is maintained by the Celery project, written in pure Python, and exposes channels, queues and acknowledgements directly."
+      es: "La mantiene el proyecto Celery, está escrita en Python puro y expone canales, colas y confirmaciones tal cual."
+    example: |
+      # kombu (y con ella Celery) usa amqp para hablar con RabbitMQ
+      import amqp
+
+      conexion = amqp.Connection("localhost:5672", userid="guest", password="guest")
+      with conexion as conn:
+          canal = conn.channel()
+          canal.queue_declare("tareas", durable=True, auto_delete=False)
+          mensaje = amqp.Message("procesar pedido 42", delivery_mode=2)
+          canal.basic_publish(mensaje, routing_key="tareas")
+          recibido = canal.basic_get("tareas")  # None si la cola está vacía
+          if recibido:
+              print(recibido.body)
+              canal.basic_ack(recibido.delivery_tag)
+    docs: https://docs.celeryq.dev/projects/amqp/
+
+  - project: optuna
+    use:
+      en: "Automatic hyperparameter search for machine learning models, or any function to optimize."
+      es: "Búsqueda automática de hiperparámetros para modelos de machine learning, o cualquier función a optimizar."
+    solves:
+      en: "Trying parameter combinations by hand or with a grid that wastes time on bad regions."
+      es: "Probar combinaciones de parámetros a mano o con una grilla que pierde tiempo en zonas malas."
+    why:
+      en: "The search space is written as plain Python, it prunes bad trials early and it can store studies in a database."
+      es: "El espacio de búsqueda se escribe como Python común, corta antes las pruebas malas y puede guardar los estudios en una base."
+    example: |
+      import optuna
+
+
+      def objetivo(trial):
+          x = trial.suggest_float("x", -10, 10)
+          modo = trial.suggest_categorical("modo", ["rapido", "preciso"])
+          return (x - 2) ** 2 + (0 if modo == "preciso" else 1)
+
+
+      optuna.logging.set_verbosity(optuna.logging.WARNING)
+      estudio = optuna.create_study(
+          direction="minimize", sampler=optuna.samplers.TPESampler(seed=0)
+      )
+      estudio.optimize(objetivo, n_trials=60)
+      print(estudio.best_params, round(estudio.best_value, 4))
+    docs: https://optuna.readthedocs.io/
+
+  - project: gensim
+    use:
+      en: "Topic modeling and word vectors (Word2Vec, FastText, LDA) over large collections of text."
+      es: "Modelado de temas y vectores de palabras (Word2Vec, FastText, LDA) sobre colecciones grandes de texto."
+    solves:
+      en: "Finding similar words and documents without labeled data, with corpora that do not fit in memory."
+      es: "Encontrar palabras y documentos parecidos sin datos etiquetados, con corpus que no entran en memoria."
+    why:
+      en: "It streams the corpus from disk, its implementations are fast, and it has been used in research for years."
+      es: "Lee el corpus de a partes desde el disco, sus implementaciones son rápidas y se usa en investigación hace años."
+    example: |
+      from gensim.models import Word2Vec
+
+      frases = [
+          ["python", "es", "un", "lenguaje", "de", "programación"],
+          ["java", "es", "un", "lenguaje", "de", "programación"],
+          ["el", "gato", "come", "pescado"],
+          ["el", "perro", "come", "carne"],
+      ] * 100
+      modelo = Word2Vec(
+          frases, vector_size=32, window=2, min_count=1, seed=1, workers=1,
+          sg=1, epochs=30,
+      )
+      print(modelo.wv.similarity("python", "java"))  # contextos parecidos
+      print(modelo.wv.similarity("python", "pescado"))
+      modelo.save("palabras.model")  # y Word2Vec.load("palabras.model")
+    docs: https://radimrehurek.com/gensim/
+
+  - project: opentelemetry-exporter-otlp
+    use:
+      en: "Sends OpenTelemetry traces, metrics and logs with the OTLP protocol to a collector or backend."
+      es: "Manda trazas, métricas y logs de OpenTelemetry con el protocolo OTLP a un collector o a un backend."
+    solves:
+      en: "Being tied to the client library of a single monitoring vendor."
+      es: "Quedar atado a la librería cliente de un solo proveedor de monitoreo."
+    why:
+      en: "OTLP is the standard protocol of OpenTelemetry: Jaeger, Grafana Tempo, Datadog and others receive it, over gRPC or HTTP."
+      es: "OTLP es el protocolo estándar de OpenTelemetry: lo reciben Jaeger, Grafana Tempo, Datadog y otros, sobre gRPC o HTTP."
+    example: |
+      from opentelemetry import trace
+      from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
+          OTLPSpanExporter,
+      )
+      from opentelemetry.sdk.resources import Resource
+      from opentelemetry.sdk.trace import TracerProvider
+      from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+      recurso = Resource.create({"service.name": "pagos"})
+      proveedor = TracerProvider(resource=recurso)
+      # Collector, Jaeger, Grafana Tempo o cualquier backend que reciba OTLP
+      exportador = OTLPSpanExporter(endpoint="localhost:4317", insecure=True)
+      proveedor.add_span_processor(BatchSpanProcessor(exportador))
+      trace.set_tracer_provider(proveedor)
+
+      with trace.get_tracer("pagos").start_as_current_span("cobrar") as span:
+          span.set_attribute("pago.monto", 120)
+      proveedor.shutdown()  # manda lo pendiente antes de salir
+    docs: https://opentelemetry-python.readthedocs.io/en/latest/exporter/otlp/otlp.html
+
+  - project: cvxpy
+    use:
+      en: "Modeling and solving convex optimization problems in Python: portfolios, regressions, control."
+      es: "Modelar y resolver problemas de optimización convexa en Python: carteras, regresiones, control."
+    solves:
+      en: "Rewriting a problem by hand into the matrix form that each solver expects."
+      es: "Reescribir a mano un problema en la forma matricial que pide cada solver."
+    why:
+      en: "The problem is written like the math, it checks that it is convex, and it chooses among several solvers."
+      es: "El problema se escribe como la matemática, verifica que sea convexo y elige entre varios solvers."
+    example: |
+      import cvxpy as cp
+      import numpy as np
+
+      # Cartera: el menor riesgo con un retorno esperado de al menos 8 %
+      retornos = np.array([0.12, 0.10, 0.07])
+      covarianza = np.array(
+          [[0.10, 0.02, 0.01], [0.02, 0.08, 0.01], [0.01, 0.01, 0.03]]
+      )
+      pesos = cp.Variable(3)
+      riesgo = cp.quad_form(pesos, covarianza)
+      restricciones = [cp.sum(pesos) == 1, pesos >= 0, retornos @ pesos >= 0.08]
+      problema = cp.Problem(cp.Minimize(riesgo), restricciones)
+      problema.solve()
+      print(problema.status, np.round(pesos.value, 3), round(riesgo.value, 4))
+    docs: https://www.cvxpy.org/
+
+  - project: pendulum
+    use:
+      en: "Dates and times with time zones that are easy to create, compare, shift and format."
+      es: "Fechas y horas con zona horaria fáciles de crear, comparar, mover y formatear."
+    solves:
+      en: "Daylight saving time mistakes and verbose code with datetime and zoneinfo."
+      es: "Errores con el horario de verano y código largo con datetime y zoneinfo."
+    why:
+      en: "Its objects are datetime subclasses, adding days respects local time, and it formats durations and differences in many languages."
+      es: "Sus objetos son subclases de datetime, sumar días respeta la hora local y describe duraciones y diferencias en muchos idiomas."
+    example: |
+      import pendulum
+
+      inicio = pendulum.datetime(2026, 3, 28, 9, 0, tz="Europe/Madrid")
+      print(inicio.add(days=1))  # 09:00 +02:00: respeta la hora local
+      print(inicio.add(hours=24))  # 10:00 +02:00: esa noche se adelantó el reloj
+      print(inicio.in_timezone("America/Argentina/Buenos_Aires"))
+
+      entrega = pendulum.parse("2026-12-16T10:30:00Z")
+      hoy = pendulum.datetime(2026, 12, 20, tz="UTC")
+      print(entrega.diff_for_humans(hoy, locale="es"))
+      print(pendulum.duration(days=3, hours=5).in_words(locale="es"))
+    docs: https://pendulum.eustace.io/docs/
+
+  - project: backtrader
+    use:
+      en: "Backtesting trading strategies over historical prices, with indicators, orders and a simulated broker."
+      es: "Probar estrategias de trading sobre precios históricos, con indicadores, órdenes y un broker simulado."
+    solves:
+      en: "Writing a loop by hand that avoids looking at future data and accounts for cash and positions."
+      es: "Escribir a mano un bucle que no mire datos futuros y lleve la cuenta de efectivo y posiciones."
+    why:
+      en: "It is complete and very well documented, but it has had no releases since 2023: consider maintained alternatives for new projects."
+      es: "Es completa y muy documentada, pero no saca versiones desde 2023: para proyectos nuevos conviene mirar alternativas mantenidas."
+    example: |
+      import math
+
+      import backtrader as bt
+      import pandas as pd
+
+      fechas = pd.date_range("2025-01-01", periods=250, freq="B")
+      precio = [100 + 10 * math.sin(i / 15) + i * 0.05 for i in range(250)]
+      datos = pd.DataFrame({"close": precio}, index=fechas)
+
+      class Cruce(bt.SignalStrategy):
+          def __init__(self):
+              rapida, lenta = bt.ind.SMA(period=10), bt.ind.SMA(period=30)
+              self.signal_add(bt.SIGNAL_LONG, bt.ind.CrossOver(rapida, lenta))
+
+      cerebro = bt.Cerebro()
+      cerebro.adddata(bt.feeds.PandasData(dataname=datos, open="close"))
+      cerebro.addstrategy(Cruce)
+      cerebro.addsizer(bt.sizers.FixedSize, stake=10)
+      cerebro.run()
+      print(round(cerebro.broker.getvalue(), 2))  # parte de 10.000
+    docs: https://www.backtrader.com/docu/
+
+  - project: astropy
+    use:
+      en: "The core library for astronomy in Python: units, coordinates, times, FITS files and tables."
+      es: "La librería base de la astronomía en Python: unidades, coordenadas, tiempos, archivos FITS y tablas."
+    solves:
+      en: "Unit conversion mistakes and rewriting coordinate and time scale transformations."
+      es: "Errores al convertir unidades y tener que reescribir transformaciones de coordenadas y escalas de tiempo."
+    why:
+      en: "It is developed by the astronomy community, quantities carry their units, and many specialized packages build on it."
+      es: "La desarrolla la comunidad astronómica, las cantidades llevan sus unidades y muchos paquetes especializados se apoyan en ella."
+    example: |
+      import astropy.units as u
+      from astropy.coordinates import SkyCoord
+      from astropy.time import Time
+
+      distancia = 4.24 * u.lyr
+      print(distancia.to(u.pc), distancia.to(u.km))
+      print((300 * u.km / u.s).to(u.au / u.yr))
+
+      sirio = SkyCoord(ra="06h45m08.9s", dec="-16d42m58s", frame="icrs")
+      betelgeuse = SkyCoord(ra=88.7929 * u.deg, dec=7.4071 * u.deg)
+      print(round(sirio.separation(betelgeuse).deg, 2), "grados")
+      print(sirio.galactic)
+
+      t = Time("2026-12-16T12:00:00", scale="utc")
+      print(t.jd, (t + 30 * u.day).iso)
+    docs: https://docs.astropy.org/
+
+  - project: scrapy
+    use:
+      en: "A framework for crawling websites and extracting structured data at scale."
+      es: "Un framework para recorrer sitios web y extraer datos estructurados a escala."
+    solves:
+      en: "Writing by hand the queue of links, concurrency, retries and export of the data."
+      es: "Escribir a mano la cola de enlaces, la concurrencia, los reintentos y la exportación de los datos."
+    why:
+      en: "It is asynchronous, respects robots.txt and delays, and exports to JSON or CSV. Check the terms of each site before scraping it."
+      es: "Es asincrónico, respeta robots.txt y las demoras, y exporta a JSON o CSV. Antes de recorrer un sitio, conviene revisar sus términos."
+    example: |
+      import scrapy
+      from scrapy.crawler import CrawlerProcess
+
+
+      class CitasSpider(scrapy.Spider):
+          name = "citas"
+          start_urls = ["https://quotes.toscrape.com/"]  # sitio hecho para practicar
+
+          def parse(self, response):
+              for cita in response.css("div.quote"):
+                  yield {"texto": cita.css("span.text::text").get(),
+                         "autor": cita.css("small.author::text").get()}
+              if siguiente := response.css("li.next a::attr(href)").get():
+                  yield response.follow(siguiente, self.parse)
+
+      ajustes = {"FEEDS": {"citas.json": {"format": "json", "mode": "overwrite"}},
+                 "DOWNLOAD_DELAY": 0.5, "LOG_LEVEL": "WARNING"}
+      proceso = CrawlerProcess(ajustes)
+      proceso.crawl(CitasSpider)
+      proceso.start()
+    docs: https://docs.scrapy.org/
+
+  - project: defusedxml
+    use:
+      en: "Parsing XML from untrusted sources with the standard library API, but rejecting entities and other dangerous features."
+      es: "Leer XML de fuentes no confiables con la API de la biblioteca estándar, pero rechazando entidades y otras funciones peligrosas."
+    solves:
+      en: "Attacks such as billion laughs or external entities in XML that arrives from outside."
+      es: "Ataques como billion laughs o entidades externas en XML que llega de afuera."
+    why:
+      en: "It fails on any entity instead of limiting it. Since Expat 2.7.2 the standard library already resists expansion attacks, and its last release is from 2021."
+      es: "Falla ante cualquier entidad en lugar de limitarla. Desde Expat 2.7.2 la biblioteca estándar ya resiste la expansión, y su última versión es de 2021."
+    example: |
+      from defusedxml import EntitiesForbidden
+      from defusedxml import ElementTree as ET
+
+      seguro = "<pedido><item precio='10'>libro</item></pedido>"
+      print(ET.fromstring(seguro).find("item").get("precio"))
+
+      bomba = """<?xml version="1.0"?>
+      <!DOCTYPE x [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;">]>
+      <x>&b;</x>"""
+      try:
+          ET.fromstring(bomba)
+      except EntitiesForbidden as error:
+          print("rechazado:", error)
+    docs: https://github.com/tiran/defusedxml
+
+  - project: email-validator
+    use:
+      en: "Validating and normalizing email addresses, with an optional check that the domain accepts mail."
+      es: "Validar y normalizar direcciones de email, con un chequeo opcional de que el dominio reciba correo."
+    solves:
+      en: "Regular expressions that reject valid addresses or accept invalid ones."
+      es: "Expresiones regulares que rechazan direcciones válidas o aceptan inválidas."
+    why:
+      en: "Its errors are readable, it handles international addresses, and pydantic uses it for its EmailStr type."
+      es: "Sus mensajes de error se entienden, maneja direcciones internacionales y pydantic la usa para su tipo EmailStr."
+    example: |
+      from email_validator import EmailNotValidError, validate_email
+
+      for direccion in ["Ada.Lovelace@Example.COM", "sin-arroba.com"]:
+          try:
+              email = validate_email(direccion, check_deliverability=False)
+              print("ok:", email.normalized)
+          except EmailNotValidError as error:
+              print("no:", error)
+      # pydantic la usa para el tipo EmailStr: pip install "pydantic[email]"
+    docs: https://github.com/JoshData/python-email-validator
+
+  - project: pytest-cov
+    use:
+      en: "Measuring test coverage when running pytest, with a report of the lines that never ran."
+      es: "Medir la cobertura de los tests al correr pytest, con un informe de las líneas que nunca se ejecutaron."
+    solves:
+      en: "Not knowing which parts of the code no test touches."
+      es: "No saber qué partes del código no toca ningún test."
+    why:
+      en: "It integrates coverage.py with pytest, works with pytest-xdist and can fail the run below a minimum percentage."
+      es: "Integra coverage.py con pytest, funciona con pytest-xdist y puede hacer fallar la corrida por debajo de un porcentaje mínimo."
+    example: |
+      # precios.py
+      def aplicar_descuento(precio, porcentaje):
+          if not 0 <= porcentaje <= 100:
+              raise ValueError("porcentaje fuera de rango")
+          return round(precio * (1 - porcentaje / 100), 2)
+
+
+      # test_precios.py
+      def test_descuento():
+          assert aplicar_descuento(200, 10) == 180
+
+
+      # pytest --cov=precios --cov-report=term-missing --cov-fail-under=90
+      # Informa 75 % y la línea 4 sin cubrir, y falla por estar debajo del 90 %.
+    docs: https://pytest-cov.readthedocs.io/
+
+  - project: darts
+    use:
+      en: "Time series forecasting with one API for statistical, machine learning and deep learning models."
+      es: "Pronóstico de series de tiempo con una sola API para modelos estadísticos, de machine learning y de deep learning."
+    solves:
+      en: "Changing code and data format for every forecasting library you want to try."
+      es: "Cambiar de código y de formato de datos con cada librería de pronóstico que se quiere probar."
+    why:
+      en: "Every model uses fit and predict on the same TimeSeries, and it includes backtesting, metrics and probabilistic forecasts."
+      es: "Todos los modelos usan fit y predict sobre la misma TimeSeries, y trae backtesting, métricas y pronósticos probabilísticos."
+    example: |
+      import numpy as np
+      import pandas as pd
+      from darts import TimeSeries
+      from darts.metrics import mape
+      from darts.models import ExponentialSmoothing
+
+      fechas = pd.date_range("2022-01-01", periods=36, freq="MS")
+      ruido = np.random.default_rng(0).normal(0, 4, 36)
+      ventas = 100 + 10 * (np.arange(36) % 12) + 2 * np.arange(36) + ruido
+      serie = TimeSeries.from_times_and_values(fechas, ventas)
+      entrenamiento, prueba = serie.split_after(pd.Timestamp("2024-06-01"))
+
+      modelo = ExponentialSmoothing(seasonal_periods=12)
+      modelo.fit(entrenamiento)
+      pronostico = modelo.predict(len(prueba))
+      print(round(mape(prueba, pronostico), 2), "% de error")
+      print(pronostico.values()[:3].ravel().round(1))
+    docs: https://unit8co.github.io/darts/
+
+  - project: altair
+    use:
+      en: "Declarative statistical charts in Python, based on Vega-Lite."
+      es: "Gráficos estadísticos declarativos en Python, basados en Vega-Lite."
+    solves:
+      en: "Drawing a chart step by step instead of describing what each column of the data means."
+      es: "Dibujar un gráfico paso a paso en lugar de describir qué significa cada columna de los datos."
+    why:
+      en: "You map columns to position, color and size, and you get interactive charts for notebooks and web pages."
+      es: "Se asignan columnas a posición, color y tamaño, y salen gráficos interactivos para notebooks y páginas web."
+    example: |
+      import altair as alt
+      import pandas as pd
+
+      datos = pd.DataFrame({
+          "año": [2022, 2023, 2024, 2025] * 2,
+          "descargas": [10, 14, 21, 30, 8, 9, 11, 12],
+          "librería": ["polars"] * 4 + ["dask"] * 4,
+      })
+      grafico = (
+          alt.Chart(datos)
+          .mark_line(point=True)
+          .encode(x="año:O", y="descargas:Q", color="librería:N",
+                  tooltip=["librería", "descargas"])
+          .properties(title="Descargas (millones)")
+          .interactive()
+      )
+      grafico.save("grafico.html")  # también JSON; PNG y SVG con vl-convert
+    docs: https://altair-viz.github.io/
+
+  - project: itsdangerous
+    use:
+      en: "Signing data so it can be sent to an untrusted place and verified when it comes back. Flask uses it to sign the session cookie."
+      es: "Firmar datos para mandarlos a un lugar no confiable y verificarlos cuando vuelven. Flask la usa para firmar la cookie de sesión."
+    solves:
+      en: "Tokens for password reset or email confirmation that someone could forge or alter."
+      es: "Tokens de recuperación de contraseña o confirmación de email que alguien podría falsificar o alterar."
+    why:
+      en: "It is small, it signs with HMAC and a secret key, and it can make tokens expire. The data is signed, not encrypted."
+      es: "Es chica, firma con HMAC y una clave secreta, y puede hacer que los tokens venzan. Los datos quedan firmados, no cifrados."
+    example: |
+      # Flask usa itsdangerous para firmar la cookie de sesión
+      from itsdangerous import BadSignature, URLSafeTimedSerializer
+
+      firmador = URLSafeTimedSerializer("clave-secreta", salt="reset-password")
+      token = firmador.dumps({"usuario": 42})
+      print(token)
+      print(firmador.loads(token, max_age=3600))
+      try:
+          firmador.loads(token + "x")
+      except BadSignature:
+          print("token alterado")
+    docs: https://itsdangerous.palletsprojects.com/
+
+  - project: charset-normalizer
+    use:
+      en: "Support library: detects the encoding of text bytes. requests uses it when a response does not declare its encoding."
+      es: "Librería de soporte: detecta la codificación de un texto en bytes. requests la usa cuando una respuesta no declara su codificación."
+    solves:
+      en: "Files and responses that arrive without an encoding and show up with garbled characters."
+      es: "Archivos y respuestas que llegan sin codificación y se ven con caracteres rotos."
+    why:
+      en: "It is written in Python, it replaced chardet in requests, and it gives a ranked list of candidates. Short texts can be ambiguous."
+      es: "Está escrita en Python, reemplazó a chardet en requests y devuelve una lista ordenada de candidatos. Con textos cortos puede dudar."
+    example: |
+      # requests la usa cuando una respuesta no declara su codificación
+      from charset_normalizer import from_bytes
+
+      texto = (
+          "La reunión del año será en Córdoba. Habrá café, pequeñas charlas "
+          "y una sesión sobre programación. ¿Quién se anota? ¡Están invitados!"
+      )
+      for codificacion in ["utf-8", "cp1252"]:
+          mejor = from_bytes(texto.encode(codificacion)).best()
+          print(codificacion, "->", mejor.encoding, str(mejor) == texto)
+    docs: https://charset-normalizer.readthedocs.io/
+
+  - project: cffi
+    use:
+      en: "Support library: calls C code from Python using C declarations. cryptography uses it to call OpenSSL."
+      es: "Librería de soporte: llama código C desde Python usando sus declaraciones en C. cryptography la usa para llamar a OpenSSL."
+    solves:
+      en: "Writing a C extension by hand to use an existing C library."
+      es: "Escribir a mano una extensión en C para usar una librería C que ya existe."
+    why:
+      en: "Declarations are copied from the C headers, it works on CPython and PyPy, and it can compile the binding ahead of time."
+      es: "Las declaraciones se copian de los encabezados de C, funciona en CPython y PyPy, y puede compilar el enlace por adelantado."
+    example: |
+      # cryptography usa cffi para llamar a OpenSSL; así se llama a la libc
+      from cffi import FFI
+
+      ffi = FFI()
+      ffi.cdef("""
+          size_t strlen(const char *s);
+          int abs(int n);
+      """)
+      libc = ffi.dlopen(None)  # la biblioteca C del proceso (Linux y macOS)
+      print(libc.strlen(b"hola cffi"), libc.abs(-7))
+
+      buffer = ffi.new("char[]", b"texto")
+      print(ffi.string(buffer), ffi.sizeof(buffer))
+    docs: https://cffi.readthedocs.io/
+
+  - project: six
+    use:
+      en: "Support library: helpers to write code that runs on both Python 2 and 3. TensorFlow and html5lib still depend on it."
+      es: "Librería de soporte: utilidades para escribir código que corra en Python 2 y 3. TensorFlow y html5lib todavía dependen de ella."
+    solves:
+      en: "Names and modules that changed between Python 2 and 3, such as urllib, string types and metaclasses."
+      es: "Nombres y módulos que cambiaron entre Python 2 y 3, como urllib, los tipos de texto y las metaclases."
+    why:
+      en: "It is a single file with no dependencies. New code does not need it: it is useful to understand and migrate old code."
+      es: "Es un solo archivo sin dependencias. El código nuevo no la necesita: sirve para entender y migrar código viejo."
+    example: |
+      # Código compatible con Python 2 y 3; en código nuevo no hace falta
+      import six
+      from six.moves.urllib.parse import urlencode
+
+
+      class Registro(type):
+          pass
+
+
+      class Modelo(six.with_metaclass(Registro, object)):
+          pass
+
+
+      print(type(Modelo).__name__, six.PY3)
+      print(urlencode({"q": "python"}))
+      print(isinstance("texto", six.string_types))
+      for clave, valor in six.iteritems({"a": 1}):
+          print(clave, valor)
+    docs: https://six.readthedocs.io/
+
+  - project: pycparser
+    use:
+      en: "Support library: a C parser written in Python that builds a syntax tree. cffi uses it to read the declarations of cdef."
+      es: "Librería de soporte: un parser de C escrito en Python que arma un árbol de sintaxis. cffi la usa para leer las declaraciones de cdef."
+    solves:
+      en: "Analyzing C code or headers from Python without depending on a compiler."
+      es: "Analizar código o encabezados de C desde Python sin depender de un compilador."
+    why:
+      en: "It is pure Python, it supports C99 and parts of C11, and it walks the tree with a visitor. Code has to be preprocessed first."
+      es: "Es Python puro, entiende C99 y partes de C11, y recorre el árbol con un visitante. El código tiene que estar preprocesado."
+    example: |
+      # cffi usa pycparser para leer las declaraciones de ffi.cdef()
+      from pycparser import c_ast, c_parser
+
+      codigo = """
+      int sumar(int a, int b) { return a + b; }
+      double promedio(double *v, int n);
+      """
+      ast = c_parser.CParser().parse(codigo)
+
+
+      class Funciones(c_ast.NodeVisitor):
+          def visit_FuncDecl(self, nodo):
+              parametros = [p.name for p in nodo.args.params]
+              print(nodo.type.declname, parametros)
+
+
+      Funciones().visit(ast)
+    docs: https://github.com/eliben/pycparser
