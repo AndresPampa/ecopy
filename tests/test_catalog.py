@@ -895,6 +895,63 @@ def test_the_sixth_round_fills_categories_up_to_ten_and_the_rest_from_the_whole_
     assert set(per_category).isdisjoint({"cli", "serialization", "web"})
 
 
+SEVENTH_ROUND = [
+    "moviepy",
+    "awscli",
+    "great-expectations",
+    "opensearch-py",
+    "ruff",
+    "backoff",
+    "mkdocs-material",
+    "reportlab",
+    "folium",
+    "requests-toolbelt",
+    "tiktoken",
+    "lightgbm",
+    "feast",
+    "python-json-logger",
+    "h5py",
+    "keyring",
+    "pytest-mock",
+    "bokeh",
+    "pyasn1",
+    "pytz",
+    "mdurl",
+    "jsonschema-specifications",
+    "importlib-metadata",
+    "frozenlist",
+    "zipp",
+    "aiosignal",
+    "aiohappyeyeballs",
+    "annotated-doc",
+    "wrapt",
+    "trove-classifiers",
+    "sniffio",
+    "greenlet",
+    "tomlkit",
+    "pyasn1-modules",
+    "pyparsing",
+    "regex",
+    "tomli",
+    "et-xmlfile",
+    "cachetools",
+    "more-itertools",
+]
+
+
+def test_the_seventh_round_fills_categories_up_to_ten_and_the_rest_from_the_whole_catalog():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in SEVENTH_ROUND if catalog.guide(p) is None] == []
+    assert len(set(SEVENTH_ROUND)) == 40
+    earlier = ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND + THIRD_ROUND + FOURTH_ROUND
+    assert set(SEVENTH_ROUND).isdisjoint(earlier + FIFTH_ROUND + SIXTH_ROUND)
+    per_category = Counter(catalog.library(p).category for p in SEVENTH_ROUND)
+    assert len(per_category) == 19
+    assert per_category["foundations"] == 22
+    assert set(per_category).isdisjoint({"cli", "data-science", "serialization", "web"})
+
+
 # --- Repos excluidos de Descubrir (8b) ---
 
 

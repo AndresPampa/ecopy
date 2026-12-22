@@ -263,7 +263,9 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   de 10 guías más 16 vacantes con las siguientes de todo el catálogo, todas de soporte (h11, annotated-types,
   typing-inspection, fsspec, httpcore, platformdirs, filelock, pathspec, jmespath, rpds-py, markdown-it-py, yarl,
   multidict, tzdata, referencing, propcache).
-- **Siguiente:** guías, ronda 7.
+- **Guías, ronda 7** ✅: 40 guías más (301 en total), una por cada una de las 18 categorías que seguían por debajo
+  de 10 guías más 22 vacantes con las siguientes de todo el catálogo, todas de soporte (de pyasn1 a more-itertools).
+- **Siguiente:** guías, ronda 8.
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos
