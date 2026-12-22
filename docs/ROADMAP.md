@@ -40,7 +40,11 @@
 
 ## Shipped
 
-- ✅ **Guías, ronda 6** (2026-12-21, falta el PR): 40 guías (261 en total), una por cada una de las 24 categorías
+- ✅ **Guías, ronda 7** (2026-12-21, falta el PR): 40 guías (301 en total), una por cada una de las 18 categorías
+  por debajo de 10 guías más 22 vacantes con las siguientes de todo el catálogo (todas de foundations). Datos que
+  cambian el texto: Material for MkDocs con arreglos críticos hasta mayo de 2027 (sucesor: Zensical), backoff sin
+  versiones desde 2022, awscli 1 en PyPI (AWS recomienda la 2), lightgbm 4.7 con `eval_X`.
+- ✅ **Guías, ronda 6** (PR #29, 2026-12-21): 40 guías (261 en total), una por cada una de las 24 categorías
   por debajo de 10 guías más 16 vacantes con las siguientes de todo el catálogo (todas de foundations, de soporte, con
   quién depende de ellas verificado en PyPI). tokenizers usa la API de la 1.0 (2026-12-15) y lo aclara.
 - ✅ **Guías, ronda 5 + Descubrir semanal + animaciones** (PR #28, 2026-12-18): 40 guías (221 en total), una

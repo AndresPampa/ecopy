@@ -1,12 +1,14 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-21 · branch: `guias-ronda-6` (desde `main` `401789d`) con la ronda 6 sin commit
-> (textos en `build/guias-ronda-6-commit.txt` y `build/guias-ronda-6-pr.md`).
+> Last updated: 2026-12-21 · branch: `guias-ronda-7` (desde `main` `7ed92b0`) con la ronda 7 sin commit
+> (textos en `build/guias-ronda-7-commit.txt` y `build/guias-ronda-7-pr.md`).
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Ronda 6 sin commit** (2026-12-21, rama `guias-ronda-6`): 261 guías (`SIXTH_ROUND`: las 24 categorías por
+- **Ronda 7 sin commit** (2026-12-21, rama `guias-ronda-7`): 301 guías (`SEVENTH_ROUND`: las 18 categorías por
+  debajo de 10 guías más 22 vacantes de foundations, las siguientes de todo el catálogo).
+- **Ronda 6 mergeada** (PR #29, 2026-12-21): 261 guías (`SIXTH_ROUND`: las 24 categorías por
   debajo de 10 guías más 16 vacantes de foundations, las siguientes de todo el catálogo, elegidas por el usuario).
   Incluye la verificación en producción del PR #28 en este handoff.
 - **Ronda 5 + Descubrir semanal + animaciones, en producción** (PR #28, verificado el 2026-12-21): 221 guías (`FIFTH_ROUND`: 36 categorías más
@@ -155,14 +157,16 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → guías, ronda 6 (sin commit).
+  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → guías, ronda 7 (sin commit).
 - [ ] **Usuario (opcional):** borrar `build/preview-animaciones/` (139 MB, fuera de git).
-- [ ] **Usuario: commit y PR de la ronda 6** en `guias-ronda-6` con `build/guias-ronda-6-commit.txt` y
-      `build/guias-ronda-6-pr.md`. Después del merge, verificar `/es/library/h11/` y `/es/library/tokenizers/`.
-- [ ] **Guías, ronda 7 (cuando se pida):** misma consulta (Session Log del 2026-12-21 (2)). Quedan 18
-      categorías por debajo de 10 guías con librerías libres y 22 vacantes; las siguientes del catálogo siguen siendo
-      de foundations. Confirmar con el usuario si sigue el mismo criterio. Meta: 10 por categoría y luego el 80 % del
-      catálogo (400 de 500).
+- [ ] **Verificar en producción la ronda 6** después de la próxima corrida de `update` (el merge fue el 2026-12-22
+      00:21 UTC, 2026-12-21 en hora local): `/es/library/h11/` y `/es/library/tokenizers/` con "Para qué sirve".
+- [ ] **Usuario: commit y PR de la ronda 7** en `guias-ronda-7` con `build/guias-ronda-7-commit.txt` y
+      `build/guias-ronda-7-pr.md`. Después del merge, verificar `/es/library/ruff/` y `/es/library/regex/`.
+- [ ] **Guías, ronda 8 (cuando se pida):** misma consulta (Session Log del 2026-12-21 (2)). Quedan 13 categorías por
+      debajo de 10 guías (audio-video, cloud-devops, data-engineering, dev-tools, distributed, documentation,
+      files-documents, http-clients, llm, machine-learning, observability, security, testing) y 27 vacantes; las
+      siguientes del catálogo siguen siendo de foundations. Meta: 10 por categoría y luego el 80 % (400 de 500).
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-25; revisar que el registro salga ok (la del 2026-12-18 salió ok).
@@ -363,6 +367,13 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Verificar ejemplos de la ronda 7** (2026-12-21): moviepy 2.2.1 (sin versiones desde 2025-05) dispara un
+  DeprecationWarning interno con NumPy 2.5 (`Setting the shape`): ignorarlo solo a él. lightgbm 4.7 depreca
+  `eval_set` (usar `eval_X`/`eval_y`); bokeh avisa si `save()` no recibe `resources`; feast pide `value_type` en
+  `Entity`; et-xmlfile no tiene `write_declaration`. awscli: correr con `AWS_CONFIG_FILE=/dev/null` y
+  `AWS_SHARED_CREDENTIALS_FILE=/dev/null` para no tocar la cuenta real, y probar contra `moto[server]` con
+  `AWS_ENDPOINT_URL`. keyring: `PYTHON_KEYRING_BACKEND=keyrings.alt.file.PlaintextKeyring` y `XDG_DATA_HOME` en el
+  scratchpad para no escribir en el llavero del sistema.
 - **Verificar ejemplos de la ronda 6** (2026-12-21): tokenizers 1.0 (2026-12-15) sacó `trainers`, `encode` en
   `Tokenizer` y los offsets: ahora se hace `Tokenizer.from_pretrained(...).compile().encode(...)`; transformers sigue
   pidiendo `tokenizers<0.24`. ray falla si `TMPDIR` es el scratchpad (la ruta del socket supera 107 bytes): usar
@@ -886,3 +897,12 @@ el código DOT se generó bien y `render` falla solo por no tener `dot` en esta 
 los textos, verificadas en `requires_dist` de PyPI (pandas pide tzdata solo en Windows: el texto lo dice). 40 enlaces con
 200. 931 tests, ruff limpio en `src` y `tests`, 2 de 2 mutaciones en rojo con el árbol restaurado. Sin cambios de
 plantillas ni CSS, así que no se repitió la revisión en Chrome.
+
+### 2026-12-21 (3) — PR #29 mergeado; guías, ronda 7 (sin commit)
+El usuario mergeó el PR #29 (`7ed92b0`, CI ok); producción todavía sin la corrida posterior. Ronda 7 en
+`guias-ronda-7`, mismo criterio (el usuario lo confirmó): 18 categorías por debajo de 10 y 22 vacantes de foundations.
+TDD: `SEVENTH_ROUND` en rojo y después las 40 guías. 39 ejemplos corridos aislados con `-W error` (awscli contra
+S3 simulado con moto, feast con un repo local y SQLite, keyring con un backend de archivo); opensearch-py, sin servidor,
+contra su API. Dependencias citadas verificadas en `requires_dist` de PyPI (pytz: snowflake-connector-python y
+flask-babel; importlib-metadata y tomli, solo en Python viejo). 40 enlaces con 200. 932 tests, ruff limpio en `src` y
+`tests`, 2 de 2 mutaciones en rojo con el árbol restaurado. Sin cambios de plantillas ni CSS.
