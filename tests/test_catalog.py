@@ -1,5 +1,6 @@
 """Catálogo: YAML de ejemplo → librerías, categorías, validaciones y top 100."""
 
+from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -835,6 +836,63 @@ def test_the_fifth_round_adds_the_next_guide_of_every_category_with_libraries_le
     categories = {catalog.library(p).category for p in FIFTH_ROUND}
     assert len(categories) == 36
     assert categories.isdisjoint({"imaging", "robotics-iot", "statistics", "synthetic-data"})
+
+
+SIXTH_ROUND = [
+    "librosa",
+    "ray",
+    "google-auth",
+    "reflex",
+    "dask",
+    "nbconvert",
+    "pymysql",
+    "kivy",
+    "hatchling",
+    "multiprocess",
+    "mkdocs",
+    "xlrd",
+    "rasterio",
+    "requests-oauthlib",
+    "tokenizers",
+    "tensorboard",
+    "pika",
+    "dvc",
+    "sentry-sdk",
+    "absl-py",
+    "cupy",
+    "pynacl",
+    "pytest-xdist",
+    "graphviz",
+    "h11",
+    "annotated-types",
+    "typing-inspection",
+    "fsspec",
+    "httpcore",
+    "platformdirs",
+    "filelock",
+    "pathspec",
+    "jmespath",
+    "rpds-py",
+    "markdown-it-py",
+    "yarl",
+    "multidict",
+    "tzdata",
+    "referencing",
+    "propcache",
+]
+
+
+def test_the_sixth_round_fills_categories_up_to_ten_and_the_rest_from_the_whole_catalog():
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in SIXTH_ROUND if catalog.guide(p) is None] == []
+    assert len(set(SIXTH_ROUND)) == 40
+    earlier = ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND + THIRD_ROUND + FOURTH_ROUND
+    assert set(SIXTH_ROUND).isdisjoint(earlier + FIFTH_ROUND)
+    per_category = Counter(catalog.library(p).category for p in SIXTH_ROUND)
+    assert len(per_category) == 25
+    assert per_category["foundations"] == 16
+    assert set(per_category).isdisjoint({"cli", "serialization", "web"})
 
 
 # --- Repos excluidos de Descubrir (8b) ---

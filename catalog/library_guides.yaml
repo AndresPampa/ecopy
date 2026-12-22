@@ -1,6 +1,6 @@
 # Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
 # conviene y un ejemplo mínimo. Borradores redactados por el agente (2026-12-01, tanda 1 del 2026-12-02 y rondas
-# 2 a 5 del 2026-12-02, 2026-12-10, 2026-12-11 y 2026-12-16), para revisar.
+# 2 a 6 del 2026-12-02, 2026-12-10, 2026-12-11, 2026-12-16 y 2026-12-21), para revisar.
 # Reglas (las valida `Catalog.load`):
 # - `project` tiene que estar en libraries.yaml; una guía por proyecto.
 # - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
@@ -5487,3 +5487,1023 @@ guides:
 
       Funciones().visit(ast)
     docs: https://github.com/eliben/pycparser
+
+  - project: librosa
+    use:
+      en: "Analyzing music and audio: loading signals, spectrograms, tempo, pitch and features for machine learning."
+      es: "Analizar música y audio: cargar señales, espectrogramas, tempo, altura y características para aprendizaje automático."
+    solves:
+      en: "Writing signal processing by hand to turn raw audio into features such as MFCC or chroma."
+      es: "Programar a mano el procesamiento de señales para convertir audio crudo en características como MFCC o croma."
+    why:
+      en: "It is the reference library in music information retrieval research, works on NumPy arrays and has docs full of examples."
+      es: "Es la librería de referencia en la investigación sobre recuperación de información musical, trabaja con arreglos de NumPy y su documentación está llena de ejemplos."
+    example: |
+      import librosa
+      import numpy as np
+
+      sr = 22050
+      # Un la de 440 Hz durante dos segundos
+      senal = librosa.tone(440, sr=sr, duration=2.0)
+      f0 = librosa.yin(senal, fmin=100, fmax=1000, sr=sr)
+      print(round(float(np.median(f0))), librosa.hz_to_note(440))
+      mfcc = librosa.feature.mfcc(y=senal, sr=sr, n_mfcc=13)
+      print(mfcc.shape)
+    docs: https://librosa.org/doc/latest/
+
+  - project: ray
+    use:
+      en: "Scaling Python code from a laptop to a cluster: parallel tasks, actors and libraries to train and serve models."
+      es: "Escalar código Python de una notebook a un cluster: tareas en paralelo, actores y librerías para entrenar y servir modelos."
+    solves:
+      en: "Rewriting code for a different distributed system each time a workload outgrows one machine."
+      es: "Reescribir el código para otro sistema distribuido cada vez que el trabajo ya no entra en una sola máquina."
+    why:
+      en: "Turning a function into a remote task takes one decorator, and the same code runs locally or on a cluster."
+      es: "Convertir una función en una tarea remota lleva un decorador, y el mismo código corre en local o en un cluster."
+    example: |
+      import ray
+
+      ray.init(num_cpus=2)
+
+
+      @ray.remote
+      def cuadrado(x):
+          return x * x
+
+
+      # Cada llamada devuelve una referencia; ray.get espera los resultados
+      tareas = [cuadrado.remote(i) for i in range(8)]
+      print(ray.get(tareas))
+      ray.shutdown()
+    docs: https://docs.ray.io/en/latest/
+
+  - project: google-auth
+    use:
+      en: "Authenticating to Google Cloud and Google APIs from Python with service accounts, user credentials or the environment."
+      es: "Autenticarse en Google Cloud y en las APIs de Google desde Python, con cuentas de servicio, credenciales de usuario o el entorno."
+    solves:
+      en: "Implementing OAuth 2.0 flows and token refresh by hand to call Google services."
+      es: "Implementar a mano los flujos de OAuth 2.0 y la renovación de tokens para llamar a servicios de Google."
+    why:
+      en: "It is the official library the Google Cloud clients rely on, and default credentials find the right identity locally and in production."
+      es: "Es la librería oficial en la que se apoyan los clientes de Google Cloud, y las credenciales por defecto encuentran la identidad correcta en local y en producción."
+    example: |
+      import google.auth
+      from google.auth.transport.requests import AuthorizedSession
+
+      # Busca credenciales en el entorno: variable, gcloud o metadatos
+      credenciales, proyecto = google.auth.default(
+          scopes=["https://www.googleapis.com/auth/cloud-platform"]
+      )
+      sesion = AuthorizedSession(credenciales)
+      url = "https://storage.googleapis.com/storage/v1/b"
+      respuesta = sesion.get(url, params={"project": proyecto}, timeout=10)
+      print(respuesta.status_code)
+    docs: https://googleapis.dev/python/google-auth/latest/
+
+  - project: reflex
+    use:
+      en: "Building full-stack web apps in pure Python: the interface, the state and the backend in one language."
+      es: "Crear aplicaciones web completas en Python puro: la interfaz, el estado y el backend en un solo lenguaje."
+    solves:
+      en: "Having to write a separate JavaScript frontend to give a Python project an interactive interface."
+      es: "Tener que escribir un frontend aparte en JavaScript para darle una interfaz interactiva a un proyecto en Python."
+    why:
+      en: "The state is a Python class and the events are its methods. It compiles to a React app, so it goes beyond a quick dashboard."
+      es: "El estado es una clase de Python y los eventos son sus métodos. Compila a una aplicación React, así que va más allá de un tablero rápido."
+    example: |
+      import reflex as rx
+
+
+      class Estado(rx.State):
+          cuenta: int = 0
+
+          @rx.event
+          def sumar(self):
+              self.cuenta += 1
+
+
+      def index():
+          return rx.vstack(
+              rx.heading(Estado.cuenta),
+              rx.button("Sumar", on_click=Estado.sumar),
+          )
+
+
+      app = rx.App()
+      app.add_page(index)  # Se corre con: reflex run
+    docs: https://reflex.dev/docs/
+
+  - project: dask
+    use:
+      en: "Processing data larger than memory with pandas and NumPy style APIs, in parallel on one machine or a cluster."
+      es: "Procesar datos más grandes que la memoria con APIs al estilo de pandas y NumPy, en paralelo en una máquina o en un cluster."
+    solves:
+      en: "Data that no longer fits in RAM, and analyses that use a single core when the machine has many."
+      es: "Datos que ya no entran en la RAM, y análisis que usan un solo núcleo cuando la máquina tiene muchos."
+    why:
+      en: "It mirrors APIs people already know and evaluates lazily, so code changes little when it outgrows pandas."
+      es: "Imita APIs que ya se conocen y evalúa de forma diferida, así que el código cambia poco cuando pandas no alcanza."
+    example: |
+      import dask.dataframe as dd
+      import pandas as pd
+
+      ventas = pd.DataFrame(
+          {"tienda": ["a", "b", "a", "c"] * 250, "monto": range(1000)}
+      )
+      # Divide los datos en particiones que se procesan en paralelo
+      ddf = dd.from_pandas(ventas, npartitions=4)
+      total = ddf.groupby("tienda")["monto"].sum()  # Todavía no calcula
+      print(total.compute().sort_index())
+    docs: https://docs.dask.org/en/stable/
+
+  - project: nbconvert
+    use:
+      en: "Converting Jupyter notebooks to HTML, PDF, Markdown or scripts, and running them from the command line."
+      es: "Convertir cuadernos de Jupyter a HTML, PDF, Markdown o scripts, y ejecutarlos desde la línea de comandos."
+    solves:
+      en: "Sharing notebook results with people who do not use Jupyter, and running notebooks in automated jobs."
+      es: "Compartir los resultados de un cuaderno con quien no usa Jupyter, y ejecutar cuadernos en tareas automáticas."
+    why:
+      en: "It is the official Jupyter tool behind the download as options, and it can run a notebook before exporting it."
+      es: "Es la herramienta oficial de Jupyter detrás de las opciones para descargar como, y puede ejecutar un cuaderno antes de exportarlo."
+    example: |
+      import nbformat
+      from nbconvert import HTMLExporter
+      from nbconvert.preprocessors import ExecutePreprocessor
+
+      cuaderno = nbformat.v4.new_notebook()
+      cuaderno.cells = [
+          nbformat.v4.new_markdown_cell("# Informe"),
+          nbformat.v4.new_code_cell("print(2 + 2)"),
+      ]
+      # Ejecuta las celdas y después exporta a HTML
+      ExecutePreprocessor(timeout=60).preprocess(cuaderno)
+      html, _ = HTMLExporter().from_notebook_node(cuaderno)
+      print(len(html) > 0, cuaderno.cells[1].outputs[0]["text"])
+    docs: https://nbconvert.readthedocs.io/en/latest/
+
+  - project: pymysql
+    use:
+      en: "Connecting to MySQL and MariaDB from Python with a driver written in pure Python."
+      es: "Conectarse a MySQL y MariaDB desde Python con un driver escrito en Python puro."
+    solves:
+      en: "Installing C client libraries and a compiler just to talk to a MySQL server."
+      es: "Instalar librerías cliente en C y un compilador solo para hablar con un servidor MySQL."
+    why:
+      en: "It installs anywhere with pip, follows the standard DB-API and SQLAlchemy supports it as a driver."
+      es: "Se instala en cualquier lado con pip, sigue la DB-API estándar y SQLAlchemy lo acepta como driver."
+    example: |
+      import pymysql
+
+      conexion = pymysql.connect(
+          host="localhost",
+          user="app",
+          password="secreto",
+          database="tienda",
+          cursorclass=pymysql.cursors.DictCursor,
+      )
+      with conexion:
+          with conexion.cursor() as cursor:
+              # Los parámetros van aparte: evita la inyección SQL
+              cursor.execute(
+                  "SELECT id, nombre FROM clientes WHERE ciudad = %s",
+                  ("Rosario",),
+              )
+              for fila in cursor.fetchall():
+                  print(fila["id"], fila["nombre"])
+    docs: https://pymysql.readthedocs.io/en/latest/
+
+  - project: kivy
+    use:
+      en: "Building graphical apps with touch support that run on Windows, macOS, Linux, Android and iOS from one codebase."
+      es: "Crear aplicaciones gráficas con soporte táctil que corren en Windows, macOS, Linux, Android e iOS con el mismo código."
+    solves:
+      en: "Writing a separate interface for each desktop and mobile platform."
+      es: "Escribir una interfaz distinta para cada plataforma de escritorio y móvil."
+    why:
+      en: "It draws its own widgets with OpenGL, supports multitouch and has the KV language to describe layouts apart from the logic."
+      es: "Dibuja sus propios widgets con OpenGL, soporta multitáctil y tiene el lenguaje KV para describir la interfaz aparte de la lógica."
+    example: |
+      from kivy.app import App
+      from kivy.uix.boxlayout import BoxLayout
+      from kivy.uix.button import Button
+      from kivy.uix.label import Label
+
+
+      class Contador(App):
+          def build(self):
+              self.etiqueta = Label(text="0")
+              boton = Button(text="Sumar", on_press=self.sumar)
+              caja = BoxLayout(orientation="vertical")
+              caja.add_widget(self.etiqueta)
+              caja.add_widget(boton)
+              return caja
+
+          def sumar(self, _boton):
+              self.etiqueta.text = str(int(self.etiqueta.text) + 1)
+
+
+      Contador().run()
+    docs: https://kivy.org/doc/stable/
+
+  - project: hatchling
+    use:
+      en: "Build backend for packaging Python projects: turns pyproject.toml into wheels and source distributions."
+      es: "Backend de construcción para empaquetar proyectos Python: convierte pyproject.toml en wheels y distribuciones de código fuente."
+    solves:
+      en: "Configuring setup.py and MANIFEST.in to decide what goes into a package."
+      es: "Configurar setup.py y MANIFEST.in para decidir qué entra en un paquete."
+    why:
+      en: "It is the default choice in the Python Packaging User Guide tutorial, reads standard pyproject metadata and grows with plugins."
+      es: "Es la opción por defecto del tutorial de la Python Packaging User Guide, lee los metadatos estándar de pyproject y se extiende con plugins."
+    example: |
+      from pathlib import Path
+
+      from hatchling.build import build_wheel
+
+      # Un proyecto mínimo: el paquete y su pyproject.toml
+      Path("saludo").mkdir(exist_ok=True)
+      Path("saludo/__init__.py").write_text("MENSAJE = 'hola'\n")
+      Path("pyproject.toml").write_text(
+          '[project]\nname = "saludo"\nversion = "0.1.0"\n\n'
+          '[build-system]\nrequires = ["hatchling"]\n'
+          'build-backend = "hatchling.build"\n'
+      )
+      # El mismo gancho que llaman pip, uv y build al construir
+      print(build_wheel("dist"))
+    docs: https://hatch.pypa.io/latest/
+
+  - project: multiprocess
+    use:
+      en: "Fork of the standard multiprocessing module that serializes with dill, so lambdas and closures can go to other processes."
+      es: "Fork del módulo estándar multiprocessing que serializa con dill, así que las lambdas y clausuras pueden ir a otros procesos."
+    solves:
+      en: "The pickling errors of multiprocessing when a task uses a lambda, a nested function or something defined interactively."
+      es: "Los errores de pickle de multiprocessing cuando una tarea usa una lambda, una función anidada o algo definido en modo interactivo."
+    why:
+      en: "Its API is the same as multiprocessing, so switching takes one import. Hugging Face datasets uses it to parallelize map."
+      es: "Su API es la misma que la de multiprocessing, así que cambiar lleva un import. datasets, de Hugging Face, la usa para paralelizar map."
+    example: |
+      from multiprocess import Pool
+
+
+      def multiplicar_por(n):
+          return lambda x: x * n
+
+
+      if __name__ == "__main__":
+          # Con multiprocessing, esta lambda no se puede enviar a otro proceso
+          with Pool(4) as pool:
+              print(pool.map(multiplicar_por(3), range(10)))
+    docs: https://multiprocess.readthedocs.io/en/latest/
+
+  - project: mkdocs
+    use:
+      en: "Building static documentation sites from Markdown files and one YAML configuration file."
+      es: "Generar sitios de documentación estáticos a partir de archivos Markdown y un archivo de configuración YAML."
+    solves:
+      en: "Maintaining HTML by hand, or learning reStructuredText, to publish the documentation of a project."
+      es: "Mantener HTML a mano, o aprender reStructuredText, para publicar la documentación de un proyecto."
+    why:
+      en: "Pages are plain Markdown, the dev server reloads on save and themes like Material for MkDocs give a polished site."
+      es: "Las páginas son Markdown común, el servidor de desarrollo recarga al guardar y temas como Material for MkDocs dan un sitio prolijo."
+    example: |
+      from pathlib import Path
+
+      from mkdocs.commands.build import build
+      from mkdocs.config import load_config
+
+      # mkdocs.yml y docs/index.md alcanzan para un sitio
+      Path("docs").mkdir(exist_ok=True)
+      Path("docs/index.md").write_text("# Mi proyecto\n\nHola, mundo.\n")
+      Path("mkdocs.yml").write_text("site_name: Mi proyecto\n")
+      # Lo mismo que "mkdocs build" en la terminal
+      build(load_config("mkdocs.yml"))
+      print(Path("site/index.html").exists())
+    docs: https://www.mkdocs.org/
+
+  - project: xlrd
+    use:
+      en: "Reading data from old Excel files in the .xls format, used before Excel 2007."
+      es: "Leer datos de archivos de Excel viejos en formato .xls, el que se usaba antes de Excel 2007."
+    solves:
+      en: "Opening legacy binary .xls spreadsheets, which newer libraries such as openpyxl do not read."
+      es: "Abrir planillas binarias .xls heredadas, que librerías más nuevas como openpyxl no leen."
+    why:
+      en: "It is small and pure Python. Since version 2.0 it reads only .xls files; for .xlsx use openpyxl."
+      es: "Es chica y escrita en Python puro. Desde la versión 2.0 solo lee archivos .xls; para .xlsx hay que usar openpyxl."
+    example: |
+      import xlrd
+
+      # Solo .xls (Excel 97 a 2003); para .xlsx usar openpyxl
+      libro = xlrd.open_workbook("ventas_2003.xls")
+      hoja = libro.sheet_by_index(0)
+      print(hoja.name, hoja.nrows, hoja.ncols)
+      for fila in range(1, hoja.nrows):
+          producto, monto = hoja.row_values(fila)[:2]
+          print(producto, monto)
+    docs: https://xlrd.readthedocs.io/en/latest/
+
+  - project: rasterio
+    use:
+      en: "Reading and writing raster geodata, such as satellite images and elevation models, as NumPy arrays."
+      es: "Leer y escribir datos geográficos ráster, como imágenes satelitales y modelos de elevación, como arreglos de NumPy."
+    solves:
+      en: "The verbose GDAL bindings when working with GeoTIFFs, coordinate systems and transforms."
+      es: "Lo engorroso de los bindings de GDAL al trabajar con GeoTIFF, sistemas de coordenadas y transformaciones."
+    why:
+      en: "It wraps GDAL in an idiomatic Python API, its wheels include GDAL and it works well with NumPy and shapely."
+      es: "Envuelve GDAL en una API idiomática de Python, sus wheels incluyen GDAL y se lleva bien con NumPy y shapely."
+    example: |
+      import numpy as np
+      import rasterio
+      from rasterio.transform import from_origin
+
+      # Una grilla de 100 x 100 celdas de unos 30 m
+      alturas = np.random.default_rng(0).uniform(0, 500, (100, 100))
+      transform = from_origin(-60.0, -32.0, 0.0003, 0.0003)
+      with rasterio.open(
+          "altura.tif", "w", driver="GTiff", height=100, width=100,
+          count=1, dtype="float64", crs="EPSG:4326", transform=transform,
+      ) as destino:
+          destino.write(alturas, 1)
+
+      with rasterio.open("altura.tif") as origen:
+          banda = origen.read(1)
+          print(origen.crs, origen.bounds.left, banda.max().round(1))
+    docs: https://rasterio.readthedocs.io/en/stable/
+
+  - project: requests-oauthlib
+    use:
+      en: "Adding OAuth 1 and OAuth 2 to requests: authorization flows, signed requests and token refresh."
+      es: "Sumar OAuth 1 y OAuth 2 a requests: flujos de autorización, pedidos firmados y renovación de tokens."
+    solves:
+      en: "Implementing OAuth flows and request signing by hand to call APIs such as GitHub or Google."
+      es: "Implementar a mano los flujos de OAuth y la firma de pedidos para llamar a APIs como las de GitHub o Google."
+    why:
+      en: "It is a requests session that keeps the token for you, with fixes for providers that bend the standard."
+      es: "Es una sesión de requests que guarda el token por vos, con arreglos para los proveedores que se apartan del estándar."
+    example: |
+      from requests_oauthlib import OAuth2Session
+
+      github = OAuth2Session(
+          "TU_CLIENT_ID", redirect_uri="https://localhost:8000/callback"
+      )
+      url, estado = github.authorization_url(
+          "https://github.com/login/oauth/authorize"
+      )
+      print("Autorizar la app en:", url)
+      respuesta = input("URL a la que redirigió GitHub: ")
+      github.fetch_token(
+          "https://github.com/login/oauth/access_token",
+          client_secret="TU_CLIENT_SECRET",
+          authorization_response=respuesta,
+      )
+      print(github.get("https://api.github.com/user").json()["login"])
+    docs: https://requests-oauthlib.readthedocs.io/en/latest/
+
+  - project: tokenizers
+    use:
+      en: "Fast tokenization for language models, from Hugging Face: training vocabularies and turning text into token ids."
+      es: "Tokenización rápida para modelos de lenguaje, de Hugging Face: entrenar vocabularios y convertir texto en ids de tokens."
+    solves:
+      en: "Slow pure Python tokenizers that become the bottleneck when preparing large datasets for training."
+      es: "Tokenizadores lentos en Python puro que se vuelven el cuello de botella al preparar grandes conjuntos de datos para entrenar."
+    why:
+      en: "Its core is written in Rust and transformers uses it for its fast tokenizers. Version 1.0, from December 2026, changed the API; transformers still uses 0.x."
+      es: "Su núcleo está escrito en Rust y transformers la usa para sus tokenizadores rápidos. La versión 1.0, de diciembre de 2026, cambió la API; transformers todavía usa la 0.x."
+    example: |
+      # API de la 1.0 (diciembre de 2026); transformers todavía usa la 0.x
+      from tokenizers import Tokenizer
+
+      # Descarga el tokenizer.json de un modelo del Hub de Hugging Face
+      tokenizador = Tokenizer.from_pretrained("bert-base-uncased")
+      compilado = tokenizador.compile()  # Inmutable y listo para codificar
+      salida = compilado.encode("Los datos limpios valen oro")
+      print(salida.ids)
+      print([compilado.id_to_token(i) for i in salida.ids])
+      print(compilado.decode(salida.ids))
+      lote = compilado.encode_batch(["primer texto", "segundo texto"])
+      print([len(e.ids) for e in lote])
+    docs: https://huggingface.co/docs/tokenizers/index
+
+  - project: tensorboard
+    use:
+      en: "Visualizing machine learning experiments in the browser: loss curves, metrics, histograms, images and model graphs."
+      es: "Visualizar experimentos de aprendizaje automático en el navegador: curvas de pérdida, métricas, histogramas, imágenes y grafos de modelos."
+    solves:
+      en: "Following training runs by printing numbers to the console and comparing them by hand."
+      es: "Seguir los entrenamientos imprimiendo números en la consola y comparándolos a mano."
+    why:
+      en: "It reads event logs written by TensorFlow, PyTorch or any code, and compares several runs side by side."
+      es: "Lee los registros de eventos que escriben TensorFlow, PyTorch o cualquier código, y compara varias corridas lado a lado."
+    example: |
+      import math
+
+      from torch.utils.tensorboard import SummaryWriter
+
+      # PyTorch escribe el registro; tensorboard lo muestra
+      escritor = SummaryWriter("runs/experimento_1")
+      for paso in range(100):
+          perdida = math.exp(-paso / 30)
+          escritor.add_scalar("entrenamiento/perdida", perdida, paso)
+      escritor.close()
+      # Después, en la terminal: tensorboard --logdir runs
+    docs: https://www.tensorflow.org/tensorboard
+
+  - project: pika
+    use:
+      en: "Talking to RabbitMQ and other AMQP 0-9-1 brokers from Python: publishing and consuming messages."
+      es: "Hablar con RabbitMQ y otros brokers AMQP 0-9-1 desde Python: publicar y consumir mensajes."
+    solves:
+      en: "Implementing the AMQP protocol by hand to pass work between services through queues."
+      es: "Implementar a mano el protocolo AMQP para pasar trabajo entre servicios a través de colas."
+    why:
+      en: "It is the client the official RabbitMQ tutorials use for Python, it is pure Python and it offers blocking and async connections."
+      es: "Es el cliente que usan los tutoriales oficiales de RabbitMQ para Python, está escrito en Python puro y ofrece conexiones bloqueantes y asincrónicas."
+    example: |
+      import pika
+
+      parametros = pika.ConnectionParameters("localhost")
+      with pika.BlockingConnection(parametros) as conexion:
+          canal = conexion.channel()
+          canal.queue_declare(queue="tareas", durable=True)
+          canal.basic_publish(
+              exchange="",
+              routing_key="tareas",
+              body=b"procesar pedido 42",
+              properties=pika.BasicProperties(delivery_mode=2),  # Persistente
+          )
+          metodo, propiedades, cuerpo = canal.basic_get("tareas", auto_ack=True)
+          print(cuerpo)
+    docs: https://pika.github.io/pika/
+
+  - project: dvc
+    use:
+      en: "Versioning data and models next to Git, and defining reproducible machine learning pipelines."
+      es: "Versionar datos y modelos junto a Git, y definir pipelines de aprendizaje automático reproducibles."
+    solves:
+      en: "Large datasets and models that do not fit in Git, and not knowing which data produced which model."
+      es: "Datos y modelos grandes que no entran en Git, y no saber qué datos produjeron cada modelo."
+    why:
+      en: "Git keeps small pointer files while the data lives in S3, GCS, a disk or another remote, and dvc repro reruns only the stages that changed."
+      es: "Git guarda archivos punteros chicos mientras los datos viven en S3, GCS, un disco u otro remoto, y dvc repro vuelve a correr solo las etapas que cambiaron."
+    example: |
+      # En la terminal: dvc init, dvc add data/data.xml y git commit
+      import dvc.api
+
+      # Lee un archivo versionado con DVC tal como estaba en un tag de Git
+      texto = dvc.api.read(
+          "data/data.xml",
+          repo="https://github.com/iterative/example-get-started",
+          rev="3-config-remote",
+      )
+      print(len(texto), texto[:60])
+    docs: https://doc.dvc.org/
+
+  - project: sentry-sdk
+    use:
+      en: "Reporting errors and performance traces from Python apps to Sentry, with the stack trace and context of each failure."
+      es: "Reportar errores y trazas de rendimiento de aplicaciones Python a Sentry, con la pila de llamadas y el contexto de cada falla."
+    solves:
+      en: "Finding out about production crashes from users, and debugging them without the stack or the request data."
+      es: "Enterarse de las caídas en producción por los usuarios, y depurarlas sin la pila ni los datos del pedido."
+    why:
+      en: "One init call hooks into Django, Flask, FastAPI, Celery and more, and it sends to sentry.io or a self-hosted server."
+      es: "Un solo init se engancha a Django, Flask, FastAPI, Celery y más, y envía a sentry.io o a un servidor propio."
+    example: |
+      import sentry_sdk
+
+      sentry_sdk.init(
+          dsn="https://clave@o0.ingest.sentry.io/0",  # El DSN del proyecto
+          traces_sample_rate=0.2,
+          environment="produccion",
+      )
+      sentry_sdk.set_tag("modulo", "pagos")
+
+
+      def cobrar(monto):
+          return 100 / monto
+
+
+      try:
+          cobrar(0)
+      except ZeroDivisionError as error:
+          # Las excepciones sin capturar se envían solas
+          sentry_sdk.capture_exception(error)
+    docs: https://docs.sentry.io/platforms/python/
+
+  - project: absl-py
+    use:
+      en: "Abseil for Python: Google utilities for command line flags, logging and tests, used by TensorFlow and Keras."
+      es: "Abseil para Python: utilidades de Google para flags de línea de comandos, logging y tests, que usan TensorFlow y Keras."
+    solves:
+      en: "Declaring command line flags in the module that uses them, instead of one central argparse parser."
+      es: "Declarar los flags de línea de comandos en el módulo que los usa, en vez de un parser central de argparse."
+    why:
+      en: "Flags can live in any module and are collected at startup; app.run parses them and then calls main. Common in Google research code."
+      es: "Los flags pueden estar en cualquier módulo y se juntan al arrancar; app.run los lee y después llama a main. Es común en el código de investigación de Google."
+    example: |
+      from absl import app, flags, logging
+
+      FLAGS = flags.FLAGS
+      flags.DEFINE_integer("epocas", 10, "Cantidad de épocas de entrenamiento.")
+      flags.DEFINE_string("modelo", "base", "Nombre del modelo.")
+
+
+      def main(argv):
+          del argv  # Argumentos sin usar
+          logging.info("Entrenando %s, %d épocas", FLAGS.modelo, FLAGS.epocas)
+          print(FLAGS.modelo, FLAGS.epocas)
+
+
+      if __name__ == "__main__":
+          app.run(main)  # python entrenar.py --epocas 5
+    docs: https://abseil.io/docs/python/
+
+  - project: cupy
+    use:
+      en: "NumPy and SciPy compatible arrays that run on NVIDIA GPUs, and on AMD GPUs through ROCm."
+      es: "Arreglos compatibles con NumPy y SciPy que corren en GPU de NVIDIA, y de AMD a través de ROCm."
+    solves:
+      en: "Slow numerical code on large arrays that could run many times faster on a graphics card."
+      es: "Código numérico lento sobre arreglos grandes, que podría correr muchas veces más rápido en una placa de video."
+    why:
+      en: "Its API copies NumPy, so much code moves to the GPU by changing the import. Install the wheel for your CUDA, such as cupy-cuda12x."
+      es: "Su API copia la de NumPy, así que mucho código pasa a la GPU cambiando el import. Hay que instalar el wheel de tu CUDA, como cupy-cuda12x."
+    example: |
+      import cupy as cp
+
+      # Igual que NumPy, pero los arreglos viven en la memoria de la GPU
+      x = cp.random.random((4000, 4000)).astype(cp.float32)
+      producto = x @ x.T
+      print(float(cp.linalg.norm(producto)))
+
+      # Volver a la CPU cuando hace falta
+      en_cpu = cp.asnumpy(producto[:2, :2])
+      print(type(en_cpu), en_cpu.shape)
+    docs: https://docs.cupy.dev/en/stable/
+
+  - project: pynacl
+    use:
+      en: "Modern cryptography through Python bindings to libsodium: encryption, digital signatures and password hashing."
+      es: "Criptografía moderna a través de bindings de Python a libsodium: cifrado, firmas digitales y hash de contraseñas."
+    solves:
+      en: "Choosing algorithms, modes and nonces by hand, where small mistakes make cryptography insecure."
+      es: "Elegir a mano algoritmos, modos y nonces, donde un error chico vuelve insegura la criptografía."
+    why:
+      en: "Its high level boxes pick safe defaults for you, its wheels include libsodium and paramiko depends on it."
+      es: "Sus cajas de alto nivel eligen opciones seguras por vos, sus wheels incluyen libsodium y paramiko depende de ella."
+    example: |
+      import nacl.secret
+      import nacl.utils
+      from nacl.signing import SigningKey
+
+      # Cifrado simétrico: la caja elige el algoritmo y el nonce
+      clave = nacl.utils.random(nacl.secret.SecretBox.KEY_SIZE)
+      caja = nacl.secret.SecretBox(clave)
+      cifrado = caja.encrypt(b"datos confidenciales")
+      print(caja.decrypt(cifrado))
+
+      # Firma digital con Ed25519
+      firmante = SigningKey.generate()
+      firmado = firmante.sign(b"version 1.2.0")
+      print(firmante.verify_key.verify(firmado))
+    docs: https://pynacl.readthedocs.io/en/latest/
+
+  - project: pytest-xdist
+    use:
+      en: "Running pytest tests in parallel across CPU cores, or on other machines, with the -n option."
+      es: "Correr los tests de pytest en paralelo entre los núcleos del procesador, o en otras máquinas, con la opción -n."
+    solves:
+      en: "Slow test suites that use a single core while the rest of the machine sits idle."
+      es: "Suites de tests lentas que usan un solo núcleo mientras el resto de la máquina no hace nada."
+    why:
+      en: "It takes one flag, pytest -n auto, and modes such as loadscope keep the tests that share fixtures on the same worker."
+      es: "Lleva un solo flag, pytest -n auto, y modos como loadscope mantienen en el mismo worker los tests que comparten fixtures."
+    example: |
+      # test_lento.py: "pytest -n auto" reparte los tests entre los núcleos
+      import time
+
+      import pytest
+
+
+      @pytest.mark.parametrize("n", range(8))
+      def test_lento(n):
+          time.sleep(0.5)
+          assert n * 2 == n + n
+
+
+      def test_worker(worker_id):
+          # "gw0", "gw1"... en paralelo; "master" sin -n
+          assert worker_id == "master" or worker_id.startswith("gw")
+    docs: https://pytest-xdist.readthedocs.io/en/stable/
+
+  - project: graphviz
+    use:
+      en: "Creating Graphviz diagrams from Python, such as graphs, flowcharts and trees, rendered to PNG, SVG or PDF."
+      es: "Crear diagramas de Graphviz desde Python, como grafos, diagramas de flujo y árboles, en PNG, SVG o PDF."
+    solves:
+      en: "Writing DOT files by hand and calling the dot command to turn them into images."
+      es: "Escribir archivos DOT a mano y llamar al comando dot para convertirlos en imágenes."
+    why:
+      en: "It builds the DOT source step by step and shows it in notebooks. It needs the Graphviz program installed on the system."
+      es: "Arma el código DOT paso a paso y lo muestra en los cuadernos. Necesita el programa Graphviz instalado en el sistema."
+    example: |
+      import graphviz
+
+      flujo = graphviz.Digraph("pedido", format="svg")
+      flujo.attr(rankdir="LR")
+      flujo.node("A", "Pedido")
+      flujo.node("B", "Pago")
+      flujo.node("C", "Envío")
+      flujo.edge("A", "B")
+      flujo.edge("B", "C", label="aprobado")
+      flujo.edge("B", "A", label="rechazado")
+      print(flujo.source)
+      flujo.render(directory="salida")  # Necesita el programa dot
+    docs: https://graphviz.readthedocs.io/en/stable/
+
+  - project: h11
+    use:
+      en: "Support library: a pure Python implementation of the HTTP/1.1 protocol that does no I/O. httpcore and uvicorn depend on it."
+      es: "Librería de soporte: una implementación del protocolo HTTP/1.1 en Python puro que no hace entrada ni salida. httpcore y uvicorn dependen de ella."
+    solves:
+      en: "Parsing and producing HTTP/1.1 correctly, with framing, chunked bodies and keep-alive, without tying it to sockets."
+      es: "Leer y producir HTTP/1.1 de forma correcta, con delimitación de mensajes, cuerpos por partes y keep-alive, sin atarlo a los sockets."
+    why:
+      en: "It only turns bytes into events and back, so the same code works with sockets, asyncio or trio. Most code uses it through httpx."
+      es: "Solo convierte bytes en eventos y viceversa, así que el mismo código sirve con sockets, asyncio o trio. Casi siempre se usa a través de httpx."
+    example: |
+      import h11
+
+      cliente = h11.Connection(our_role=h11.CLIENT)
+      pedido = h11.Request(
+          method="GET",
+          target="/",
+          headers=[("Host", "example.com"), ("Connection", "close")],
+      )
+      # h11 no abre sockets: solo convierte eventos en bytes
+      print(cliente.send(pedido) + cliente.send(h11.EndOfMessage()))
+
+      cliente.receive_data(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi")
+      while True:
+          evento = cliente.next_event()
+          print(type(evento).__name__)
+          if isinstance(evento, h11.EndOfMessage):
+              break
+    docs: https://h11.readthedocs.io/en/latest/
+
+  - project: annotated-types
+    use:
+      en: "Support library: reusable constraint markers for typing.Annotated, such as Gt, Len or MaxLen. pydantic depends on it."
+      es: "Librería de soporte: marcadores de restricciones reutilizables para typing.Annotated, como Gt, Len o MaxLen. pydantic depende de ella."
+    solves:
+      en: "Each validation library inventing its own way to say greater than zero or at most 50 characters in type hints."
+      es: "Que cada librería de validación invente su propia forma de decir mayor que cero o hasta 50 caracteres en las anotaciones de tipos."
+    why:
+      en: "It only defines the markers; libraries such as pydantic enforce them, so one annotation works across tools."
+      es: "Solo define los marcadores; librerías como pydantic los hacen cumplir, así que una misma anotación sirve en varias herramientas."
+    example: |
+      from typing import Annotated
+
+      from annotated_types import Gt, Len
+      from pydantic import BaseModel, ValidationError
+
+
+      class Producto(BaseModel):
+          nombre: Annotated[str, Len(min_length=1, max_length=50)]
+          precio: Annotated[float, Gt(0)]
+
+
+      print(Producto(nombre="Yerba", precio=4500))
+      try:
+          Producto(nombre="", precio=-1)
+      except ValidationError as error:
+          print(error.error_count(), "errores")
+    docs: https://github.com/annotated-types/annotated-types
+
+  - project: typing-inspection
+    use:
+      en: "Support library: tools to inspect type annotations at runtime, from the Pydantic team. pydantic depends on it."
+      es: "Librería de soporte: herramientas para inspeccionar anotaciones de tipos en tiempo de ejecución, del equipo de Pydantic. pydantic depende de ella."
+    solves:
+      en: "The differences between Python versions and typing_extensions when checking what an annotation means at runtime."
+      es: "Las diferencias entre versiones de Python y typing_extensions al revisar qué significa una anotación en tiempo de ejecución."
+    why:
+      en: "It unwraps Annotated, ClassVar, Final and other qualifiers the same way everywhere. Application code rarely needs it directly."
+      es: "Desarma Annotated, ClassVar, Final y otros calificadores de la misma forma en todos lados. El código de aplicación casi nunca la necesita directo."
+    example: |
+      from typing import Annotated, ClassVar, Literal
+
+      from typing_inspection import typing_objects
+      from typing_inspection.introspection import (
+          AnnotationSource,
+          inspect_annotation,
+      )
+
+      anotacion = ClassVar[Annotated[int, "mayor que cero"]]
+      info = inspect_annotation(anotacion, annotation_source=AnnotationSource.CLASS)
+      print(info.type, info.qualifiers, info.metadata)
+
+      print(typing_objects.is_literal(Literal))
+    docs: https://typing-inspection.pydantic.dev/latest/
+
+  - project: fsspec
+    use:
+      en: "Support library: one filesystem interface for local disk, S3, GCS, HTTP, memory and more. dask and datasets depend on it."
+      es: "Librería de soporte: una sola interfaz de sistema de archivos para el disco, S3, GCS, HTTP, memoria y más. dask y datasets dependen de ella."
+    solves:
+      en: "Rewriting file handling code for each storage backend when data moves from disk to the cloud."
+      es: "Reescribir el código que maneja archivos para cada almacenamiento cuando los datos pasan del disco a la nube."
+    why:
+      en: "Paths like s3://bucket/file.csv just work, with caching and compression handled for you; pandas uses it for remote paths."
+      es: "Rutas como s3://bucket/archivo.csv funcionan sin más, con caché y compresión resueltas; pandas la usa para las rutas remotas."
+    example: |
+      import fsspec
+
+      # El mismo código sirve para file://, s3://, gcs://, http://...
+      fs = fsspec.filesystem("memory")
+      with fs.open("/datos/ventas.csv", "w") as archivo:
+          archivo.write("tienda,monto\na,10\nb,20\n")
+      print(fs.ls("/datos", detail=False))
+
+      with fsspec.open("memory://datos/ventas.csv") as archivo:
+          print(archivo.read().decode())
+    docs: https://filesystem-spec.readthedocs.io/en/latest/
+
+  - project: httpcore
+    use:
+      en: "Support library: the low level HTTP transport under httpx, with connection pools, HTTP/1.1, HTTP/2 and proxies."
+      es: "Librería de soporte: el transporte HTTP de bajo nivel debajo de httpx, con pools de conexiones, HTTP/1.1, HTTP/2 y proxies."
+    solves:
+      en: "Managing connection pooling, keep-alive and protocol details inside every HTTP client."
+      es: "Manejar el pool de conexiones, el keep-alive y los detalles del protocolo dentro de cada cliente HTTP."
+    why:
+      en: "It is minimal on purpose: requests in, responses out, without cookies or redirects. Most code should use httpx on top of it."
+      es: "Es mínima a propósito: entran pedidos, salen respuestas, sin cookies ni redirecciones. Casi todo el código debería usar httpx encima."
+    example: |
+      import httpcore
+
+      # Sin cookies ni redirecciones: para eso está httpx
+      with httpcore.ConnectionPool() as http:
+          respuesta = http.request("GET", "https://www.python.org/")
+          print(respuesta.status)
+          print(respuesta.headers[:2])
+          print(len(respuesta.content))
+    docs: https://www.encode.io/httpcore/
+
+  - project: platformdirs
+    use:
+      en: "Support library: finds the right folder for config, cache, data and logs on each operating system. black, virtualenv and pylint depend on it."
+      es: "Librería de soporte: encuentra la carpeta correcta para configuración, caché, datos y logs en cada sistema operativo. black, virtualenv y pylint dependen de ella."
+    solves:
+      en: "Hardcoding paths like ~/.config or AppData, which break the conventions of each system."
+      es: "Escribir rutas fijas como ~/.config o AppData, que rompen las convenciones de cada sistema."
+    why:
+      en: "One call returns the XDG folder on Linux, Library on macOS and AppData on Windows. It is the maintained successor of appdirs."
+      es: "Una llamada devuelve la carpeta XDG en Linux, Library en macOS y AppData en Windows. Es la sucesora mantenida de appdirs."
+    example: |
+      from platformdirs import PlatformDirs
+
+      dirs = PlatformDirs("MiApp", "MiEmpresa")
+      print(dirs.user_config_dir)  # ~/.config/MiApp en Linux
+      print(dirs.user_cache_dir)  # ~/Library/Caches/MiApp en macOS
+      print(dirs.user_data_path / "base.sqlite")
+      print(dirs.user_log_dir)
+    docs: https://platformdirs.readthedocs.io/en/latest/
+
+  - project: filelock
+    use:
+      en: "Support library: a file based lock so that only one process at a time touches a resource. virtualenv, tox and huggingface-hub depend on it."
+      es: "Librería de soporte: un candado basado en un archivo para que un solo proceso a la vez use un recurso. virtualenv, tox y huggingface-hub dependen de ella."
+    solves:
+      en: "Two processes writing the same file or cache at once and corrupting it."
+      es: "Dos procesos que escriben el mismo archivo o caché a la vez y lo corrompen."
+    why:
+      en: "It works the same on Windows, macOS and Linux, supports timeouts and can be acquired again by the same thread."
+      es: "Funciona igual en Windows, macOS y Linux, acepta tiempos de espera y el mismo hilo puede volver a tomarlo."
+    example: |
+      from filelock import FileLock, Timeout
+
+      candado = FileLock("cache.json.lock", timeout=5)
+      try:
+          with candado:
+              # Solo un proceso a la vez entra en este bloque
+              with open("cache.json", "a") as archivo:
+                  archivo.write('{"ok": true}\n')
+      except Timeout:
+          print("Otro proceso tiene el archivo; reintentar más tarde")
+    docs: https://py-filelock.readthedocs.io/en/latest/
+
+  - project: pathspec
+    use:
+      en: "Support library: matches file paths against gitignore style patterns. black, mypy and hatchling depend on it."
+      es: "Librería de soporte: compara rutas de archivos con patrones al estilo de gitignore. black, mypy y hatchling dependen de ella."
+    solves:
+      en: "Reimplementing the subtle rules of gitignore, such as negations, anchors and double star patterns."
+      es: "Volver a implementar las reglas sutiles de gitignore, como las negaciones, los anclajes y los patrones con doble asterisco."
+    why:
+      en: "It follows Git semantics and is pure Python, so tools can honor the gitignore of a project the same way Git does."
+      es: "Sigue la semántica de Git y es Python puro, así que las herramientas pueden respetar el gitignore de un proyecto igual que Git."
+    example: |
+      import pathspec
+
+      reglas = """
+      *.pyc
+      build/
+      *.log
+      !importante.log
+      """
+      spec = pathspec.GitIgnoreSpec.from_lines(reglas.splitlines())
+      archivos = ["app.py", "app.pyc", "build/out.o", "debug.log", "importante.log"]
+      print([f for f in archivos if not spec.match_file(f)])
+    docs: https://python-path-specification.readthedocs.io/en/stable/
+
+  - project: jmespath
+    use:
+      en: "Support library: a query language to extract and transform data from JSON. botocore depends on it, and the AWS CLI uses it for --query."
+      es: "Librería de soporte: un lenguaje de consultas para extraer y transformar datos de JSON. botocore depende de ella y la CLI de AWS la usa para --query."
+    solves:
+      en: "Chains of loops and key lookups to pull a few fields out of deeply nested JSON."
+      es: "Cadenas de bucles y accesos por clave para sacar unos pocos campos de un JSON muy anidado."
+    why:
+      en: "It is a specification with implementations in several languages, so the same expression works in Python and in the AWS CLI."
+      es: "Es una especificación con implementaciones en varios lenguajes, así que la misma expresión funciona en Python y en la CLI de AWS."
+    example: |
+      import jmespath
+
+      respuesta = {
+          "instancias": [
+              {"id": "i-1", "estado": "running", "tipo": "t3.micro"},
+              {"id": "i-2", "estado": "stopped", "tipo": "t3.large"},
+              {"id": "i-3", "estado": "running", "tipo": "m5.large"},
+          ]
+      }
+      expresion = "instancias[?estado=='running'].id"
+      print(jmespath.search(expresion, respuesta))
+      print(jmespath.search("length(instancias)", respuesta))
+    docs: https://jmespath.org/
+
+  - project: rpds-py
+    use:
+      en: "Support library: persistent immutable data structures written in Rust. referencing, and through it jsonschema, depends on it."
+      es: "Librería de soporte: estructuras de datos inmutables y persistentes escritas en Rust. referencing, y a través de ella jsonschema, depende de esta."
+    solves:
+      en: "Copying whole dictionaries or lists to keep the old versions when data changes."
+      es: "Copiar diccionarios o listas enteros para conservar las versiones anteriores cuando cambian los datos."
+    why:
+      en: "Each update returns a new version that shares structure with the old one, so keeping history is cheap. Few projects import it directly."
+      es: "Cada cambio devuelve una versión nueva que comparte estructura con la anterior, así que guardar el historial sale barato. Pocos proyectos la importan directo."
+    example: |
+      from rpds import HashTrieMap, List
+
+      v1 = HashTrieMap({"nombre": "Ana", "rol": "admin"})
+      v2 = v1.insert("rol", "lectora")
+      # v1 no cambia: cada versión comparte estructura con la anterior
+      print(v1["rol"], v2["rol"])
+
+      pila = List([3, 2, 1])
+      print(list(pila.push_front(4)), list(pila))
+    docs: https://rpds.readthedocs.io/en/latest/
+
+  - project: markdown-it-py
+    use:
+      en: "Support library: a CommonMark compliant Markdown parser, a port of markdown-it. rich and mdit-py-plugins depend on it."
+      es: "Librería de soporte: un parser de Markdown que cumple CommonMark, un port de markdown-it. rich y mdit-py-plugins dependen de ella."
+    solves:
+      en: "Markdown renderers that disagree on edge cases, and the need for a token stream to transform documents."
+      es: "Renderizadores de Markdown que no coinciden en los casos borde, y la necesidad de una secuencia de tokens para transformar documentos."
+    why:
+      en: "It follows the CommonMark spec, grows with plugins and powers MyST, the Markdown flavor used with Sphinx and Jupyter Book."
+      es: "Sigue la especificación CommonMark, se extiende con plugins y es la base de MyST, el Markdown que se usa con Sphinx y Jupyter Book."
+    example: |
+      from markdown_it import MarkdownIt
+
+      md = MarkdownIt("commonmark").enable("table")
+      texto = "# Título\n\nUn *ejemplo* con `código`."
+      print(md.render(texto))
+      for token in md.parse(texto):
+          print(token.type)
+    docs: https://markdown-it-py.readthedocs.io/en/latest/
+
+  - project: yarl
+    use:
+      en: "Support library: an immutable URL type to parse, build and change URLs. aiohttp depends on it."
+      es: "Librería de soporte: un tipo de URL inmutable para leer, armar y modificar URLs. aiohttp depende de ella."
+    solves:
+      en: "Splitting and joining URLs with string operations, which breaks encoding and query strings."
+      es: "Partir y unir URLs con operaciones de texto, que rompen la codificación y los parámetros de consulta."
+    why:
+      en: "Each change returns a new URL, and paths and query parameters are encoded correctly. Its hot paths are compiled with Cython."
+      es: "Cada cambio devuelve una URL nueva, y las rutas y los parámetros se codifican bien. Sus partes más usadas están compiladas con Cython."
+    example: |
+      from yarl import URL
+
+      base = URL("https://api.ejemplo.com/v1/")
+      url = (base / "productos" / "café").with_query(pagina=2, orden="precio")
+      print(url)
+      print(url.host, url.path, url.query["orden"])
+      print(url.update_query(pagina=3))
+    docs: https://yarl.aio-libs.org/en/latest/
+
+  - project: multidict
+    use:
+      en: "Support library: dictionaries that accept repeated keys, as HTTP headers and query strings need. aiohttp and yarl depend on it."
+      es: "Librería de soporte: diccionarios que aceptan claves repetidas, como necesitan los encabezados HTTP y los parámetros de consulta. aiohttp y yarl dependen de ella."
+    solves:
+      en: "Losing values when a header or a query parameter appears more than once, and case sensitive header names."
+      es: "Perder valores cuando un encabezado o un parámetro aparece más de una vez, y que los nombres de encabezados distingan mayúsculas."
+    why:
+      en: "It keeps insertion order, offers a case insensitive variant for headers and is written in C for speed."
+      es: "Conserva el orden de inserción, ofrece una variante que no distingue mayúsculas para encabezados y está escrita en C para ser rápida."
+    example: |
+      from multidict import CIMultiDict, MultiDict
+
+      parametros = MultiDict([("tag", "python"), ("tag", "datos")])
+      parametros.add("pagina", "1")
+      print(parametros["tag"], parametros.getall("tag"))
+
+      # Encabezados HTTP: sin distinguir mayúsculas
+      encabezados = CIMultiDict({"Content-Type": "application/json"})
+      print(encabezados["content-type"])
+    docs: https://multidict.aio-libs.org/en/stable/
+
+  - project: tzdata
+    use:
+      en: "Support library: the IANA time zone database as a Python package, for systems that lack it, such as Windows. pandas depends on it there."
+      es: "Librería de soporte: la base de husos horarios de IANA como paquete de Python, para los sistemas que no la traen, como Windows. Ahí pandas depende de ella."
+    solves:
+      en: "zoneinfo failing with ZoneInfoNotFoundError on systems without time zone files."
+      es: "Que zoneinfo falle con ZoneInfoNotFoundError en sistemas sin archivos de husos horarios."
+    why:
+      en: "There is no code to call: zoneinfo finds it on its own. Its versions follow IANA, so 2025.2 is the 2025b release."
+      es: "No hay código que llamar: zoneinfo la encuentra sola. Sus versiones siguen a IANA, así que 2025.2 es la edición 2025b."
+    example: |
+      from datetime import datetime
+      from zoneinfo import ZoneInfo, available_timezones
+
+      # Con tzdata instalado, zoneinfo funciona también en Windows
+      buenos_aires = ZoneInfo("America/Argentina/Buenos_Aires")
+      reunion = datetime(2026, 12, 21, 15, 0, tzinfo=buenos_aires)
+      print(reunion.astimezone(ZoneInfo("Europe/Madrid")))
+      print(len(available_timezones()) > 400)
+    docs: https://tzdata.python.org/
+
+  - project: referencing
+    use:
+      en: "Support library: resolves references between JSON Schema documents, such as $ref, by URI. jsonschema depends on it."
+      es: "Librería de soporte: resuelve las referencias entre documentos de JSON Schema, como $ref, por URI. jsonschema depende de ella."
+    solves:
+      en: "Following $ref across files and schema drafts, each with its own resolution rules."
+      es: "Seguir los $ref entre archivos y versiones del estándar, cada una con sus propias reglas de resolución."
+    why:
+      en: "It keeps the registry of known schemas apart from validation, so schemas can come from disk or a database without network access."
+      es: "Separa el registro de esquemas conocidos de la validación, así que los esquemas pueden venir del disco o de una base de datos sin acceso a la red."
+    example: |
+      from jsonschema import Draft202012Validator
+      from referencing import Registry, Resource
+
+      direccion = Resource.from_contents({
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://ejemplo.com/direccion",
+          "type": "object",
+          "required": ["ciudad"],
+      })
+      registro = Registry().with_resource(direccion.id(), direccion)
+      envio = {"$ref": "https://ejemplo.com/direccion"}
+      cliente = {"properties": {"envio": envio}}
+      validador = Draft202012Validator(cliente, registry=registro)
+      print([e.message for e in validador.iter_errors({"envio": {}})])
+    docs: https://referencing.readthedocs.io/en/stable/
+
+  - project: propcache
+    use:
+      en: "Support library: fast cached properties written in C, split out of yarl. yarl and aiohttp depend on it."
+      es: "Librería de soporte: propiedades con caché rápidas escritas en C, separadas de yarl. yarl y aiohttp dependen de ella."
+    solves:
+      en: "Computing an expensive attribute again every time it is read."
+      es: "Volver a calcular un atributo costoso cada vez que se lee."
+    why:
+      en: "It mirrors functools.cached_property with a C implementation for hot code paths. Application code rarely imports it directly."
+      es: "Imita a functools.cached_property con una implementación en C para el código más usado. El código de aplicación casi nunca la importa directo."
+    example: |
+      from propcache.api import cached_property
+
+
+      class Pedido:
+          def __init__(self, items):
+              self.items = items
+
+          @cached_property
+          def total(self):
+              print("calculando...")
+              return sum(precio * cantidad for precio, cantidad in self.items)
+
+
+      pedido = Pedido([(100, 2), (250, 1)])
+      print(pedido.total)
+      print(pedido.total)  # Ya no recalcula
+    docs: https://propcache.aio-libs.org/en/latest/
