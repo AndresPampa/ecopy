@@ -40,7 +40,10 @@
 
 ## Shipped
 
-- ✅ **Guías, ronda 5 + Descubrir semanal + animaciones** (2026-12-17, falta el PR): 40 guías (221 en total), una
+- ✅ **Guías, ronda 6** (2026-12-21, falta el PR): 40 guías (261 en total), una por cada una de las 24 categorías
+  por debajo de 10 guías más 16 vacantes con las siguientes de todo el catálogo (todas de foundations, de soporte, con
+  quién depende de ellas verificado en PyPI). tokenizers usa la API de la 1.0 (2026-12-15) y lo aclara.
+- ✅ **Guías, ronda 5 + Descubrir semanal + animaciones** (PR #28, 2026-12-18): 40 guías (221 en total), una
   por cada una de las 36 categorías con librerías libres más 4 vacantes con las siguientes de todo el catálogo
   (charset-normalizer, cffi, six, pycparser); las de soporte lo dicen y nombran a quien las usa. Descubrir: flecha
   verde, roja o amarilla (o "nuevo") contra la búsqueda semanal anterior, calculada de `discover_stars` sin datos
