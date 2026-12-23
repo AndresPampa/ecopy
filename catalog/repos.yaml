@@ -2,18 +2,21 @@
 # Borrador generado por docs/spikes/s8_repos_y_tags.py; se mantiene a mano.
 repos:
   absl-py: abseil/abseil-py
+  accelerate: huggingface/accelerate
   acme: certbot/certbot
   aiobotocore: aio-libs/aiobotocore
   aiofiles: Tinche/aiofiles
   aiohappyeyeballs: aio-libs/aiohappyeyeballs
   aiohttp: aio-libs/aiohttp
   aiosignal: aio-libs/aiosignal
+  aiosqlite: omnilib/aiosqlite
   alembic: sqlalchemy/alembic
   altair: vega/altair
   amqp: celery/py-amqp
   annotated-doc: fastapi/annotated-doc
   annotated-types: annotated-types/annotated-types
   ansible: ansible/ansible
+  anthropic: anthropics/anthropic-sdk-python
   anyio: agronholm/anyio
   apache-beam: apache/beam
   appdirs: ActiveState/appdirs
@@ -45,6 +48,7 @@ repos:
   backports-abc: cython/backports_abc
   backports-ssl-match-hostname: null
   backtrader: mementum/backtrader
+  bandit: PyCQA/bandit
   bcrypt: pyca/bcrypt
   beautifulsoup4: null
   biopython: biopython/biopython
@@ -68,6 +72,7 @@ repos:
   charset-normalizer: jawah/charset_normalizer
   chromadb: chroma-core/chroma
   click: pallets/click
+  clickhouse-connect: ClickHouse/clickhouse-connect
   cloudflare: cloudflare/cloudflare-python
   cloudpickle: cloudpipe/cloudpickle
   colorama: tartley/colorama
@@ -78,6 +83,7 @@ repos:
   coverage: coveragepy/coveragepy
   cryptography: pyca/cryptography
   cupy: cupy/cupy
+  curl-cffi: lexiforest/curl_cffi
   cvxpy: cvxpy/cvxpy
   cycler: matplotlib/cycler
   cython: cython/cython
@@ -88,26 +94,34 @@ repos:
   databricks-sdk: databricks/databricks-sdk-py
   databricks-sql-connector: databricks/databricks-sql-python
   datadog: DataDog/datadogpy
+  datasets: huggingface/datasets
+  dateparser: scrapinghub/dateparser
   dbt-core: dbt-labs/dbt
+  ddtrace: DataDog/dd-trace-py
   debugpy: microsoft/debugpy
   decorator: micheles/decorator
+  deepdiff: qlustered/deepdiff
   defusedxml: tiran/defusedxml
   delta-spark: delta-io/delta
+  deltalake: delta-io/delta-rs
   deprecated: laurent-laporte-pro/deprecated
   diffusers: huggingface/diffusers
   dill: uqfoundation/dill
   discord: Rapptz/discord.py
   discord-py: Rapptz/discord.py
+  diskcache: grantjenks/python-diskcache
   distlib: pypa/distlib
   django: django/django
   django-cors-headers: adamchainz/django-cors-headers
   django-debug-toolbar: django-commons/django-debug-toolbar
   django-filter: carltongibson/django-filter
+  djangorestframework: encode/django-rest-framework
   docker: docker/docker-py
   docker-py: docker/docker-py
   docopt: docopt/docopt
   docutils: null
   dramatiq: Bogdanp/dramatiq
+  duckdb: duckdb/duckdb-python
   dvc: treeverse/dvc
   dynaconf: dynaconf/dynaconf
   ecdsa: tlsfuzzer/python-ecdsa
@@ -124,17 +138,23 @@ repos:
   falcon: falconry/falcon
   fastapi: fastapi/fastapi
   fastavro: fastavro/fastavro
+  faster-whisper: SYSTRAN/faster-whisper
   fastjsonschema: horejsek/python-fastjsonschema
+  fastmcp: PrefectHQ/fastmcp
   feast: feast-dev/feast
   filelock: tox-dev/filelock
+  fire: google/python-fire
   flake8: pycqa/flake8
   flask: pallets/flask
   flask-cors: corydolphin/flask-cors
+  flask-login: maxcountryman/flask-login
+  flask-sqlalchemy: pallets-eco/flask-sqlalchemy
   flet: flet-dev/flet
   folium: python-visualization/folium
   freezegun: spulec/freezegun
   frozenlist: aio-libs/frozenlist
   fsspec: fsspec/filesystem_spec
+  ftfy: rspeer/python-ftfy
   funcsigs: testing-cabal/funcsigs
   functools32: MiCHiLU/python-functools32
   future: PythonCharmers/python-future
@@ -166,20 +186,26 @@ repos:
   guidance: guidance-ai/guidance
   gunicorn: benoitc/gunicorn
   h11: python-hyper/h11
+  h3: uber/h3-py
   h5py: h5py/h5py
+  hatch: pypa/hatch
   hatchling: pypa/hatch
+  holidays: vacanza/holidays
   html5lib: html5lib/html5lib-python
   httpcore: encode/httpcore
   httplib2: httplib2/httplib2
   httpx: encode/httpx
   huggingface-hub: huggingface/huggingface_hub
+  humanize: python-humanize/humanize
   hvac: hvac/hvac
   hydra-core: hydra-ecosystem/hydra
+  hypothesis: HypothesisWorks/hypothesis
   idna: kjd/idna
   imageio: imageio/imageio
   importlib-metadata: python/importlib_metadata
   importlib-resources: python/importlib_resources
   iniconfig: pytest-dev/iniconfig
+  instructor: 567-labs/instructor
   invoke: pyinvoke/invoke
   ipaddress: phihag/ipaddress
   ipykernel: ipython/ipykernel
@@ -196,6 +222,7 @@ repos:
   jsonschema: python-jsonschema/jsonschema
   jsonschema-specifications: python-jsonschema/jsonschema-specifications
   jupyterlab: jupyterlab/jupyterlab
+  kafka-python: dpkp/kafka-python
   keras: keras-team/keras
   keyring: jaraco/keyring
   kivy: kivy/kivy
@@ -207,6 +234,8 @@ repos:
   langchain-core: langchain-ai/langchain
   langchain-openai: langchain-ai/langchain
   langchain-text-splitters: langchain-ai/langchain
+  langdetect: Mimino666/langdetect
+  langfuse: langfuse/langfuse-python
   langgraph: langchain-ai/langgraph
   langsmith: langchain-ai/langsmith-python
   libcst: Instagram/LibCST
@@ -216,15 +245,19 @@ repos:
   litellm: BerriAI/litellm
   llama-index: run-llama/llama_index
   locust: locustio/locust
+  logfire: pydantic/logfire
   loguru: Delgan/loguru
   luigi: spotify/luigi
   lxml: lxml/lxml
   mako: sqlalchemy/mako
   markdown: Python-Markdown/markdown
   markdown-it-py: executablebooks/markdown-it-py
+  markitdown: microsoft/markitdown
   markupsafe: pallets/markupsafe
   marshmallow: marshmallow-code/marshmallow
+  mashumaro: Fatal1ty/mashumaro
   matplotlib: matplotlib/matplotlib
+  maturin: PyO3/maturin
   mccabe: pycqa/mccabe
   mcp: modelcontextprotocol/python-sdk
   mdurl: executablebooks/mdurl
@@ -236,6 +269,7 @@ repos:
   mock: testing-cabal/mock
   modin: modin-project/modin
   more-itertools: more-itertools/more-itertools
+  moto: getmoto/moto
   moviepy: Zulko/moviepy
   mpmath: mpmath/mpmath
   msal: AzureAD/microsoft-authentication-library-for-python
@@ -251,8 +285,10 @@ repos:
   narwhals: narwhals-dev/narwhals
   nbconvert: jupyter/nbconvert
   nbformat: jupyter/nbformat
+  neo4j: neo4j/neo4j-python-driver
   nest-asyncio: erdewit/nest_asyncio
   networkx: networkx/networkx
+  nh3: messense/nh3
   nltk: nltk/nltk
   nose: nose-devs/nose
   notebook: jupyter/notebook
@@ -263,6 +299,7 @@ repos:
   oauthlib: oauthlib/oauthlib
   omegaconf: hydra-ecosystem/omegaconf
   onnx: onnx/onnx
+  onnxruntime: microsoft/onnxruntime
   openai: openai/openai-python
   openai-whisper: openai/whisper
   opencv-python: opencv/opencv-python
@@ -273,31 +310,40 @@ repos:
   opentelemetry-sdk: open-telemetry/opentelemetry-python
   opentelemetry-semantic-conventions: open-telemetry/opentelemetry-python
   optuna: optuna/optuna
+  oracledb: oracle/python-oracledb
   orjson: ijl/orjson
   ortools: google/or-tools
   packaging: pypa/packaging
   panda3d: panda3d/panda3d
   pandas: pandas-dev/pandas
   pandas-stubs: pandas-dev/pandas-stubs
+  pandera: unionai-oss/pandera
   panel: holoviz/panel
   paramiko: paramiko/paramiko
   parso: davidhalter/parso
   passlib: null
   pathspec: cpburnz/python-pathspec
   pbr: null
+  pdfminer-six: pdfminer/pdfminer.six
   pdfplumber: jsvine/pdfplumber
   pdoc: mitmproxy/pdoc
   peewee: coleifer/peewee
+  peft: huggingface/peft
   pendulum: python-pendulum/pendulum
   pep8: PyCQA/pycodestyle
   petl: petl-developers/petl
   pexpect: pexpect/pexpect
+  pgvector: pgvector/pgvector-python
+  phonenumbers: daviddrysdale/python-phonenumbers
   pika: pika/pika
   pillow: python-pillow/Pillow
   pingouin: raphaelvallat/pingouin
   pip: pypa/pip
+  pip-audit: pypa/pip-audit
+  pip-tools: pypa/pip-tools
   pipenv: pypa/pipenv
   platformdirs: tox-dev/platformdirs
+  playwright: microsoft/playwright-python
   plotly: plotly/plotly.py
   pluggy: pytest-dev/pluggy
   poetry: python-poetry/poetry
@@ -305,6 +351,8 @@ repos:
   polars: pola-rs/polars
   pre-commit: pre-commit/pre-commit
   prefect: PrefectHQ/prefect
+  presidio-analyzer: data-privacy-stack/presidio
+  presidio-anonymizer: data-privacy-stack/presidio
   prettytable: prettytable/prettytable
   progressbar2: wolph/python-progressbar
   prometheus-client: prometheus/client_python
@@ -320,6 +368,7 @@ repos:
   pulp: coin-or/pulp
   pulumi: pulumi/pulumi
   py: pytest-dev/py
+  py-spy: benfred/py-spy
   py4j: py4j/py4j
   pyarrow: apache/arrow
   pyasn1: pyasn1/pyasn1
@@ -332,6 +381,7 @@ repos:
   pycrypto: pycrypto/pycrypto
   pycryptodome: Legrandin/pycryptodome
   pydantic: pydantic/pydantic
+  pydantic-ai: pydantic/pydantic-ai
   pydantic-core: pydantic/pydantic
   pydantic-settings: pydantic/pydantic-settings
   pydub: jiaaro/pydub
@@ -339,6 +389,7 @@ repos:
   pygame: pygame/pygame
   pygithub: pygithub/pygithub
   pygments: pygments/pygments
+  pyiceberg: apache/iceberg-python
   pyinstaller: pyinstaller/pyinstaller
   pyjwt: jpadilla/pyjwt
   pylint: pylint-dev/pylint
@@ -353,6 +404,7 @@ repos:
   pyparsing: pyparsing/pyparsing
   pypdf: py-pdf/pypdf
   pypdf2: py-pdf/pypdf
+  pypdfium2: pypdfium2-team/pypdfium2
   pyproj: pyproj4/pyproj
   pyqt5: null
   pyqt6: null
@@ -364,8 +416,10 @@ repos:
   pytest: pytest-dev/pytest
   pytest-asyncio: pytest-dev/pytest-asyncio
   pytest-cov: pytest-dev/pytest-cov
+  pytest-django: pytest-dev/pytest-django
   pytest-mock: pytest-dev/pytest-mock
   pytest-runner: pytest-dev/pytest-runner
+  pytest-timeout: pytest-dev/pytest-timeout
   pytest-xdist: pytest-dev/pytest-xdist
   python-dateutil: dateutil/dateutil
   python-docx: python-openxml/python-docx
@@ -382,7 +436,10 @@ repos:
   pytz: stub42/pytz
   pyyaml: yaml/pyyaml
   pyzmq: zeromq/pyzmq
+  qdrant-client: qdrant/qdrant-client
+  qrcode: lincolnloop/python-qrcode
   quantlib: lballabio/QuantLib
+  questionary: tmbo/questionary
   rapidfuzz: rapidfuzz/RapidFuzz
   rasterio: rasterio/rasterio
   ray: ray-project/ray
@@ -394,11 +451,15 @@ repos:
   regex: mrabarnett/mrab-regex
   reportlab: null
   requests: psf/requests
+  requests-cache: requests-cache/requests-cache
   requests-oauthlib: requests/requests-oauthlib
   requests-toolbelt: requests/toolbelt
   responses: getsentry/responses
+  respx: lundberg/respx
   rich: Textualize/rich
+  rich-click: ewels/rich-click
   rpds-py: crate-py/rpds
+  rq: rq/rq
   rsa: sybrenstuvel/python-rsa
   ruamel-yaml: null
   ruff: astral-sh/ruff
@@ -408,11 +469,14 @@ repos:
   sagemaker: aws/sagemaker-python-sdk
   sanic: sanic-org/sanic
   scalene: plasma-umass/scalene
+  scikit-image: scikit-image/scikit-image
   scikit-learn: scikit-learn/scikit-learn
   scipy: scipy/scipy
   scrapy: scrapy/scrapy
+  scrubadub: LeapBeyond/scrubadub
   seaborn: mwaskom/seaborn
   selenium: SeleniumHQ/selenium
+  sentence-transformers: huggingface/sentence-transformers
   sentencepiece: google/sentencepiece
   sentry-sdk: getsentry/sentry-python
   setuptools: pypa/setuptools
@@ -432,24 +496,30 @@ repos:
   spacy: explosion/spaCy
   sphinx: sphinx-doc/sphinx
   sqlalchemy: sqlalchemy/sqlalchemy
+  sqlglot: tobymao/sqlglot
   sqlmodel: fastapi/sqlmodel
   sqlparse: andialbrecht/sqlparse
+  sse-starlette: sysid/sse-starlette
   starlette: Kludex/starlette
   statsforecast: Nixtla/statsforecast
   statsmodels: statsmodels/statsmodels
   streamlit: streamlit/streamlit
   structlog: hynek/structlog
   sympy: sympy/sympy
+  syrupy: syrupy-project/syrupy
   tabulate: astanin/python-tabulate
+  temporalio: temporalio/sdk-python
   tenacity: jd/tenacity
   tensorboard: tensorflow/tensorboard
   tensorflow: tensorflow/tensorflow
   termcolor: termcolor/termcolor
+  testcontainers: testcontainers/testcontainers-python
   text-unidecode: kmike/text-unidecode
   textual: Textualize/textual
   threadpoolctl: joblib/threadpoolctl
   tiktoken: openai/tiktoken
   timm: huggingface/pytorch-image-models
+  tldextract: john-kurkowski/tldextract
   tokenizers: huggingface/tokenizers
   toml: uiri/toml
   tomli: hukkin/tomli
@@ -460,9 +530,12 @@ repos:
   tornado: tornadoweb/tornado
   tox: tox-dev/tox
   tqdm: tqdm/tqdm
+  trafilatura: adbar/trafilatura
   transformers: huggingface/transformers
   trio: python-trio/trio
   trove-classifiers: pypa/trove-classifiers
+  twine: pypa/twine
+  ty: astral-sh/ty
   typeguard: agronholm/typeguard
   typer: fastapi/typer
   types-pyyaml: python/typeshed
@@ -471,6 +544,8 @@ repos:
   typing-extensions: python/typing_extensions
   typing-inspection: pydantic/typing-inspection
   tzdata: python/tzdata
+  ujson: ultrajson/ultrajson
+  unidecode: avian2/unidecode
   uritemplate: python-hyper/uritemplate
   urllib3: urllib3/urllib3
   uv: astral-sh/uv
@@ -482,12 +557,14 @@ repos:
   virtualenv: pypa/virtualenv
   wandb: wandb/wandb
   wcwidth: jquast/wcwidth
+  weasyprint: Kozea/WeasyPrint
   weaviate-client: weaviate/weaviate-python-client
   webencodings: CourtBouillon/webencodings
   websocket-client: websocket-client/websocket-client
   websockets: python-websockets/websockets
   werkzeug: pallets/werkzeug
   wheel: pypa/wheel
+  whitenoise: evansd/whitenoise
   wrapt: GrahamDumpleton/wrapt
   wsproto: python-hyper/wsproto
   xarray: pydata/xarray

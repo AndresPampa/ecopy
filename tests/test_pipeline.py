@@ -321,7 +321,7 @@ def test_new_repos_get_a_backfill_and_known_repos_an_update(tmp_path):
 
     report = ingest_stars(["a/b", "c/d"], source, store, now=STARS_NOW + timedelta(days=1))
 
-    assert source.calls == [("c/d", "full"), ("a/b", "recent")]
+    assert source.calls == [("a/b", "recent"), ("c/d", "full")]
     assert report.backfilled == ("c/d",) and report.updated == ("a/b",)
     assert store.star_totals(["a/b"])["a/b"] == {date(2024, 2, 1): 10, date(2024, 2, 2): 10}
 
@@ -336,7 +336,22 @@ def test_running_out_of_requests_saves_what_finished_and_resumes_later(tmp_path)
 
     source = FakeGitHub()
     ingest_stars(["a/b", "c/d", "e/f"], source, store, now=STARS_NOW + timedelta(hours=1))
-    assert source.calls[:2] == [("c/d", "full"), ("e/f", "full")]
+    assert source.calls == [("a/b", "recent"), ("c/d", "full"), ("e/f", "full")]
+
+
+def test_known_repos_are_updated_before_any_backfill_so_new_ones_cannot_starve_them(tmp_path):
+    """2026-12-23: al sumar unos 70 repos, sus historias completas (decenas de consultas cada una)
+    iban primero y dejaban sin la actualización semanal a los repos del final de la lista."""
+    store = Store(tmp_path)
+    ingest_stars(["a/b", "c/d"], FakeGitHub(), store, now=STARS_NOW)
+
+    source = FakeGitHub(limit=3)
+    later = STARS_NOW + timedelta(days=7)
+    report = ingest_stars(["n/1", "a/b", "n/2", "c/d"], source, store, now=later)
+
+    assert source.calls == [("a/b", "recent"), ("c/d", "recent"), ("n/1", "full")]
+    assert report.updated == ("a/b", "c/d") and report.backfilled == ("n/1",)
+    assert (report.stopped, report.pending) == ("budget", 1)
 
 
 def test_a_run_stops_trying_as_soon_as_it_runs_out_of_requests(tmp_path):

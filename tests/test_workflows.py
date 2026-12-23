@@ -88,13 +88,19 @@ def test_downloads_update_daily_and_stars_weekly():
 
     stars = next(s for s in steps(update) if "ecopy stars" in s.get("run", ""))
 
-    assert len(crons) == 2
-    daily, weekly = crons
+    assert len(crons) == 3
+    daily, monday, thursday = crons
     assert daily.split()[2:] == ["*", "*", "*"]
-    assert weekly.split()[2:4] == ["*", "*"] and weekly.split()[4] != "*"
-    assert weekly in stars["if"]
+    assert monday.split()[2:] == ["*", "*", "1"] and thursday.split()[2:] == ["*", "*", "4"]
+    assert monday in stars["if"] and thursday in stars["if"]
     assert "--budget" in stars["run"]
+    assert '--part "$STARS_PART"' in stars["run"]
+    part = stars["env"]["STARS_PART"]
+    assert f"github.event.schedule == '{thursday}' && '2'" in part
+    assert "inputs.stars_part" in part
     assert "workflow_dispatch" in triggers(workflow)
+    choice = triggers(workflow)["workflow_dispatch"]["inputs"]["stars_part"]
+    assert choice["options"] == ["1", "2"]
 
 
 def test_a_failed_ingest_still_publishes_the_notice_but_fails_the_run():
@@ -305,7 +311,11 @@ def test_a_failed_discover_turns_the_report_red():
 def test_the_crons_and_permissions_do_not_change_for_discover():
     workflow = load("update.yml")
 
-    assert [e["cron"] for e in triggers(workflow)["schedule"]] == ["23 5 * * *", "53 6 * * 1"]
+    assert [e["cron"] for e in triggers(workflow)["schedule"]] == [
+        "23 5 * * *",
+        "53 6 * * 1",
+        "53 6 * * 4",
+    ]
     assert workflow["jobs"]["update"]["permissions"] == {"contents": "write"}
 
 

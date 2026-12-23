@@ -13,7 +13,9 @@ starts:
   dagster: 2018-06-12
   docker: 2016-12-12
   feast: 2019-04-09
+  hatch: 2021-12-29
   hatchling: 2022-01-09
+  instructor: 2023-07-28
   libcst: 2019-08-07
   lightgbm: 2017-06-20
   loguru: 2018-12-07
@@ -23,6 +25,7 @@ starts:
   mlflow: 2018-06-04
   modin: 2018-06-24
   openai: 2020-02-18
+  oracledb: 2022-05-25
   panda3d: 2017-04-01
   panel: 2018-08-24
   prefect: 2019-03-24
@@ -33,8 +36,10 @@ starts:
   quantlib: 2019-08-30
   ray: 2017-06-03
   reflex: 2023-06-19
+  temporalio: 2022-03-18
   tensorboard: 2017-02-25
   tiktoken: 2022-12-15
   trove-classifiers: 2020-04-03
+  ty: 2025-04-30
   uv: 2024-02-15
   vectorbt: 2020-12-06

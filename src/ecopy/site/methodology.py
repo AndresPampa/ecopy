@@ -79,7 +79,7 @@ TEXTS = {
             (
                 "The catalog",
                 (
-                    "About 500 packages: the union of the top 100 of every year since 2017 plus a "
+                    "About 580 packages: the union of the top 100 of every year since 2017 plus a "
                     "curated list per category. Libraries that were at the top in past years stay "
                     "in the catalog after they fall, so rankings do not show only today's "
                     "survivors.",
@@ -243,7 +243,7 @@ TEXTS = {
             (
                 "El catálogo",
                 (
-                    "Unos 500 paquetes: la unión del top 100 de cada año desde 2017 más una lista "
+                    "Unos 580 paquetes: la unión del top 100 de cada año desde 2017 más una lista "
                     "curada por categoría. Las librerías que estuvieron arriba en años pasados "
                     "siguen en el catálogo aunque caigan, para que los rankings no muestren solo "
                     "a las sobrevivientes de hoy.",

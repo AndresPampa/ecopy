@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -199,6 +200,16 @@ def validate_store(projects: Sequence[str], store: Store, *, now: datetime) -> l
     return check(candidates, History(totals, store.last_days()), projects=projects, as_of=as_of)
 
 
+def star_part(repo: str) -> int:
+    """Mitad (1 o 2) de las corridas de estrellas a la que va un repo.
+
+    Estable: depende solo del nombre, no del resto del catálogo, para que sumar o quitar
+    librerías no cambie de día a los repos que ya estaban.
+    """
+    digest = hashlib.sha256(repo.lower().encode()).digest()
+    return 1 + digest[0] % 2
+
+
 def ingest_stars(
     repos: Sequence[str], source: GitHub, store: Store, *, now: datetime
 ) -> StarsReport:
@@ -210,8 +221,10 @@ def ingest_stars(
     captured = now.astimezone(UTC)
     report_id = f"{captured:%Y%m%dT%H%M%SZ}"
     done = store.backfilled_repos()
-    plan = [(r, "backfill") for r in repos if r not in done]
-    plan += [(r, "observed") for r in repos if r in done]
+    # Primero la actualización de los que ya tienen historia: es barata (unas 2 consultas) y no
+    # puede quedar sin presupuesto por las historias completas de los repos nuevos.
+    plan = [(r, "observed") for r in repos if r in done]
+    plan += [(r, "backfill") for r in repos if r not in done]
     weeks: dict[str, list[StarWeek]] = {"backfill": [], "observed": []}
     totals: dict[str, list[StarTotal]] = {"backfill": [], "observed": []}
     finished: dict[str, list[str]] = {"backfill": [], "observed": []}

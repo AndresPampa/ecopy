@@ -25,6 +25,7 @@ from ecopy.models import (
     Run,
     SourceOutcome,
 )
+from ecopy.pipeline import star_part
 from ecopy.store import Store
 from ecopy.validate import MIN_CYCLES, MIN_PEPS
 
@@ -708,6 +709,36 @@ def test_a_shared_repo_lists_only_the_other_packages(tmp_path, monkeypatch):
     shared = html[html.index("also publishes") :]
     assert 'href="/en/library/flask/"' in shared[:200]
     assert 'href="/en/library/fastapi/"' not in shared[:200]
+
+
+def test_each_half_of_the_stars_takes_its_own_repos_and_both_take_all(tmp_path, monkeypatch):
+    """2026-12-23: dos corridas por semana (lunes y jueves), cada una con la mitad de los repos,
+    para que cada una quede bajo las 1.000 consultas por hora del GITHUB_TOKEN."""
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    names = [f"p{i}" for i in range(40)]
+    catalog = write_catalog(tmp_path / "c", *names, repos={n: f"o/{n}" for n in names})
+    taken = {}
+    for part in ("1", "2"):
+        client, calls = github()
+        assert stars(catalog, tmp_path / part, client, "--part", part) == 0
+        taken[part] = {c.url.path.split("/")[3] for c in calls}
+
+    assert taken["1"] and taken["2"]
+    assert taken["1"].isdisjoint(taken["2"])
+    assert taken["1"] | taken["2"] == set(names)
+    assert taken["1"] == {n for n in names if star_part(f"o/{n}") == 1}
+
+
+def test_the_half_of_a_repo_does_not_depend_on_the_rest_of_the_catalog():
+    assert star_part("astral-sh/uv") == star_part("astral-sh/uv")
+    assert star_part("Astral-Sh/UV") == star_part("astral-sh/uv")
+    assert {star_part(f"o/r{i}") for i in range(20)} == {1, 2}
+
+
+def test_the_half_of_known_repos_is_pinned_so_a_refactor_cannot_skip_or_repeat_a_week():
+    """Cambiar la fórmula movería repos de lunes a jueves: una semana sin dato o con dos."""
+    pinned = {"astral-sh/uv": 1, "numpy/numpy": 1, "pallets/flask": 2, "django/django": 2}
+    assert {repo: star_part(repo) for repo in pinned} == pinned
 
 
 def test_stars_stops_and_saves_when_its_time_runs_out(tmp_path, capsys, monkeypatch):
