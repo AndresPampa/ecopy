@@ -35,6 +35,11 @@ Fuentes del sistema. Monoespaciada solo para nombres de paquete, que son código
 - En Libraries, arriba de la tabla: un bloque por dominio con su color, su cuota y todas sus categorías
   (cantidad de librerías y cuota del último año). Debajo, plegado, el ranking de las 40 categorías con una
   barra medida contra la mayor; la barra tiene un piso para que ninguna cuota desaparezca.
+- Libraries empieza con un buscador (combobox ARIA, "Accessible Rich Internet Applications"): sugiere hasta 8
+  librerías mientras se escribe (nombre exacto, después las que empiezan así, después las que lo contienen;
+  `-`, `_`, `.` y espacios cuentan igual) y abre la ficha solo al elegir con Enter, clic o "Ir". Cada sugerencia
+  lleva el nombre en monoespaciada y la categoría con su color; en móvil la categoría va debajo. Sin JavaScript
+  el bloque queda oculto y sigue el filtro de la tabla.
 - Toda lista ordenada por cuota muestra la cuota: si muestra otra cifra, el orden parece desordenado.
 - Descubrir muestra el movimiento contra la búsqueda semanal anterior, como un ranking musical: flecha SVG
   verde si subió (con los puestos), roja si bajó, amarilla si mantuvo el puesto y "nuevo" si no estaba. Cada

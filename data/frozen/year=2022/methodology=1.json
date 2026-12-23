@@ -17,240 +17,240 @@
   "growth": 0.5745520143219011,
   "discontinuities": []
  },
- "catalog_share": 0.7023062873930183,
+ "catalog_share": 0.7106071443673085,
  "domains": [
   {
    "slug": "infrastructure",
-   "downloads": 80720710996,
-   "share": 0.5760520926439404,
+   "downloads": 80926270993,
+   "share": 0.5707728357674999,
    "categories": [
     {
      "slug": "foundations",
      "downloads": 46756300747,
-     "share": 0.3336698172905521
+     "share": 0.3297721004551374
     },
     {
      "slug": "cloud-devops",
      "downloads": 19199855199,
-     "share": 0.13701708804810522
+     "share": 0.13541654228954306
     },
     {
      "slug": "security",
-     "downloads": 7611734213,
-     "share": 0.054320079294958225
+     "downloads": 7644343137,
+     "share": 0.053915537641203375
     },
     {
      "slug": "databases",
-     "downloads": 3348741336,
-     "share": 0.023897825360106848
+     "downloads": 3371253455,
+     "share": 0.023777444221639396
     },
     {
      "slug": "observability",
-     "downloads": 1695940805,
-     "share": 0.012102844953495395
+     "downloads": 1749498155,
+     "share": 0.012339207167790217
     },
     {
      "slug": "distributed",
-     "downloads": 1611583423,
-     "share": 0.01150084026558485
+     "downloads": 1619282770,
+     "share": 0.011420798304450454
     },
     {
      "slug": "messaging",
-     "downloads": 496555273,
-     "share": 0.0035435974311376853
+     "downloads": 585737530,
+     "share": 0.004131205687736057
     }
    ]
   },
   {
    "slug": "development",
-   "downloads": 43481703150,
-   "share": 0.3103011083799958,
+   "downloads": 44153108068,
+   "share": 0.3114117874293395,
    "categories": [
     {
      "slug": "dev-tools",
-     "downloads": 10590218149,
-     "share": 0.07557561437472458
+     "downloads": 10711251175,
+     "share": 0.07554643421419406
     },
     {
      "slug": "http-clients",
-     "downloads": 9636448845,
-     "share": 0.06876917279746965
+     "downloads": 9644029462,
+     "share": 0.068019321497307
     },
     {
      "slug": "web",
-     "downloads": 7823502472,
-     "share": 0.05583133393143633
+     "downloads": 7982712713,
+     "share": 0.05630205761872306
     },
     {
      "slug": "serialization",
-     "downloads": 5983508826,
-     "share": 0.0427004759750145
+     "downloads": 6140376735,
+     "share": 0.04330806546146045
     },
     {
      "slug": "cli",
-     "downloads": 5076033381,
-     "share": 0.03622440406403808
+     "downloads": 5140323748,
+     "share": 0.03625469364160826
     },
     {
      "slug": "testing",
-     "downloads": 2525841143,
-     "share": 0.018025312935900845
+     "downloads": 2688263901,
+     "share": 0.01896032019315327
     },
     {
      "slug": "documentation",
      "downloads": 1799030092,
-     "share": 0.012838527268142802
+     "share": 0.012688555825471386
     },
     {
      "slug": "dashboards",
      "downloads": 33022579,
-     "share": 0.00023566102804015792
+     "share": 0.00023290818703133683
     },
     {
      "slug": "desktop",
      "downloads": 14097663,
-     "share": 0.00010060600522883742
+     "share": 0.00009943079039068259
     }
    ]
   },
   {
    "slug": "data-ai",
-   "downloads": 10417232341,
-   "share": 0.07434112528925257,
+   "downloads": 10565049089,
+   "share": 0.0745152711790338,
    "categories": [
     {
      "slug": "data-science",
      "downloads": 4231095686,
-     "share": 0.030194624081269886
+     "share": 0.029841909845453634
     },
     {
      "slug": "machine-learning",
-     "downloads": 1869520552,
-     "share": 0.01334157260178024
+     "downloads": 1935553223,
+     "share": 0.013651453209381097
     },
     {
      "slug": "visualization",
      "downloads": 1393660280,
-     "share": 0.009945662158111102
+     "share": 0.00982948331056715
     },
     {
      "slug": "data-engineering",
-     "downloads": 740983118,
-     "share": 0.0052879226467527456
+     "downloads": 772199410,
+     "share": 0.005446320973591067
     },
     {
      "slug": "big-data",
      "downloads": 644091856,
-     "share": 0.004596471672828865
+     "share": 0.004542778638294994
     },
     {
      "slug": "statistics",
      "downloads": 617696428,
-     "share": 0.004408104383343693
+     "share": 0.004356611734692577
     },
     {
      "slug": "nlp",
-     "downloads": 364430945,
-     "share": 0.0026007105970840814
+     "downloads": 414879179,
+     "share": 0.002926142062312561
     },
     {
      "slug": "mlops",
      "downloads": 303196984,
-     "share": 0.002163722977182228
+     "share": 0.002138447752878697
     },
     {
      "slug": "llm",
-     "downloads": 235483194,
-     "share": 0.0016804929616254366
+     "downloads": 235602745,
+     "share": 0.0016617057134621846
     },
     {
      "slug": "time-series",
      "downloads": 17073298,
-     "share": 0.000121841209274296
+     "share": 0.00012041793839983694
     }
    ]
   },
   {
    "slug": "utilities",
-   "downloads": 4087374327,
-   "share": 0.029168976653391264,
+   "downloads": 4615278624,
+   "share": 0.03255155137823496,
    "categories": [
     {
      "slug": "scraping",
-     "downloads": 1374943648,
-     "share": 0.009812093525007996
+     "downloads": 1452370198,
+     "share": 0.010243564250827402
     },
     {
      "slug": "other",
-     "downloads": 969092621,
-     "share": 0.006915794291263294
+     "downloads": 1108648326,
+     "share": 0.007819294539774936
     },
     {
      "slug": "files-documents",
-     "downloads": 844827996,
-     "share": 0.006028997131158848
+     "downloads": 881499309,
+     "share": 0.006217212953857001
+    },
+    {
+     "slug": "i18n",
+     "downloads": 658638147,
+     "share": 0.004645373601118469
     },
     {
      "slug": "configuration",
      "downloads": 411425307,
-     "share": 0.0029360793052946466
-    },
-    {
-     "slug": "i18n",
-     "downloads": 384387418,
-     "share": 0.002743127182512968
+     "share": 0.0029017819096497934
     },
     {
      "slug": "synthetic-data",
      "downloads": 102697337,
-     "share": 0.0007328852181535108
+     "share": 0.0007243241230073589
     }
    ]
   },
   {
    "slug": "multimedia-specialized",
-   "downloads": 1420429510,
-   "share": 0.010136697033420006,
+   "downloads": 1523969536,
+   "share": 0.010748554245891806,
    "categories": [
     {
      "slug": "imaging",
-     "downloads": 759981070,
-     "share": 0.0054234988807887845
+     "downloads": 844631084,
+     "share": 0.0059571814328842326
     },
     {
      "slug": "geospatial",
-     "downloads": 252872361,
-     "share": 0.0018045883259512206
+     "downloads": 271762373,
+     "share": 0.0019167395011384157
     },
     {
      "slug": "audio-video",
      "downloads": 140246584,
-     "share": 0.0010008501808583868
+     "share": 0.0009891588908539847
     },
     {
      "slug": "scientific",
      "downloads": 123361871,
-     "share": 0.0008803547821270211
+     "share": 0.0008700710421013345
     },
     {
      "slug": "optimization",
      "downloads": 86864692,
-     "share": 0.0006198977559297135
+     "share": 0.0006126565078625587
     },
     {
      "slug": "robotics-iot",
      "downloads": 41275694,
-     "share": 0.00029455823184224884
+     "share": 0.00029111739146722086
     },
     {
      "slug": "games",
      "downloads": 9868933,
-     "share": 0.00007042826353566872
+     "share": 0.00006960556572409841
     },
     {
      "slug": "quant-finance",
      "downloads": 5958305,
-     "share": 0.00004252061238696145
+     "share": 0.00004202391385996077
     }
    ]
   }
@@ -259,80 +259,80 @@
   {
    "project": "boto3",
    "category": "cloud-devops",
-   "share": 0.031060580492518575,
-   "share_change": 0.9751021058130117,
+   "share": 0.03069775070921209,
+   "share_change": 0.9645967307509569,
    "rank": 1,
    "rank_change": 1
   },
   {
    "project": "google-api-core",
    "category": "http-clients",
-   "share": 0.011591470880575957,
-   "share_change": 0.5138723907336082,
+   "share": 0.011456066750932734,
+   "share_change": 0.5081376929451881,
    "rank": 7,
    "rank_change": 15
   },
   {
    "project": "aiobotocore",
    "category": "cloud-devops",
-   "share": 0.00448959363454749,
-   "share_change": 0.2905756691125806,
+   "share": 0.00443714908071987,
+   "share_change": 0.28724713885700726,
    "rank": 33,
-   "rank_change": 90
+   "rank_change": 91
   },
   {
    "project": "cryptography",
    "category": "security",
-   "share": 0.010384676097619453,
-   "share_change": 0.2722769832223884,
+   "share": 0.010263368970757646,
+   "share_change": 0.2694146733203494,
    "rank": 11,
    "rank_change": 8
   },
   {
    "project": "google-cloud-bigquery",
    "category": "cloud-devops",
-   "share": 0.00423450609161888,
-   "share_change": 0.21093835397143246,
+   "share": 0.004185041306889499,
+   "share_change": 0.2085625793278628,
    "rank": 35,
    "rank_change": 59
   },
   {
    "project": "grpcio-status",
    "category": "http-clients",
-   "share": 0.002038926529665585,
-   "share_change": 0.19201079619908798,
+   "share": 0.002015109097434575,
+   "share_change": 0.18977278461473301,
    "rank": 88,
-   "rank_change": 195
+   "rank_change": 222
   },
   {
    "project": "s3fs",
    "category": "cloud-devops",
-   "share": 0.003822811874200301,
-   "share_change": 0.1831607863022144,
+   "share": 0.003778156237314453,
+   "share_change": 0.18110392877130604,
    "rank": 41,
    "rank_change": 60
   },
   {
    "project": "click",
    "category": "cli",
-   "share": 0.011301136011098696,
-   "share_change": 0.18103847663117884,
+   "share": 0.011169123387219638,
+   "share_change": 0.1793179218131451,
    "rank": 8,
    "rank_change": 7
   },
   {
    "project": "werkzeug",
    "category": "web",
-   "share": 0.007287998294685935,
-   "share_change": 0.16705326101926948,
+   "share": 0.007202864572132493,
+   "share_change": 0.1653351865379433,
    "rank": 21,
    "rank_change": 4
   },
   {
    "project": "pyjwt",
    "category": "security",
-   "share": 0.007888549277419306,
-   "share_change": 0.16617106491739492,
+   "share": 0.0077964003033968166,
+   "share_change": 0.16448860741709115,
    "rank": 19,
    "rank_change": 4
   }
@@ -341,80 +341,80 @@
   {
    "project": "pip",
    "category": "dev-tools",
-   "share": 0.009657181001089175,
-   "share_change": -0.28794955263651345,
+   "share": 0.009544372005429205,
+   "share_change": -0.28406517040368096,
    "rank": 14,
    "rank_change": -7
   },
   {
    "project": "botocore",
    "category": "cloud-devops",
-   "share": 0.019956689010854282,
-   "share_change": -0.26756680088580836,
+   "share": 0.01972356776731966,
+   "share_change": -0.2635011691630076,
    "rank": 2,
    "rank_change": -1
   },
   {
    "project": "s3transfer",
    "category": "cloud-devops",
-   "share": 0.015826343081760674,
-   "share_change": -0.19651159124212392,
+   "share": 0.015641469890730893,
+   "share_change": -0.193477058946271,
    "rank": 5,
    "rank_change": -1
   },
   {
    "project": "docutils",
    "category": "documentation",
-   "share": 0.005855880315403547,
-   "share_change": -0.1955972628086072,
+   "share": 0.00578747567671953,
+   "share_change": -0.19298793741271725,
    "rank": 26,
    "rank_change": -8
   },
   {
    "project": "rsa",
    "category": "security",
-   "share": 0.00921505339613561,
-   "share_change": -0.18395085177879758,
+   "share": 0.009107409051636544,
+   "share_change": -0.18134287877923944,
    "rank": 16,
    "rank_change": -6
   },
   {
    "project": "joblib",
    "category": "machine-learning",
-   "share": 0.002036574684975355,
-   "share_change": -0.16664307982886978,
+   "share": 0.002012784725485864,
+   "share_change": -0.1645426492301744,
    "rank": 89,
    "rank_change": -42
   },
   {
    "project": "pyyaml",
    "category": "serialization",
-   "share": 0.01293099779386806,
-   "share_change": -0.164515103128781,
+   "share": 0.012779946169813065,
+   "share_change": -0.16198788872443926,
    "rank": 6,
    "rank_change": 0
   },
   {
    "project": "prometheus-client",
    "category": "observability",
-   "share": 0.0016628072191512118,
-   "share_change": -0.1443759087586965,
+   "share": 0.001643383371514159,
+   "share_change": -0.14256036347090353,
    "rank": 108,
    "rank_change": -52
   },
   {
    "project": "awscli",
    "category": "cloud-devops",
-   "share": 0.011120779428990304,
-   "share_change": -0.13660515479446914,
+   "share": 0.010990873615047398,
+   "share_change": -0.1344907512172741,
    "rank": 9,
    "rank_change": -1
   },
   {
    "project": "defusedxml",
    "category": "security",
-   "share": 0.001584938828805347,
-   "share_change": -0.13479901515334605,
+   "share": 0.0015664245897701818,
+   "share_change": -0.13310255342821237,
    "rank": 112,
    "rank_change": -53
   }
@@ -541,5 +541,7 @@
    "version": "3.11",
    "kind": "release"
   }
- ]
+ ],
+ "share_breaks": [],
+ "mover_breaks": []
 }

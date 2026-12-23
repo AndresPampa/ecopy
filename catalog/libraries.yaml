@@ -5,6 +5,7 @@
 # PyPI). El repo de GitHub va en `repos.yaml`. La categoría `other` agrupa lo que no entra con
 # claridad en otra.
 - {project: absl-py, category: other}
+- {project: accelerate, category: machine-learning}
 - {project: acme, category: cloud-devops}
 - project: aiobotocore
   category: cloud-devops
@@ -22,6 +23,7 @@
 - project: aiosignal
   category: foundations
   tags: [async]
+- {project: aiosqlite, category: databases}
 - {project: alembic, category: databases}
 - project: altair
   category: visualization
@@ -34,6 +36,7 @@
   category: foundations
   tags: [typed]
 - {project: ansible, category: cloud-devops}
+- {project: anthropic, category: llm}
 - project: anyio
   category: distributed
   tags: [async, typed]
@@ -91,6 +94,7 @@
 - {project: backports-abc, category: foundations}
 - {project: backports-ssl-match-hostname, category: foundations}
 - {project: backtrader, category: quant-finance}
+- {project: bandit, category: security}
 - {project: bcrypt, category: security}
 - {project: beautifulsoup4, category: scraping}
 - {project: biopython, category: scientific}
@@ -131,6 +135,7 @@
 - project: click
   category: cli
   tags: [typed]
+- {project: clickhouse-connect, category: databases}
 - project: cloudflare
   category: cloud-devops
   tags: [typed]
@@ -143,6 +148,7 @@
 - {project: coverage, category: testing}
 - {project: cryptography, category: security}
 - {project: cupy, category: scientific}
+- {project: curl-cffi, category: http-clients}
 - {project: cvxpy, category: optimization}
 - {project: cycler, category: visualization}
 - project: cython
@@ -157,13 +163,18 @@
 - {project: databricks-sdk, category: big-data}
 - {project: databricks-sql-connector, category: big-data}
 - {project: datadog, category: observability}
+- {project: datasets, category: machine-learning}
+- {project: dateparser, category: i18n}
 - {project: dbt-core, category: data-engineering}
+- {project: ddtrace, category: observability}
 - {project: debugpy, category: dev-tools}
 - {project: decorator, category: foundations}
+- {project: deepdiff, category: other}
 - {project: defusedxml, category: security}
 - project: delta-spark
   category: data-engineering
   tags: [typed]
+- {project: deltalake, category: data-engineering}
 - project: deprecated
   category: foundations
   tags: [typed]
@@ -175,6 +186,7 @@
 - project: discord-py
   category: http-clients
   tags: [typed]
+- {project: diskcache, category: other}
 - project: distlib
   category: dev-tools
   tags: [packaging]
@@ -191,11 +203,13 @@
   category: web
   versioning: calver
   tags: [django]
+- {project: djangorestframework, category: web}
 - {project: docker, category: cloud-devops, renamed_from: docker-py}
 - {project: docker-py, category: cloud-devops}
 - {project: docopt, category: cli}
 - {project: docutils, category: documentation}
 - {project: dramatiq, category: distributed}
+- {project: duckdb, category: data-engineering}
 - {project: dvc, category: mlops}
 - project: dynaconf
   category: configuration
@@ -222,11 +236,14 @@
   category: web
   tags: [async, typed]
 - {project: fastavro, category: serialization}
+- {project: faster-whisper, category: audio-video}
 - project: fastjsonschema
   category: serialization
   tags: [typed]
+- {project: fastmcp, category: llm}
 - {project: feast, category: mlops}
 - {project: filelock, category: foundations}
+- {project: fire, category: cli}
 - project: flake8
   category: dev-tools
   tags: [linter]
@@ -234,11 +251,14 @@
   category: web
   tags: [typed]
 - {project: flask-cors, category: web}
+- {project: flask-login, category: web}
+- {project: flask-sqlalchemy, category: web}
 - {project: flet, category: desktop}
 - {project: folium, category: geospatial}
 - {project: freezegun, category: testing}
 - {project: frozenlist, category: foundations}
 - {project: fsspec, category: foundations}
+- {project: ftfy, category: nlp}
 - {project: funcsigs, category: foundations}
 - {project: functools32, category: foundations}
 - {project: future, category: foundations}
@@ -292,10 +312,13 @@
 - {project: guidance, category: llm}
 - {project: gunicorn, category: web}
 - {project: h11, category: foundations}
+- {project: h3, category: geospatial}
 - {project: h5py, category: other}
+- {project: hatch, category: dev-tools}
 - project: hatchling
   category: dev-tools
   tags: [packaging]
+- {project: holidays, category: i18n}
 - {project: html5lib, category: scraping}
 - project: httpcore
   category: foundations
@@ -305,13 +328,16 @@
   category: http-clients
   tags: [async]
 - {project: huggingface-hub, category: llm}
+- {project: humanize, category: other}
 - {project: hvac, category: cloud-devops}
 - {project: hydra-core, category: configuration}
+- {project: hypothesis, category: testing}
 - {project: idna, category: foundations}
 - {project: imageio, category: imaging}
 - {project: importlib-metadata, category: foundations}
 - {project: importlib-resources, category: foundations}
 - {project: iniconfig, category: testing}
+- {project: instructor, category: llm}
 - {project: invoke, category: cloud-devops}
 - {project: ipaddress, category: foundations}
 - project: ipykernel
@@ -342,6 +368,7 @@
 - project: jupyterlab
   category: data-science
   tags: [jupyter]
+- {project: kafka-python, category: messaging}
 - project: keras
   category: machine-learning
   tags: [deep-learning]
@@ -355,6 +382,8 @@
 - {project: langchain-core, category: llm}
 - {project: langchain-openai, category: llm}
 - {project: langchain-text-splitters, category: llm}
+- {project: langdetect, category: nlp}
+- {project: langfuse, category: llm}
 - {project: langgraph, category: llm}
 - project: langsmith
   category: llm
@@ -371,17 +400,21 @@
 - {project: litellm, category: llm}
 - {project: llama-index, category: llm}
 - {project: locust, category: testing}
+- {project: logfire, category: observability}
 - {project: loguru, category: observability}
 - {project: luigi, category: data-engineering}
 - {project: lxml, category: serialization}
 - {project: mako, category: web}
 - {project: markdown, category: documentation}
 - {project: markdown-it-py, category: foundations}
+- {project: markitdown, category: files-documents}
 - project: markupsafe
   category: web
   tags: [typed]
 - {project: marshmallow, category: serialization}
+- {project: mashumaro, category: serialization}
 - {project: matplotlib, category: visualization}
+- {project: maturin, category: dev-tools}
 - project: mccabe
   category: dev-tools
   tags: [linter]
@@ -399,6 +432,7 @@
   category: data-science
   tags: [dataframe]
 - {project: more-itertools, category: foundations}
+- {project: moto, category: testing}
 - {project: moviepy, category: audio-video}
 - {project: mpmath, category: optimization}
 - project: msal
@@ -429,10 +463,12 @@
 - project: nbformat
   category: data-science
   tags: [jupyter]
+- {project: neo4j, category: databases}
 - project: nest-asyncio
   category: distributed
   tags: [async]
 - {project: networkx, category: other}
+- {project: nh3, category: security}
 - {project: nltk, category: nlp}
 - {project: nose, category: testing}
 - project: notebook
@@ -453,6 +489,7 @@
 - project: onnx
   category: machine-learning
   tags: [deep-learning]
+- {project: onnxruntime, category: machine-learning}
 - project: openai
   category: llm
   tags: [typed]
@@ -471,6 +508,7 @@
   tags: [typed]
 - {project: opentelemetry-semantic-conventions, category: observability}
 - {project: optuna, category: mlops}
+- {project: oracledb, category: databases}
 - project: orjson
   category: serialization
   tags: [typed]
@@ -484,6 +522,7 @@
   category: data-science
   tags: [dataframe]
 - {project: pandas-stubs, category: data-science}
+- {project: pandera, category: data-engineering}
 - {project: panel, category: dashboards}
 - {project: paramiko, category: cloud-devops}
 - project: parso
@@ -492,6 +531,7 @@
 - {project: passlib, category: security}
 - {project: pathspec, category: foundations}
 - {project: pbr, category: foundations}
+- {project: pdfminer-six, category: files-documents}
 - {project: pdfplumber, category: files-documents}
 - project: pdoc
   category: documentation
@@ -499,12 +539,15 @@
 - project: peewee
   category: databases
   tags: [orm]
+- {project: peft, category: machine-learning}
 - {project: pendulum, category: other}
 - project: pep8
   category: dev-tools
   tags: [linter]
 - {project: petl, category: data-engineering}
 - {project: pexpect, category: foundations}
+- {project: pgvector, category: databases}
+- {project: phonenumbers, category: i18n}
 - {project: pika, category: messaging}
 - project: pillow
   category: imaging
@@ -514,10 +557,13 @@
   category: dev-tools
   versioning: calver
   tags: [packaging]
+- {project: pip-audit, category: security}
+- {project: pip-tools, category: dev-tools}
 - project: pipenv
   category: dev-tools
   tags: [packaging]
 - {project: platformdirs, category: foundations}
+- {project: playwright, category: scraping}
 - {project: plotly, category: visualization}
 - {project: pluggy, category: testing}
 - project: poetry
@@ -531,6 +577,8 @@
   tags: [dataframe, typed]
 - {project: pre-commit, category: dev-tools}
 - {project: prefect, category: data-engineering}
+- {project: presidio-analyzer, category: security}
+- {project: presidio-anonymizer, category: security}
 - project: prettytable
   category: cli
   tags: [typed]
@@ -554,6 +602,7 @@
   category: cloud-devops
   tags: [typed]
 - {project: py, category: foundations}
+- {project: py-spy, category: observability}
 - {project: py4j, category: big-data}
 - project: pyarrow
   category: data-science
@@ -573,6 +622,7 @@
   category: security
   tags: [typed]
 - {project: pydantic, category: serialization}
+- {project: pydantic-ai, category: llm}
 - project: pydantic-core
   category: serialization
   tags: [typed]
@@ -584,6 +634,7 @@
 - {project: pygame, category: games}
 - {project: pygithub, category: http-clients}
 - {project: pygments, category: documentation}
+- {project: pyiceberg, category: data-engineering}
 - {project: pyinstaller, category: dev-tools}
 - {project: pyjwt, category: security}
 - project: pylint
@@ -611,6 +662,7 @@
 - project: pypdf2
   category: files-documents
   tags: [typed]
+- {project: pypdfium2, category: files-documents}
 - project: pyproj
   category: geospatial
   tags: [typed]
@@ -634,12 +686,14 @@
 - project: pytest-cov
   category: testing
   tags: [pytest]
+- {project: pytest-django, category: testing}
 - project: pytest-mock
   category: testing
   tags: [pytest]
 - project: pytest-runner
   category: dev-tools
   tags: [pytest]
+- {project: pytest-timeout, category: testing}
 - project: pytest-xdist
   category: testing
   tags: [pytest]
@@ -662,7 +716,10 @@
 - {project: pytz, category: foundations}
 - {project: pyyaml, category: serialization}
 - {project: pyzmq, category: messaging}
+- {project: qdrant-client, category: llm}
+- {project: qrcode, category: imaging}
 - {project: quantlib, category: quant-finance}
+- {project: questionary, category: cli}
 - {project: rapidfuzz, category: nlp}
 - {project: rasterio, category: geospatial}
 - {project: ray, category: big-data}
@@ -676,13 +733,17 @@
 - {project: regex, category: foundations}
 - {project: reportlab, category: files-documents}
 - {project: requests, category: http-clients}
+- {project: requests-cache, category: http-clients}
 - {project: requests-oauthlib, category: http-clients}
 - {project: requests-toolbelt, category: http-clients}
 - {project: responses, category: testing}
+- {project: respx, category: testing}
 - project: rich
   category: cli
   tags: [typed]
+- {project: rich-click, category: cli}
 - {project: rpds-py, category: foundations}
+- {project: rq, category: distributed}
 - {project: rsa, category: security}
 - project: ruamel-yaml
   category: serialization
@@ -707,11 +768,14 @@
   versioning: calver
   tags: [async]
 - {project: scalene, category: observability}
+- {project: scikit-image, category: imaging}
 - {project: scikit-learn, category: machine-learning}
 - {project: scipy, category: statistics}
 - {project: scrapy, category: scraping}
+- {project: scrubadub, category: security}
 - {project: seaborn, category: visualization}
 - {project: selenium, category: scraping}
+- {project: sentence-transformers, category: machine-learning}
 - {project: sentencepiece, category: nlp}
 - {project: sentry-sdk, category: observability}
 - project: setuptools
@@ -743,10 +807,12 @@
 - project: sqlalchemy
   category: databases
   tags: [orm]
+- {project: sqlglot, category: data-engineering}
 - project: sqlmodel
   category: databases
   tags: [orm, async, typed]
 - {project: sqlparse, category: databases}
+- {project: sse-starlette, category: web}
 - project: starlette
   category: web
   tags: [async]
@@ -758,7 +824,9 @@
   versioning: calver
   tags: [typed]
 - {project: sympy, category: optimization}
+- {project: syrupy, category: testing}
 - {project: tabulate, category: cli}
+- {project: temporalio, category: distributed}
 - {project: tenacity, category: distributed}
 - {project: tensorboard, category: machine-learning}
 - project: tensorflow
@@ -767,6 +835,7 @@
 - project: termcolor
   category: cli
   tags: [typed]
+- {project: testcontainers, category: testing}
 - {project: text-unidecode, category: i18n}
 - project: textual
   category: cli
@@ -776,6 +845,7 @@
 - project: timm
   category: machine-learning
   tags: [deep-learning]
+- {project: tldextract, category: scraping}
 - {project: tokenizers, category: llm}
 - {project: toml, category: foundations}
 - project: tomli
@@ -794,6 +864,7 @@
   tags: [async]
 - {project: tox, category: dev-tools}
 - {project: tqdm, category: cli}
+- {project: trafilatura, category: scraping}
 - project: transformers
   category: llm
   tags: [deep-learning]
@@ -803,6 +874,8 @@
 - project: trove-classifiers
   category: foundations
   tags: [typed]
+- {project: twine, category: dev-tools}
+- {project: ty, category: dev-tools}
 - {project: typeguard, category: serialization}
 - project: typer
   category: cli
@@ -819,6 +892,8 @@
   category: foundations
   tags: [typed]
 - {project: tzdata, category: foundations}
+- {project: ujson, category: serialization}
+- {project: unidecode, category: i18n}
 - {project: uritemplate, category: foundations}
 - {project: urllib3, category: foundations}
 - project: uv
@@ -842,6 +917,7 @@
 - project: wcwidth
   category: foundations
   tags: [typed]
+- {project: weasyprint, category: files-documents}
 - {project: weaviate-client, category: llm}
 - {project: webencodings, category: foundations}
 - {project: websocket-client, category: http-clients}
@@ -854,6 +930,7 @@
 - project: wheel
   category: dev-tools
   tags: [packaging]
+- {project: whitenoise, category: web}
 - {project: wrapt, category: foundations}
 - {project: wsproto, category: web}
 - {project: xarray, category: data-science}

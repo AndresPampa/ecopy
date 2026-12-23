@@ -63,6 +63,7 @@ from ecopy.pipeline import (
     last_good_releases,
     stale_releases,
     stale_sources,
+    star_part,
     validate_store,
 )
 from ecopy.python_info import python_view
@@ -515,7 +516,10 @@ def _stars(
         source = GitHub(
             client, token=token, budget=budget, sleep=sleep, deadline=args.max_minutes * 60
         )
-        report = ingest_stars(args.repo or known, source, Store(args.data), now=now)
+        repos = args.repo or known
+        if args.part:
+            repos = [r for r in repos if star_part(r) == args.part]
+        report = ingest_stars(repos, source, Store(args.data), now=now)
     print(
         f"{len(report.backfilled)} con historia completa, {len(report.updated)} actualizados, "
         f"{report.pending} pendientes, {report.requests} consultas"
@@ -651,6 +655,12 @@ def _parser() -> argparse.ArgumentParser:
     stars.add_argument("--data", type=Path, default=Path("data"))
     stars.add_argument("--budget", type=int, default=4000, help="consultas máximas de la corrida")
     stars.add_argument("--repo", action="append", help="por defecto, todos los del catálogo")
+    stars.add_argument(
+        "--part",
+        type=int,
+        choices=(1, 2),
+        help="solo la mitad 1 o 2 de los repos (dos corridas por semana); por defecto, todos",
+    )
     stars.add_argument(
         "--max-minutes",
         type=float,

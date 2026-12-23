@@ -130,6 +130,12 @@ TEXTS = {
         "filter_label": "Filter by tag",
         "filter_count": "{shown} of {total} libraries",
         "search_label": "Search libraries",
+        "finder_label": "Find a library",
+        "finder_hint": "Suggestions appear as you type. Enter opens the first one.",
+        "finder_go": "Go",
+        "finder_one": "1 suggestion",
+        "finder_many": "{n} suggestions",
+        "finder_none": "No library matches “{q}”. The full list of {total} is below.",
         "search_jump": "Search or filter the {n} libraries",
         "catalog_description": (
             "The {n} libraries of the eco-py catalog by monthly downloads, with their category, "
@@ -467,6 +473,14 @@ TEXTS = {
         "trend_col": "Cuota de PyPI, 36 meses",
         "filter_label": "Filtrar por tag",
         "search_label": "Buscar librerías",
+        "finder_label": "Buscar una librería",
+        "finder_hint": "Las sugerencias aparecen al escribir. Enter abre la primera.",
+        "finder_go": "Ir",
+        "finder_one": "1 sugerencia",
+        "finder_many": "{n} sugerencias",
+        "finder_none": (
+            "Ninguna librería coincide con «{q}». La lista completa de {total} está más abajo."
+        ),
         "search_jump": "Buscar o filtrar las {n} librerías",
         "catalog_description": (
             "Las {n} librerías del catálogo de eco-py por descargas mensuales, con su categoría, "

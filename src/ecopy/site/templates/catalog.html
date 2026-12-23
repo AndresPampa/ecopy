@@ -3,11 +3,28 @@
 {%- block title %}{{ t.catalog_title }}{% endblock %}
 {%- block description %}{{ t.catalog_description.format(n=browse.rows|length) }}{% endblock %}
 {%- block scripts %}
+{%- if ranking %}
+<script src="{{ asset("finder.js") }}" defer></script>
+{%- endif %}
 <script src="{{ asset("filter.js") }}" defer></script>
 {%- endblock %}
 {%- block content %}
 <h1>{{ t.catalog_title }}</h1>
 <p class="lead">{{ t.catalog_lead }}</p>
+{%- if ranking %}
+<search id="finder" class="finder" hidden>
+<form id="finder-form" action="" method="get">
+<label for="finder-q" id="finder-label">{{ t.finder_label }}</label>
+<p id="finder-hint" class="note">{{ t.finder_hint }}</p>
+<div class="finder-box">
+<input type="text" id="finder-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="finder-list" aria-describedby="finder-hint" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+<button type="submit">{{ t.finder_go }}</button>
+<ul id="finder-list" role="listbox" aria-labelledby="finder-label" hidden></ul>
+</div>
+<p id="finder-status" role="status" class="note" data-one="{{ t.finder_one }}" data-many="{{ t.finder_many }}" data-none="{{ t.finder_none }}" data-total="{{ browse.rows|length }}"></p>
+</form>
+</search>
+{%- endif %}
 {%- if ranking %}
 <p class="jump"><a href="#all-libraries">{{ t.search_jump.format(n=browse.rows|length) }}</a></p>
 {%- endif %}

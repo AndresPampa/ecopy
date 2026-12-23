@@ -808,6 +808,143 @@ table.ranking .track {
   font-size: 0.875rem;
 }
 
+/* Buscador de /library/: sugerencias mientras se escribe; elegir una abre la ficha. */
+.finder {
+  max-width: 36rem;
+  margin: 20px 0 28px;
+}
+
+.finder[hidden] {
+  display: none;
+}
+
+.finder form {
+  display: grid;
+  gap: 4px;
+}
+
+.finder label {
+  font-weight: 600;
+}
+
+.finder #finder-hint {
+  margin: 0 0 6px;
+}
+
+.finder-box {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.finder-box input {
+  flex: 1;
+  min-width: 0;
+  min-block-size: 40px;
+  padding: 6px 12px;
+  font-size: 1rem;
+}
+
+.finder-box button {
+  min-block-size: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--page);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.finder-box button:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+#finder-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: min(22rem, 60vh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px -8px rgb(16 21 28 / 0.22);
+  list-style: none;
+}
+
+#finder-list[hidden] {
+  display: none;
+}
+
+#finder-list [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 36px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#finder-list [role="option"]:hover,
+#finder-list [role="option"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+#finder-list [role="option"][aria-selected="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#finder-list .package {
+  overflow-wrap: anywhere;
+}
+
+#finder-list .category {
+  flex: none;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+#finder-list .category .sw {
+  width: 10px;
+  height: 10px;
+  margin-right: 2px;
+}
+
+#finder-status {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+}
+
+@media (max-width: 600px) {
+  #finder-list [role="option"] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #finder-list {
+    box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme="dark"] #finder-list {
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+}
+
 #all-libraries {
   scroll-margin-top: 16px;
 }

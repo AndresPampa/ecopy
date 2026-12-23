@@ -29,7 +29,7 @@ combinado** que las mezcle.
 - **Vista anual:** cuota de descargas por categoría, movers, recién llegados, adopción de versiones
   de Python, línea de tiempo del lenguaje y volumen total (con advertencia sobre inflación por CI).
   El año en curso se compara como YTD contra el mismo período del año anterior.
-- **Fichas de librerías:** un catálogo de 500 paquetes (unión del top 100 de cada año desde 2017
+- **Fichas de librerías:** un catálogo de 577 paquetes (unión del top 100 de cada año desde 2017
   + lista curada por categoría) con su serie histórica de descargas. Las más conocidas (141 hoy, al menos dos por categoría) traen
   además una guía: para qué se usan, qué resuelven, por qué convienen y un ejemplo mínimo de código.
 - **Comparador** de hasta 4 librerías, enlazable y sin servidor.
@@ -81,7 +81,7 @@ flowchart TD
     validate -->|"sí"| raw[("data/raw/<br/>Parquet append-only")]
     stars --> raw
     raw --> metrics["Métricas<br/>DuckDB"]
-    catalog[("catalog/<br/>500 paquetes y taxonomía")] --> metrics
+    catalog[("catalog/<br/>577 paquetes y taxonomía")] --> metrics
     pypi["API JSON de PyPI<br/>primera versión vigente"] -.->|"ecopy catalog starts, a mano"| catalog
     metrics -.->|"ecopy freeze, a mano en enero"| frozen[("data/frozen/<br/>años cerrados")]
     metrics --> build["ecopy build<br/>Jinja2, ECharts y SVG"]
@@ -100,8 +100,9 @@ flowchart TD
 
 ### Actualización diaria
 
-[`update.yml`](.github/workflows/update.yml) corre todos los días a las 05:23 UTC y, los lunes a las
-06:53 UTC, suma las estrellas. El paso de Descubrir corre cada día pero busca solo si su lista tiene 7 días
+[`update.yml`](.github/workflows/update.yml) corre todos los días a las 05:23 UTC y, los lunes y los jueves a
+las 06:53 UTC, suma las estrellas: cada día una mitad de los repos (fija por un hash del nombre), para que cada
+corrida quede bajo las 1.000 consultas por hora del `GITHUB_TOKEN`. El paso de Descubrir corre cada día pero busca solo si su lista tiene 7 días
 o más; con 10 días sin una búsqueda buena, pone la ejecución en rojo. Si la ingesta falla, el sitio se publica igual con los últimos datos
 buenos y un aviso de "Actualización fallida", y la ejecución queda marcada en rojo.
 

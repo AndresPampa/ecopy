@@ -257,6 +257,46 @@ def test_the_catalog_has_a_search_by_name_next_to_the_tag_filter(tmp_path):
         assert 'href="#all-libraries"' in html and 'id="all-libraries"' in html
 
 
+def test_the_library_page_starts_with_a_finder_that_suggests_libraries(tmp_path):
+    """Pedido del usuario (2026-12-23): buscar una librería al principio de /library/, con
+    sugerencias mientras se escribe, y abrir su ficha al elegirla."""
+    build(tmp_path, data=browse(row(project="Flask_SQLAlchemy")))
+
+    for lang, label, go in (("en", "Find a library", "Go"), ("es", "Buscar una librería", "Ir")):
+        html = read(tmp_path, "library", lang)
+        finder = re.search(r'<search id="finder" class="finder" hidden>(.*?)</search>', html, re.S)
+        assert finder, lang
+        body = finder.group(1)
+        assert f'<label for="finder-q" id="finder-label">{label}</label>' in body
+        combobox = re.search(r'<input type="text" id="finder-q"[^>]*>', body).group(0)
+        for attribute in (
+            'role="combobox"',
+            'aria-autocomplete="list"',
+            'aria-expanded="false"',
+            'aria-controls="finder-list"',
+            'aria-describedby="finder-hint"',
+            'autocomplete="off"',
+            'spellcheck="false"',
+        ):
+            assert attribute in combobox, (lang, attribute)
+        listbox = r'<ul id="finder-list" role="listbox" aria-labelledby="finder-label"'
+        assert re.search(listbox, body)
+        assert f'<button type="submit">{go}</button>' in body
+        assert 'id="finder-hint"' in body and 'id="finder-status" role="status"' in body
+        finder, categories = html.index('id="finder"'), html.index('class="categories"')
+        assert finder < categories < html.index('id="filters"')
+        assert re.search(r'<script src="/static/finder\.js\?v=[0-9a-f]{12}" defer>', html)
+        assert 'data-name="flask-sqlalchemy"' in html
+
+
+def test_the_finder_is_only_on_the_library_page(tmp_path):
+    build(tmp_path)
+
+    for page in ("category/web", "domain/development", "compare", "python"):
+        html = read(tmp_path, page)
+        assert 'id="finder"' not in html and "finder.js" not in html, page
+
+
 DESCRIBED_PAGES = ("library", "python", "compare", "domain/development", "category/web")
 
 

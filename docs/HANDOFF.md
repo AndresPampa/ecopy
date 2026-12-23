@@ -1,14 +1,22 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-21 · branch: `guias-ronda-7` (desde `main` `7ed92b0`) con la ronda 7 sin commit
-> (textos en `build/guias-ronda-7-commit.txt` y `build/guias-ronda-7-pr.md`).
+> Last updated: 2026-12-23 · branch: `buscador-y-catalogo` (desde `193d900`, sin commit); buscador + 77 librerías nuevas.
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Ronda 7 sin commit** (2026-12-21, rama `guias-ronda-7`): 301 guías (`SEVENTH_ROUND`: las 18 categorías por
+- **Buscador de librerías + auditoría del catálogo, en `buscador-y-catalogo`, sin commit** (2026-12-23):
+  combobox arriba de `/library/` (EN/ES) que sugiere hasta 8 librerías al escribir y abre la ficha al elegir
+  (`static/finder.js`, `catalog.html`, `site.css`, claves `finder_*` en `i18n.py`). Auditoría con ClickPy
+  (`build/auditoria-catalogo.md`, fuera de git): 183 candidatas; entran 77 elegidas por el usuario como "núcleo
+  curado" → 577 librerías, 533 repos. Historia de descargas bajada (`ingest --project`), `series_start.yaml` con 5
+  inicios nuevos, `data/frozen/` regenerado (copia del anterior en el scratchpad; también está en git). Estrellas en
+  dos mitades (`ecopy stars --part 1|2`, lunes y jueves; primero se actualizan los repos con historia y después
+  se bajan las historias nuevas). 943 tests, ruff limpio, 8 de 8 mutaciones en rojo, Chrome sin problemas en 8
+  combinaciones con CSP real. Commit y PR: `build/buscador-y-catalogo-commit.txt` y `-pr.md`.
+- **Ronda 7 en producción** (PR #30, verificado el 2026-12-23): 301 guías (`SEVENTH_ROUND`: las 18 categorías por
   debajo de 10 guías más 22 vacantes de foundations, las siguientes de todo el catálogo).
-- **Ronda 6 mergeada** (PR #29, 2026-12-21): 261 guías (`SIXTH_ROUND`: las 24 categorías por
+- **Ronda 6 en producción** (PR #29, verificado el 2026-12-23): 261 guías (`SIXTH_ROUND`: las 24 categorías por
   debajo de 10 guías más 16 vacantes de foundations, las siguientes de todo el catálogo, elegidas por el usuario).
   Incluye la verificación en producción del PR #28 en este handoff.
 - **Ronda 5 + Descubrir semanal + animaciones, en producción** (PR #28, verificado el 2026-12-21): 221 guías (`FIFTH_ROUND`: 36 categorías más
@@ -157,16 +165,16 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → guías, ronda 7 (sin commit).
+  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → buscador + catálogo (sin PR).
+- [ ] **Después del merge:** las estrellas de las 77 nuevas (44 repos por mitad aprox.) entran en las corridas del
+      lunes 28 y el jueves 31 de diciembre; revisar `data/runs/stars/` (las dos con `complete`, unas 950 consultas
+      o menos) y que `/es/library/presidio-analyzer/` muestre estrellas.
 - [ ] **Usuario (opcional):** borrar `build/preview-animaciones/` (139 MB, fuera de git).
-- [ ] **Verificar en producción la ronda 6** después de la próxima corrida de `update` (el merge fue el 2026-12-22
-      00:21 UTC, 2026-12-21 en hora local): `/es/library/h11/` y `/es/library/tokenizers/` con "Para qué sirve".
-- [ ] **Usuario: commit y PR de la ronda 7** en `guias-ronda-7` con `build/guias-ronda-7-commit.txt` y
-      `build/guias-ronda-7-pr.md`. Después del merge, verificar `/es/library/ruff/` y `/es/library/regex/`.
 - [ ] **Guías, ronda 8 (cuando se pida):** misma consulta (Session Log del 2026-12-21 (2)). Quedan 13 categorías por
       debajo de 10 guías (audio-video, cloud-devops, data-engineering, dev-tools, distributed, documentation,
       files-documents, http-clients, llm, machine-learning, observability, security, testing) y 27 vacantes; las
-      siguientes del catálogo siguen siendo de foundations. Meta: 10 por categoría y luego el 80 % (400 de 500).
+      siguientes del catálogo siguen siendo de foundations. Meta: 10 por categoría y luego el 80 % (de 577).
+      Recalcular: las 77 nuevas cambian qué categorías tienen pendientes.
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-25; revisar que el registro salga ok (la del 2026-12-18 salió ok).
@@ -906,3 +914,18 @@ S3 simulado con moto, feast con un repo local y SQLite, keyring con un backend d
 contra su API. Dependencias citadas verificadas en `requires_dist` de PyPI (pytz: snowflake-connector-python y
 flask-babel; importlib-metadata y tomli, solo en Python viejo). 40 enlaces con 200. 932 tests, ruff limpio en `src` y
 `tests`, 2 de 2 mutaciones en rojo con el árbol restaurado. Sin cambios de plantillas ni CSS.
+
+### 2026-12-23 — PR #30 mergeado; rondas 6 y 7 verificadas en producción
+`/es/library/h11/`, `/tokenizers/`, `/ruff/` y `/regex/` muestran "Para qué sirve". El commit `35611ae` coincide con
+`build/guias-ronda-7-commit.txt`, pero la descripción del PR #30 quedó con el texto de `build/guias-tanda-1-pr.md`
+(PR #18); el usuario la corrigió el mismo día y ya coincide con `build/guias-ronda-7-pr.md`.
+
+### 2026-12-23 — Buscador de librerías y auditoría del catálogo
+Rama `buscador-y-catalogo`. Buscador: combobox con TDD (`tests/test_finder_js.py` corre `rank` con node;
+`tests/test_site_browse.py`), Enter seguro con IME, anuncios con 400 ms de espera y opciones con `textContent`.
+Auditoría: top 1400 de 2025 y 2026 en ClickPy; 984 fuera del catálogo, sin stubs ni SDK por servicio quedan 183.
+presidio-analyzer (64 M, puesto 1883), presidio-anonymizer (43 M, 2321) y scrubadub (18 M, 3563, sin versiones
+desde 2023-09) no estaban porque no llegan al top 100 de ningún año ni a la lista curada; entran a mano. El repo
+de presidio es `data-privacy-stack/presidio` (microsoft/presidio redirige) y el de pandera `unionai-oss/pandera`.
+Estrellas: 916 de ~1000 consultas por hora ya en uso; con 533 repos no entra en una corrida, así que pasan a dos
+mitades con `star_part` (hash SHA-256 del nombre en minúsculas, valores fijados por test).

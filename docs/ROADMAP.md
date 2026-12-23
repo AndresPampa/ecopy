@@ -33,14 +33,18 @@
   versiones estables de los últimos 7 días de las 500 librerías, desde el RSS por proyecto de PyPI, a diario dentro
   de `ingest`. Página `/releases/`, bloque en la portada y "Última versión" en la ficha. Diseño: sección 8c de
   `docs/design/etapa-8-fuente-de-informacion.md`.
-- 📋 **Guías, ronda 6:** la siguiente sin guía de cada categoría con librerías pendientes (28 categorías; quedan 12
-  vacantes: decidir con el usuario cómo llenarlas).
+- 📋 **Guías, ronda 8:** la siguiente sin guía de cada categoría por debajo de 10, más vacantes; recalcular con las
+  77 librerías nuevas del catálogo.
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
-- ✅ **Guías, ronda 7** (2026-12-21, falta el PR): 40 guías (301 en total), una por cada una de las 18 categorías
+- ✅ **Buscador de librerías + auditoría del catálogo** (2026-12-23, falta el PR): combobox arriba de `/library/`
+  que sugiere al escribir y abre la ficha. Auditoría con ClickPy (`build/auditoria-catalogo.md`): 183 candidatas
+  fuera del catálogo; entran 77 elegidas (presidio-analyzer, presidio-anonymizer y scrubadub incluidas), 577 en
+  total. Las estrellas pasan a dos corridas por semana (lunes y jueves, una mitad de los repos cada una).
+- ✅ **Guías, ronda 7** (PR #30, 2026-12-21): 40 guías (301 en total), una por cada una de las 18 categorías
   por debajo de 10 guías más 22 vacantes con las siguientes de todo el catálogo (todas de foundations). Datos que
   cambian el texto: Material for MkDocs con arreglos críticos hasta mayo de 2027 (sucesor: Zensical), backoff sin
   versiones desde 2022, awscli 1 en PyPI (AWS recomienda la 2), lightgbm 4.7 con `eval_X`.
