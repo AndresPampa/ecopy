@@ -1,6 +1,6 @@
 # Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
 # conviene y un ejemplo mínimo. Borradores redactados por el agente (2026-12-01, tanda 1 del 2026-12-02 y rondas
-# 2 a 7 del 2026-12-02, 2026-12-10, 2026-12-11, 2026-12-16 y 2026-12-21), para revisar.
+# 2 a 8 del 2026-12-02, 2026-12-10, 2026-12-11, 2026-12-16, 2026-12-21 y 2026-12-23), para revisar.
 # Reglas (las valida `Catalog.load`):
 # - `project` tiene que estar en libraries.yaml; una guía por proyecto.
 # - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
@@ -7560,3 +7560,1002 @@ guides:
       print("".join(unique_everseen("abracadabra")))
       print(first([], default="vacío"))
     docs: https://more-itertools.readthedocs.io/en/stable/
+
+  - project: mypy-extensions
+    use:
+      en: "Support library: extra typing helpers that mypy understands, such as native integer types and class options for mypyc. mypy depends on it."
+      es: "Librería de soporte: ayudas de tipado extra que mypy entiende, como enteros nativos y opciones de clase para mypyc. mypy depende de ella."
+    solves:
+      en: "Typing ideas that are not yet in the standard typing module but that mypy and mypyc already support."
+      es: "Ideas de tipado que todavía no están en el módulo typing estándar pero que mypy y mypyc ya soportan."
+    why:
+      en: "It is maintained by the mypy team, so it moves with the checker. Its old TypedDict and NoReturn now live in typing; use those."
+      es: "La mantiene el equipo de mypy, así que avanza con el verificador. Su viejo TypedDict y NoReturn ya están en typing; conviene usar esos."
+    example: |
+      from mypy_extensions import i64, mypyc_attr, trait
+
+
+      @trait
+      class Nombrable:
+          def nombre(self) -> str:
+              return type(self).__name__
+
+
+      @mypyc_attr(allow_interpreted_subclasses=True)
+      class Contador(Nombrable):
+          def __init__(self) -> None:
+              self.total: i64 = 0
+
+
+      c = Contador()
+      c.total += 3
+      print(c.nombre(), c.total)
+    docs: https://github.com/python/mypy_extensions
+
+  - project: grpcio-tools
+    use:
+      en: Generating the Python messages and gRPC client and server stubs from .proto files.
+      es: Generar los mensajes de Python y los stubs de cliente y servidor gRPC a partir de archivos .proto.
+    solves:
+      en: "Installing and running protoc by hand, with plugin versions that must match the grpcio runtime."
+      es: "Instalar y correr protoc a mano, con versiones de plugins que tienen que coincidir con el runtime de grpcio."
+    why:
+      en: "It bundles protoc and the gRPC plugin in a wheel, so the generated code matches grpcio. Keep both packages on the same version."
+      es: "Trae protoc y el plugin de gRPC en un wheel, así que el código generado coincide con grpcio. Conviene tener los dos paquetes en la misma versión."
+    example: |
+      from pathlib import Path
+
+      from grpc_tools import protoc
+
+      Path("saludo.proto").write_text(
+          'syntax = "proto3";\n'
+          "message Pedido { string nombre = 1; }\n"
+          "message Respuesta { string texto = 1; }\n"
+          "service Saludo { rpc Decir (Pedido) returns (Respuesta); }\n"
+      )
+      codigo = protoc.main([
+          "protoc", "-I.", "--python_out=.", "--grpc_python_out=.",
+          "saludo.proto",
+      ])
+      print(codigo, sorted(p.name for p in Path(".").glob("saludo_pb2*")))
+    docs: https://grpc.io/docs/languages/python/quickstart/
+
+  - project: google-cloud-storage
+    use:
+      en: Uploading, downloading and listing files in Google Cloud Storage buckets from Python.
+      es: Subir, bajar y listar archivos en buckets de Google Cloud Storage desde Python.
+    solves:
+      en: "Calling the Cloud Storage JSON API by hand, with resumable uploads, retries and Google credentials."
+      es: "Llamar a mano a la API JSON de Cloud Storage, con subidas reanudables, reintentos y credenciales de Google."
+    why:
+      en: "It is the official client: it finds credentials on its own, retries safe operations and uses resumable uploads for large files."
+      es: "Es el cliente oficial: encuentra las credenciales solo, reintenta las operaciones seguras y usa subidas reanudables para archivos grandes."
+    example: |
+      from google.cloud import storage
+
+      # Usa las credenciales del entorno (gcloud auth application-default)
+      cliente = storage.Client()
+      bucket = cliente.bucket("mi-bucket")
+
+      blob = bucket.blob("informes/2026.csv")
+      blob.upload_from_string("anio,total\n2026,42\n", content_type="text/csv")
+      print(blob.download_as_text())
+
+      for archivo in cliente.list_blobs("mi-bucket", prefix="informes/"):
+          print(archivo.name, archivo.size)
+    docs: https://cloud.google.com/python/docs/reference/storage/latest
+
+  - project: bcrypt
+    use:
+      en: Hashing and checking passwords with the bcrypt algorithm.
+      es: Hashear y verificar contraseñas con el algoritmo bcrypt.
+    solves:
+      en: "Storing passwords safely, with a salt and a cost that makes guessing slow, instead of a fast hash such as SHA-256."
+      es: "Guardar contraseñas de forma segura, con sal y un costo que hace lento adivinarlas, en lugar de un hash rápido como SHA-256."
+    why:
+      en: "It is small, fast to adopt and battle tested. bcrypt only reads the first 72 bytes of a password; argon2 is the modern alternative."
+      es: "Es chica, fácil de adoptar y muy probada. bcrypt solo lee los primeros 72 bytes de la contraseña; argon2 es la alternativa moderna."
+    example: |
+      import bcrypt
+
+      clave = "correcta caballo batería".encode()
+      guardado = bcrypt.hashpw(clave, bcrypt.gensalt(rounds=12))
+      print(guardado[:7])  # Algoritmo y costo: b"$2b$12$"
+
+      print(bcrypt.checkpw(clave, guardado))
+      print(bcrypt.checkpw(b"otra clave", guardado))
+    docs: https://github.com/pyca/bcrypt
+
+  - project: anthropic
+    use:
+      en: Calling Claude models from Python through the official Anthropic API SDK.
+      es: Usar los modelos Claude desde Python con el SDK oficial de la API de Anthropic.
+    solves:
+      en: "Writing raw HTTP calls to the API, with authentication, retries, streaming and typed responses."
+      es: "Escribir a mano los pedidos HTTP a la API, con autenticación, reintentos, streaming y respuestas tipadas."
+    why:
+      en: "It is maintained by Anthropic, retries what can be retried, types every response and supports streaming, tools and batches."
+      es: "La mantiene Anthropic, reintenta lo que se puede reintentar, tipa cada respuesta y soporta streaming, herramientas y lotes."
+    example: |
+      import anthropic
+
+      # Toma la credencial de ANTHROPIC_API_KEY o de `ant auth login`
+      cliente = anthropic.Anthropic()
+
+      respuesta = cliente.messages.create(
+          model="claude-opus-5-6",
+          max_tokens=1024,
+          messages=[{"role": "user", "content": "Explicá qué es PyPI."}],
+      )
+      for bloque in respuesta.content:
+          if bloque.type == "text":
+              print(bloque.text)
+    docs: https://platform.claude.com/docs/en/api/client-sdks
+
+  - project: nest-asyncio
+    use:
+      en: "Support library: lets asyncio run_until_complete work inside a loop that is already running, as in Jupyter. llama-index-core depends on it."
+      es: "Librería de soporte: permite usar run_until_complete de asyncio dentro de un loop que ya está corriendo, como en Jupyter. llama-index-core depende de ella."
+    solves:
+      en: "The error saying the event loop is already running when synchronous code calls async code inside a notebook."
+      es: "El error que dice que el loop ya está corriendo cuando código sincrónico llama a código asíncrono dentro de un notebook."
+    why:
+      en: "It is a one line fix, but it patches asyncio globally and has had no release since 2024. In new code, prefer await in notebooks."
+      es: "Se arregla con una línea, pero modifica asyncio de forma global y no tiene versiones desde 2024. En código nuevo conviene usar await en notebooks."
+    example: |
+      import asyncio
+
+      import nest_asyncio
+
+      nest_asyncio.apply()
+
+
+      async def doble(n):
+          await asyncio.sleep(0.1)
+          return n * 2
+
+
+      async def principal():
+          # Sin nest_asyncio esto falla: el loop ya está corriendo
+          loop = asyncio.get_running_loop()
+          return loop.run_until_complete(doble(21))
+
+
+      print(asyncio.run(principal()))
+    docs: https://github.com/erdewit/nest_asyncio
+
+  - project: structlog
+    use:
+      en: Structured logging where each event is a set of key-value pairs, printed nicely in development and as JSON in production.
+      es: Logging estructurado donde cada evento es un conjunto de pares clave-valor, legible en desarrollo y en JSON en producción.
+    solves:
+      en: "Log lines with values glued into strings that are hard to search, filter and send to log platforms."
+      es: "Líneas de log con los valores pegados en el texto, difíciles de buscar, filtrar y mandar a plataformas de logs."
+    why:
+      en: "Processors are plain functions, context can be bound once per request and it works with or without the logging module."
+      es: "Los procesadores son funciones comunes, el contexto se puede fijar una vez por pedido y funciona con o sin el módulo logging."
+    example: |
+      import structlog
+
+      structlog.configure(
+          processors=[
+              structlog.processors.add_log_level,
+              structlog.processors.TimeStamper(fmt="iso"),
+              structlog.processors.JSONRenderer(),
+          ]
+      )
+
+      log = structlog.get_logger().bind(pedido_id="a1b2")
+      log.info("pago_aprobado", monto=1500, moneda="ARS")
+      log.warning("reintento", intento=2)
+    docs: https://www.structlog.org/
+
+  - project: datasets
+    use:
+      en: Loading, transforming and sharing datasets for machine learning, including thousands on the Hugging Face Hub.
+      es: Cargar, transformar y compartir datasets para machine learning, incluidos miles del Hugging Face Hub.
+    solves:
+      en: "Datasets bigger than memory and slow preprocessing loops, without writing a cache or a format by hand."
+      es: "Datasets más grandes que la memoria y bucles de preprocesamiento lentos, sin escribir una caché ni un formato a mano."
+    why:
+      en: "It stores data in Apache Arrow with memory mapping, caches each map step and loads Hub datasets with one call."
+      es: "Guarda los datos en Apache Arrow con memoria mapeada, cachea cada paso de map y carga datasets del Hub con una llamada."
+    example: |
+      from datasets import Dataset
+
+      ds = Dataset.from_dict({
+          "texto": ["me encantó", "horrible", "bastante bien", "no lo uso"],
+          "etiqueta": [1, 0, 1, 0],
+      })
+      ds = ds.map(lambda fila: {"largo": len(fila["texto"])})
+      positivos = ds.filter(lambda fila: fila["etiqueta"] == 1)
+      partes = ds.train_test_split(test_size=0.5, seed=0)
+
+      print(positivos["texto"], partes["train"].num_rows)
+      # Del Hub: load_dataset("nombre/dataset", split="train")
+    docs: https://huggingface.co/docs/datasets/
+
+  - project: playwright
+    use:
+      en: Driving real Chromium, Firefox and WebKit browsers from Python for end to end tests, scraping and screenshots.
+      es: Manejar navegadores reales Chromium, Firefox y WebKit desde Python para tests de punta a punta, scraping y capturas.
+    solves:
+      en: "Flaky browser automation full of manual waits, and pages that only render with JavaScript."
+      es: "Automatización de navegadores inestable y llena de esperas manuales, y páginas que solo se ven con JavaScript."
+    why:
+      en: "It waits for elements on its own, runs the same script on three engines and records traces to debug failures. Run playwright install once."
+      es: "Espera a los elementos sola, corre el mismo script en tres motores y graba trazas para depurar fallas. Hay que correr playwright install una vez."
+    example: |
+      from playwright.sync_api import sync_playwright
+
+      with sync_playwright() as p:
+          navegador = p.chromium.launch()
+          pagina = navegador.new_page()
+          pagina.goto("https://example.com")
+          print(pagina.title())
+          print(pagina.get_by_role("link").first.inner_text())
+          pagina.screenshot(path="captura.png", full_page=True)
+          navegador.close()
+    docs: https://playwright.dev/python/
+
+  - project: pytest-timeout
+    use:
+      en: Failing pytest tests that take longer than a given time instead of letting the run hang.
+      es: Hacer fallar los tests de pytest que tardan más de un tiempo dado en vez de dejar la corrida colgada.
+    solves:
+      en: "A CI job stuck for hours on a deadlock or a network call without a timeout, with no clue about which test hung."
+      es: "Un job de CI trabado durante horas por un deadlock o un pedido de red sin timeout, sin pistas de qué test se colgó."
+    why:
+      en: "One option sets a limit for the whole suite or a marker for one test, and it prints the stack of the stuck test."
+      es: "Una opción pone un límite a toda la suite o un marcador a un test, y muestra la pila del test trabado."
+    example: |
+      # test_lento.py; correr con: pytest --timeout=30
+      import time
+
+      import pytest
+
+
+      @pytest.mark.timeout(1)
+      def test_respuesta_rapida():
+          time.sleep(0.1)
+
+
+      @pytest.mark.timeout(1)
+      def test_colgado():
+          time.sleep(5)  # Falla con "Timeout (>1.0s)"
+    docs: https://github.com/pytest-dev/pytest-timeout
+
+  - project: sqlglot
+    use:
+      en: Parsing, transpiling and rewriting SQL between more than 30 dialects, written in pure Python.
+      es: Parsear, traducir y reescribir SQL entre más de 30 dialectos, escrito en Python puro.
+    solves:
+      en: "Porting queries between engines such as DuckDB, Spark, BigQuery and Postgres, and inspecting SQL without regular expressions."
+      es: "Pasar consultas entre motores como DuckDB, Spark, BigQuery y Postgres, e inspeccionar SQL sin expresiones regulares."
+    why:
+      en: "It has no dependencies, gives a real syntax tree to walk and edit, and also formats and optimizes queries."
+      es: "No tiene dependencias, da un árbol de sintaxis real para recorrer y editar, y también formatea y optimiza consultas."
+    example: |
+      import sqlglot
+      from sqlglot import exp
+
+      sql = "SELECT strftime(fecha, '%Y') AS anio, COUNT(*) FROM ventas GROUP BY 1"
+      print(sqlglot.transpile(sql, read="duckdb", write="bigquery")[0])
+
+      arbol = sqlglot.parse_one(sql, read="duckdb")
+      print([t.name for t in arbol.find_all(exp.Table)])
+      print(arbol.where("monto > 0").sql(dialect="postgres"))
+    docs: https://sqlglot.com/
+
+  - project: deepdiff
+    use:
+      en: Finding the differences between nested Python objects such as dicts, lists and sets, with a readable report.
+      es: Encontrar las diferencias entre objetos anidados de Python, como dicts, listas y sets, con un informe legible.
+    solves:
+      en: "Comparing big JSON responses or configs and only getting a False from == without knowing what changed."
+      es: "Comparar respuestas JSON o configuraciones grandes y obtener solo un False de == sin saber qué cambió."
+    why:
+      en: "It reports each change with its path, can ignore order or float noise, and also searches and hashes nested data."
+      es: "Informa cada cambio con su ruta, puede ignorar el orden o el ruido de los decimales, y también busca y hashea datos anidados."
+    example: |
+      from deepdiff import DeepDiff
+
+      antes = {"version": 1, "servidores": ["a", "b"], "tls": {"min": "1.2"}}
+      despues = {"version": 2, "servidores": ["b", "a", "c"], "tls": {}}
+
+      cambios = DeepDiff(antes, despues, ignore_order=True)
+      for tipo, detalle in cambios.items():
+          print(tipo, detalle)
+    docs: https://zepworks.com/deepdiff/current/
+
+  - project: pypdfium2
+    use:
+      en: Rendering PDF pages to images and extracting their text with PDFium, the PDF engine of Chrome.
+      es: Convertir páginas de PDF en imágenes y extraer su texto con PDFium, el motor de PDF de Chrome.
+    solves:
+      en: "Turning PDFs into images or text for OCR, previews or LLM pipelines, without installing Poppler or Ghostscript."
+      es: "Pasar PDFs a imágenes o texto para OCR, vistas previas o pipelines de LLM, sin instalar Poppler ni Ghostscript."
+    why:
+      en: "Wheels include PDFium, rendering is fast and faithful, and the license (Apache or BSD) is friendlier than that of PyMuPDF (AGPL)."
+      es: "Los wheels incluyen PDFium, el renderizado es rápido y fiel, y la licencia (Apache o BSD) es más permisiva que la de PyMuPDF (AGPL)."
+    example: |
+      import pypdfium2 as pdfium
+
+      pdf = pdfium.PdfDocument("informe.pdf")
+      print(len(pdf), "páginas")
+
+      pagina = pdf[0]
+      print(pagina.get_textpage().get_text_range()[:200])
+
+      imagen = pagina.render(scale=2).to_pil()  # Requiere Pillow
+      imagen.save("pagina-1.png")
+      pdf.close()
+    docs: https://pypdfium2.readthedocs.io/
+
+  - project: dateparser
+    use:
+      en: Turning human dates such as yesterday, in 2 weeks or 12 de marzo into datetime objects, with more than 200 language locales.
+      es: Convertir fechas escritas por personas, como ayer, en 2 semanas o 12 de marzo, en objetos datetime, con más de 200 variantes de idioma.
+    solves:
+      en: "Dates scraped from websites, emails or chats in many formats and languages that strptime cannot read."
+      es: "Fechas sacadas de sitios, correos o chats en muchos formatos e idiomas que strptime no puede leer."
+    why:
+      en: "It detects the language, understands relative dates and lets you fix the reference date, the time zone and the day order."
+      es: "Detecta el idioma, entiende fechas relativas y permite fijar la fecha de referencia, el huso horario y el orden del día y el mes."
+    example: |
+      from datetime import datetime
+
+      import dateparser
+
+      base = {"RELATIVE_BASE": datetime(2026, 12, 23)}
+      print(dateparser.parse("hace 3 días", settings=base))
+      print(dateparser.parse("12 de marzo de 2026 a las 15:30"))
+      print(dateparser.parse("01/02/2026", settings={"DATE_ORDER": "DMY"}))
+      print(dateparser.parse("in 2 weeks", settings=base))
+    docs: https://dateparser.readthedocs.io/
+
+  - project: scikit-image
+    use:
+      en: Image processing in NumPy arrays, such as filters, segmentation, geometric transforms and measurements of regions.
+      es: Procesamiento de imágenes en arrays de NumPy, como filtros, segmentación, transformaciones geométricas y medidas de regiones.
+    solves:
+      en: "Scientific image analysis without leaving the NumPy and SciPy world or writing the classic algorithms by hand."
+      es: "Analizar imágenes científicas sin salir del mundo de NumPy y SciPy ni escribir a mano los algoritmos clásicos."
+    why:
+      en: "Its API is consistent, documented with a large gallery of examples; OpenCV is faster for video and real time."
+      es: "Su API es coherente, está documentada con una gran galería de ejemplos; OpenCV es más rápida para video y tiempo real."
+    example: |
+      from skimage import data, filters, measure, morphology
+
+      imagen = data.coins()  # Monedas en escala de grises, incluida
+      umbral = filters.threshold_otsu(imagen)
+      mascara = morphology.remove_small_objects(imagen > umbral, max_size=50)
+
+      etiquetas = measure.label(mascara)
+      regiones = measure.regionprops(etiquetas)
+      print(len(regiones), "regiones")
+      print(sorted(int(r.area) for r in regiones)[-3:])
+    docs: https://scikit-image.org/docs/stable/
+
+  - project: kafka-python
+    use:
+      en: Producing and consuming Apache Kafka messages from pure Python, with consumer groups and offsets.
+      es: Producir y consumir mensajes de Apache Kafka desde Python puro, con grupos de consumidores y offsets.
+    solves:
+      en: "Talking to Kafka without compiling librdkafka, for scripts, tests and services with moderate throughput."
+      es: "Hablar con Kafka sin compilar librdkafka, para scripts, tests y servicios con volumen moderado."
+    why:
+      en: "It installs anywhere with no native code and its API mirrors the Java client. For the highest throughput, confluent-kafka is faster."
+      es: "Se instala en cualquier lado sin código nativo y su API imita al cliente de Java. Para el mayor volumen, confluent-kafka es más rápida."
+    example: |
+      import json
+
+      from kafka import KafkaConsumer, KafkaProducer
+
+      productor = KafkaProducer(
+          bootstrap_servers="localhost:9092",
+          value_serializer=lambda v: json.dumps(v).encode(),
+      )
+      productor.send("pedidos", {"id": 1, "total": 1500})
+      productor.flush()
+
+      consumidor = KafkaConsumer(
+          "pedidos", bootstrap_servers="localhost:9092",
+          group_id="facturacion", auto_offset_reset="earliest",
+          consumer_timeout_ms=5000,
+      )
+      for mensaje in consumidor:
+          print(mensaje.offset, json.loads(mensaje.value))
+    docs: https://kafka-python.readthedocs.io/
+
+  - project: ftfy
+    use:
+      en: Fixing broken Unicode text, such as mojibake from decoding UTF-8 as Windows-1252, curly quotes and HTML entities.
+      es: Arreglar texto Unicode roto, como el mojibake de leer UTF-8 como Windows-1252, comillas curvas y entidades HTML.
+    solves:
+      en: "Text from old databases, CSV exports and scraping that shows cafÃ© instead of café."
+      es: "Texto de bases viejas, exportaciones CSV y scraping que muestra cafÃ© en vez de café."
+    why:
+      en: "It detects how the text was damaged, reverses only that and leaves correct text alone; explain_unicode shows each character."
+      es: "Detecta cómo se dañó el texto, revierte solo eso y no toca el texto correcto; explain_unicode muestra cada carácter."
+    example: |
+      import ftfy
+
+      print(ftfy.fix_text("cafÃ© con leche y Ã±andÃº"))
+      print(ftfy.fix_text("&lt;b&gt;hola&lt;/b&gt; ¡quÃ© tal!"))
+      print(ftfy.fix_text("ya estaba bien: café"))
+
+      # Qué pasó, paso a paso
+      print(ftfy.fix_and_explain("piÃ±a").explanation)
+    docs: https://ftfy.readthedocs.io/
+
+  - project: h3
+    use:
+      en: Indexing places on the H3 grid of Uber, hexagons of fixed sizes that cover the whole planet.
+      es: Indexar lugares en la grilla H3 de Uber, hexágonos de tamaños fijos que cubren todo el planeta.
+    solves:
+      en: "Grouping points by area, finding neighbors and joining location data quickly without polygons or a spatial database."
+      es: "Agrupar puntos por zona, buscar vecinos y unir datos de ubicación rápido, sin polígonos ni una base espacial."
+    why:
+      en: "Each cell is a single integer or string, neighbors are one call away and the C core is fast. Version 4 renamed the functions."
+      es: "Cada celda es un entero o un texto, los vecinos están a una llamada y el núcleo en C es rápido. La versión 4 renombró las funciones."
+    example: |
+      import h3
+
+      obelisco = (-34.6037, -58.3816)
+      celda = h3.latlng_to_cell(*obelisco, 9)
+      print(celda, h3.get_resolution(celda))
+
+      vecinas = h3.grid_disk(celda, 1)
+      print(len(vecinas), "celdas en el anillo")
+      print(h3.cell_to_latlng(celda))
+      print(round(h3.average_hexagon_area(9, unit="m^2")), "m²")
+    docs: https://uber.github.io/h3-py/
+
+  - project: faster-whisper
+    use:
+      en: Transcribing and translating audio with the Whisper models of OpenAI, reimplemented on CTranslate2.
+      es: Transcribir y traducir audio con los modelos Whisper de OpenAI, reimplementados sobre CTranslate2.
+    solves:
+      en: "Slow, memory hungry speech recognition with the original Whisper, especially on CPU."
+      es: "Reconocimiento de voz lento y que consume mucha memoria con el Whisper original, sobre todo en CPU."
+    why:
+      en: "It is up to 4 times faster with the same accuracy, supports 8 bit quantization and does not need FFmpeg installed."
+      es: "Es hasta 4 veces más rápido con la misma precisión, soporta cuantización de 8 bits y no necesita FFmpeg instalado."
+    example: |
+      from faster_whisper import WhisperModel
+
+      # Baja el modelo la primera vez; int8 ahorra memoria en CPU
+      modelo = WhisperModel("small", device="cpu", compute_type="int8")
+      segmentos, info = modelo.transcribe(
+          "entrevista.mp3", language="es", vad_filter=True
+      )
+
+      print(info.language, round(info.duration), "s")
+      for s in segmentos:  # Se transcribe a medida que se recorre
+          print(f"[{s.start:6.1f} - {s.end:6.1f}] {s.text}")
+    docs: https://github.com/SYSTRAN/faster-whisper
+
+  - project: pdoc
+    use:
+      en: Generating API documentation websites from Python modules, docstrings and type annotations, with no configuration.
+      es: Generar sitios de documentación de APIs a partir de módulos, docstrings y anotaciones de tipos de Python, sin configuración.
+    solves:
+      en: "Documenting a small or medium library without writing reStructuredText pages or configuring Sphinx."
+      es: "Documentar una librería chica o mediana sin escribir páginas en reStructuredText ni configurar Sphinx."
+    why:
+      en: "One command builds the site, it reads Markdown docstrings and type hints, and it serves a live preview while you write."
+      es: "Un comando arma el sitio, lee docstrings en Markdown y anotaciones de tipos, y sirve una vista previa en vivo mientras escribís."
+    example: |
+      # En la terminal: pdoc ./mimodulo.py  (vista previa en el navegador)
+      from pathlib import Path
+
+      import pdoc
+
+      Path("geometria.py").write_text(
+          '"""Funciones de **geometría**."""\n\n'
+          "def area(base: float, altura: float) -> float:\n"
+          '    """Área de un rectángulo."""\n'
+          "    return base * altura\n"
+      )
+      pdoc.pdoc("geometria.py", output_directory=Path("docs"))
+      print(sorted(p.name for p in Path("docs").iterdir()))
+    docs: https://pdoc.dev/docs/pdoc.html
+
+  - project: exceptiongroup
+    use:
+      en: "Support library: backport of ExceptionGroup and except* handling for Python older than 3.11. anyio, pytest and trio depend on it there."
+      es: "Librería de soporte: backport de ExceptionGroup y del manejo con except* para Python anterior a 3.11. anyio, pytest y trio dependen de ella ahí."
+    solves:
+      en: "Raising and handling several errors at once, for example from concurrent tasks, on versions without the built-in type."
+      es: "Lanzar y manejar varios errores a la vez, por ejemplo de tareas concurrentes, en versiones sin el tipo incorporado."
+    why:
+      en: "On 3.11 and later it uses the built-in classes, so code keeps working when you upgrade. Its catch() replaces except* on old versions."
+      es: "En 3.11 o más nuevo usa las clases incorporadas, así que el código sigue andando al actualizar. Su catch() reemplaza a except* en versiones viejas."
+    example: |
+      from exceptiongroup import ExceptionGroup, catch
+
+
+      def por_valor(grupo):
+          print("valores:", [str(e) for e in grupo.exceptions])
+
+
+      def por_clave(grupo):
+          print("claves:", [str(e) for e in grupo.exceptions])
+
+
+      with catch({ValueError: por_valor, KeyError: por_clave}):
+          raise ExceptionGroup(
+              "fallaron dos tareas", [ValueError("edad"), KeyError("id")]
+          )
+      print("sigue")
+    docs: https://github.com/agronholm/exceptiongroup
+
+  - project: distlib
+    use:
+      en: "Support library: low level packaging pieces such as version comparison, environment markers and launcher scripts. virtualenv depends on it."
+      es: "Librería de soporte: piezas de empaquetado de bajo nivel, como comparar versiones, marcadores de entorno y scripts lanzadores. virtualenv depende de ella."
+    solves:
+      en: "Reimplementing the packaging standards for tools that install packages or create environments."
+      es: "Volver a implementar los estándares de empaquetado en herramientas que instalan paquetes o crean entornos."
+    why:
+      en: "It is maintained under the PyPA umbrella and has no dependencies. For applications, the packaging library is the usual choice."
+      es: "Se mantiene dentro de la PyPA y no tiene dependencias. Para aplicaciones, la librería packaging es la elección habitual."
+    example: |
+      from distlib.markers import interpret
+      from distlib.version import NormalizedVersion
+
+      versiones = ["2.0.0rc1", "1.10", "2.0", "1.9.post1"]
+      print(sorted(versiones, key=NormalizedVersion))
+
+      print(interpret('python_version >= "3.10"'))
+      print(interpret('sys_platform == "win32"'))
+    docs: https://distlib.readthedocs.io/
+
+  - project: wcwidth
+    use:
+      en: "Support library: how many terminal columns a string takes, counting wide East Asian characters and emoji. prompt-toolkit and ftfy depend on it."
+      es: "Librería de soporte: cuántas columnas de la terminal ocupa un texto, contando caracteres anchos de Asia oriental y emoji. prompt-toolkit y ftfy dependen de ella."
+    solves:
+      en: "Tables and progress bars that break in the terminal because len counts characters, not columns."
+      es: "Tablas y barras de progreso que se rompen en la terminal porque len cuenta caracteres, no columnas."
+    why:
+      en: "It follows the Unicode tables, is pure Python and is updated with each Unicode release."
+      es: "Sigue las tablas de Unicode, es Python puro y se actualiza con cada versión de Unicode."
+    example: |
+      from wcwidth import wcswidth
+
+      for texto in ["Python", "日本語", "café", "🐍🐍"]:
+          print(f"{texto!r}: len={len(texto)} columnas={wcswidth(texto)}")
+
+
+      def alinear(texto, ancho):
+          return texto + " " * (ancho - wcswidth(texto))
+
+
+      print("|" + alinear("日本語", 10) + "|")
+      print("|" + alinear("Python", 10) + "|")
+    docs: https://github.com/jquast/wcwidth
+
+  - project: sortedcontainers
+    use:
+      en: Lists, dicts and sets that stay sorted as you add and remove items, written in pure Python.
+      es: Listas, dicts y sets que se mantienen ordenados al agregar y sacar elementos, escritos en Python puro.
+    solves:
+      en: "Keeping data sorted for rankings, time windows or range queries without sorting again after every change."
+      es: "Mantener datos ordenados para rankings, ventanas de tiempo o consultas por rango sin volver a ordenar después de cada cambio."
+    why:
+      en: "It is fast without C code, fully tested and stable for years. hypothesis and trio depend on it."
+      es: "Es rápida sin código en C, está probada a fondo y estable hace años. hypothesis y trio dependen de ella."
+    example: |
+      from sortedcontainers import SortedDict, SortedList
+
+      puntajes = SortedList([72, 95, 88])
+      puntajes.add(91)
+      puntajes.remove(72)
+      print(list(puntajes), puntajes[-1])
+      print(list(puntajes.irange(85, 92)))
+
+      eventos = SortedDict({"10:15": "login", "09:30": "inicio"})
+      eventos["12:00"] = "salida"
+      print(list(eventos.irange("09:00", "11:00")))
+    docs: https://grantjenks.com/docs/sortedcontainers/
+
+  - project: websocket-client
+    use:
+      en: A synchronous WebSocket client for Python, with a simple connection API and an event based app class.
+      es: Un cliente WebSocket sincrónico para Python, con una API de conexión simple y una clase de aplicación por eventos.
+    solves:
+      en: "Talking to WebSocket APIs from scripts and threads without asyncio. selenium, kubernetes and docker use it."
+      es: "Hablar con APIs WebSocket desde scripts e hilos sin asyncio. selenium, kubernetes y docker la usan."
+    why:
+      en: "It is small, supports proxies and TLS options, and needs no event loop. For asyncio code, the websockets library fits better."
+      es: "Es chica, soporta proxies y opciones de TLS, y no necesita un loop de eventos. Para código con asyncio encaja mejor la librería websockets."
+    example: |
+      import json
+
+      from websocket import create_connection
+
+      ws = create_connection("wss://echo.example.com/ws", timeout=10)
+      ws.send(json.dumps({"tipo": "suscribir", "canal": "precios"}))
+      print(ws.recv())
+      ws.close()
+    docs: https://websocket-client.readthedocs.io/
+
+  - project: isodate
+    use:
+      en: Parsing and formatting ISO 8601 dates, times and especially durations such as P1DT2H30M.
+      es: Leer y escribir fechas, horas y sobre todo duraciones ISO 8601, como P1DT2H30M.
+    solves:
+      en: "Durations from APIs and XML that datetime cannot read, including years and months."
+      es: "Duraciones de APIs y XML que datetime no puede leer, incluidos años y meses."
+    why:
+      en: "It is small and stable. Since Python 3.11, fromisoformat reads almost any ISO date, so isodate matters most for durations."
+      es: "Es chica y estable. Desde Python 3.11, fromisoformat lee casi cualquier fecha ISO, así que isodate importa sobre todo para las duraciones."
+    example: |
+      from datetime import date
+
+      import isodate
+
+      corta = isodate.parse_duration("PT1H30M")
+      print(corta, corta.total_seconds())
+
+      larga = isodate.parse_duration("P1Y2M10D")  # Con años y meses
+      print(date(2026, 1, 31) + larga)
+      print(isodate.duration_isoformat(corta))
+    docs: https://github.com/gweis/isodate
+
+  - project: gitpython
+    use:
+      en: Reading and changing Git repositories from Python, such as commits, branches, diffs and remotes.
+      es: Leer y modificar repositorios Git desde Python, como commits, ramas, diffs y remotos.
+    solves:
+      en: "Scripts that parse the text output of git commands to automate releases, audits or statistics."
+      es: "Scripts que interpretan la salida de texto de los comandos git para automatizar releases, auditorías o estadísticas."
+    why:
+      en: "It gives objects for commits, trees and refs, and calls git for the rest. It needs git installed; pygit2 is an alternative without it."
+      es: "Da objetos para commits, árboles y referencias, y llama a git para el resto. Necesita git instalado; pygit2 es una alternativa sin él."
+    example: |
+      from pathlib import Path
+
+      from git import Actor, Repo
+
+      repo = Repo.init("demo-repo")
+      Path("demo-repo/LEEME.md").write_text("# Demo\n")
+      repo.index.add(["LEEME.md"])
+      autor = Actor("Ada", "ada@example.com")
+      repo.index.commit("Primer commit", author=autor, committer=autor)
+
+      for commit in repo.iter_commits():
+          print(commit.hexsha[:7], commit.author.name, commit.message)
+      print(repo.is_dirty(), repo.head.commit.stats.total)
+    docs: https://gitpython.readthedocs.io/
+
+  - project: decorator
+    use:
+      en: Writing decorators that keep the exact signature of the decorated function.
+      es: Escribir decoradores que mantienen la firma exacta de la función decorada.
+    solves:
+      en: "Decorators that turn every signature into *args and **kwargs, which breaks help, introspection and some frameworks."
+      es: "Decoradores que convierten cada firma en *args y **kwargs, lo que rompe la ayuda, la introspección y algunos frameworks."
+    why:
+      en: "A decorator is a plain function of the original and its arguments. functools.wraps copies the name, but this also keeps the real signature."
+      es: "Un decorador es una función común del original y sus argumentos. functools.wraps copia el nombre, pero esta también conserva la firma real."
+    example: |
+      import inspect
+
+      from decorator import decorator
+
+
+      @decorator
+      def registrar(funcion, *args, **kwargs):
+          print("llamando a", funcion.__name__, args)
+          return funcion(*args, **kwargs)
+
+
+      @registrar
+      def sumar(a, b=1):
+          return a + b
+
+
+      print(sumar(2, 3))
+      print(inspect.signature(sumar))
+    docs: https://github.com/micheles/decorator
+
+  - project: azure-core
+    use:
+      en: "Support library: the shared HTTP pipeline, credentials, errors and paging of the Azure SDK. azure-identity and azure-storage-blob depend on it."
+      es: "Librería de soporte: la canalización HTTP, las credenciales, los errores y la paginación comunes del SDK de Azure. azure-identity y azure-storage-blob dependen de ella."
+    solves:
+      en: "Every Azure client handling retries, logging, errors and authentication in its own way."
+      es: "Que cada cliente de Azure maneje a su manera los reintentos, el logging, los errores y la autenticación."
+    why:
+      en: "Errors and options work the same in every Azure library, so one except clause or retry setting covers all of them."
+      es: "Los errores y las opciones funcionan igual en todas las librerías de Azure, así que un except o un ajuste de reintentos sirve para todas."
+    example: |
+      from azure.core.credentials import AzureKeyCredential
+      from azure.core.exceptions import HttpResponseError, ResourceNotFoundError
+      from azure.core.pipeline.policies import RetryPolicy
+
+      credencial = AzureKeyCredential("clave-de-ejemplo")
+      credencial.update("clave-rotada")  # Sin recrear el cliente
+      reintentos = RetryPolicy(retry_total=5, retry_backoff_factor=0.5)
+      print(reintentos.total_retries)
+
+      # Todos los clientes de Azure lanzan estas mismas excepciones
+      print(issubclass(ResourceNotFoundError, HttpResponseError))
+    docs: https://learn.microsoft.com/python/api/azure-core/
+
+  - project: google-cloud-core
+    use:
+      en: "Support library: the base client, credentials handling and errors shared by the Google Cloud libraries. google-cloud-storage and google-cloud-bigquery depend on it."
+      es: "Librería de soporte: el cliente base, el manejo de credenciales y los errores comunes de las librerías de Google Cloud. google-cloud-storage y google-cloud-bigquery dependen de ella."
+    solves:
+      en: "Each Google Cloud library resolving the project, the credentials and the HTTP session on its own."
+      es: "Que cada librería de Google Cloud resuelva por su cuenta el proyecto, las credenciales y la sesión HTTP."
+    why:
+      en: "It is installed for you with the service libraries; you meet it mostly through google.cloud.exceptions."
+      es: "Se instala sola con las librerías de cada servicio; se la cruza sobre todo a través de google.cloud.exceptions."
+    example: |
+      from google.cloud import exceptions
+
+      # Las librerías de servicios lanzan estas excepciones comunes
+      print(exceptions.NotFound.code, exceptions.Forbidden.code)
+
+
+      def leer(blob):
+          try:
+              return blob.download_as_text()
+          except exceptions.NotFound:
+              return None
+    docs: https://github.com/googleapis/google-cloud-python/tree/main/packages/google-cloud-core
+
+  - project: ptyprocess
+    use:
+      en: "Support library: launches programs in a pseudo terminal so they behave as if a person were typing. pexpect and terminado depend on it."
+      es: "Librería de soporte: lanza programas en una pseudoterminal para que se comporten como si una persona estuviera escribiendo. pexpect y terminado dependen de ella."
+    solves:
+      en: "Programs that change their output or ask for passwords only when they see a real terminal, not a pipe."
+      es: "Programas que cambian su salida o piden contraseñas solo cuando ven una terminal real, no un pipe."
+    why:
+      en: "It is a thin, stable layer over the POSIX pty functions. It does not work on Windows, and for scripting a dialogue pexpect is easier."
+      es: "Es una capa fina y estable sobre las funciones pty de POSIX. No funciona en Windows, y para guionar un diálogo pexpect es más cómoda."
+    example: |
+      import sys
+
+      from ptyprocess import PtyProcessUnicode
+
+      proceso = PtyProcessUnicode.spawn([sys.executable, "-q", "-i"])
+      proceso.write("print(6 * 7)\n")
+      proceso.write("exit()\n")
+
+      salida = ""
+      while proceso.isalive() or "42" not in salida:
+          try:
+              salida += proceso.read()
+          except EOFError:
+              break
+      print("42" in salida)
+    docs: https://ptyprocess.readthedocs.io/
+
+  - project: chardet
+    use:
+      en: Guessing the character encoding of bytes whose encoding is unknown, such as old files, emails or web pages.
+      es: Adivinar la codificación de caracteres de bytes cuya codificación se desconoce, como archivos viejos, correos o páginas web.
+    solves:
+      en: "UnicodeDecodeError, or garbled text, when reading data that is not UTF-8 and comes without a declared encoding."
+      es: "UnicodeDecodeError, o texto ilegible, al leer datos que no están en UTF-8 y vienen sin la codificación declarada."
+    why:
+      en: "It returns the encoding with a confidence score and knows many legacy encodings. requests switched to charset-normalizer, a faster alternative."
+      es: "Devuelve la codificación con un nivel de confianza y conoce muchas codificaciones viejas. requests pasó a charset-normalizer, una alternativa más rápida."
+    example: |
+      import chardet
+
+      datos = "El niño comió ñandú en la estación".encode("latin-1")
+      resultado = chardet.detect(datos)
+      # Es una estimación: con textos cortos la confianza es baja
+      print(resultado["encoding"], round(resultado["confidence"], 2))
+      print(datos.decode(resultado["encoding"]))
+
+      # Para archivos grandes: chardet.universaldetector.UniversalDetector
+    docs: https://chardet.readthedocs.io/
+
+  - project: pexpect
+    use:
+      en: Automating interactive command line programs by waiting for their prompts and answering them, on Unix.
+      es: Automatizar programas interactivos de la línea de comandos esperando sus prompts y respondiéndolos, en Unix.
+    solves:
+      en: "Tools that ask questions or passwords interactively and offer no flag or API to answer them from a script."
+      es: "Herramientas que hacen preguntas o piden contraseñas en forma interactiva y no ofrecen una opción ni una API para responder desde un script."
+    why:
+      en: "expect with patterns and timeouts makes dialogues reliable. IPython depends on it outside Windows. Prefer a real API when one exists."
+      es: "expect con patrones y timeouts vuelve confiables los diálogos. IPython depende de ella fuera de Windows. Si existe una API real, conviene usarla."
+    example: |
+      import sys
+
+      import pexpect
+
+      sesion = pexpect.spawn(
+          sys.executable, ["-q", "-i"], encoding="utf-8", timeout=5
+      )
+      sesion.expect(">>> ")
+      sesion.sendline("sum(range(10))")
+      sesion.expect(">>> ")
+      print(sesion.before.strip().splitlines()[-1])
+      sesion.sendline("exit()")
+      sesion.expect(pexpect.EOF)
+    docs: https://pexpect.readthedocs.io/
+
+  - project: deprecated
+    use:
+      en: A decorator that marks functions, methods and classes as deprecated and warns whoever calls them.
+      es: Un decorador que marca funciones, métodos y clases como obsoletas y avisa a quien las llama.
+    solves:
+      en: "Retiring old APIs politely, with the version and the replacement in the warning, instead of breaking users without notice."
+      es: "Retirar APIs viejas con aviso, con la versión y el reemplazo en el mensaje, en lugar de romperles el código a los usuarios sin avisar."
+    why:
+      en: "It is one line per function and emits a standard DeprecationWarning. llama-index-core and limits depend on it."
+      es: "Es una línea por función y emite un DeprecationWarning estándar. llama-index-core y limits dependen de ella."
+    example: |
+      import warnings
+
+      from deprecated import deprecated
+
+
+      @deprecated(version="2.0", reason="Usá calcular_total()")
+      def total(items):
+          return sum(items)
+
+
+      with warnings.catch_warnings(record=True) as avisos:
+          warnings.simplefilter("always")
+          print(total([1, 2, 3]))
+      print(avisos[0].category.__name__, avisos[0].message)
+    docs: https://deprecated.readthedocs.io/
+
+  - project: async-timeout
+    use:
+      en: "Support library: a timeout context manager for asyncio, from before asyncio.timeout existed. aiohttp and redis depend on it on old Python."
+      es: "Librería de soporte: un administrador de contexto de timeout para asyncio, de antes de que existiera asyncio.timeout. aiohttp y redis dependen de ella en Python viejo."
+    solves:
+      en: "Putting a time limit on a block of async code, not just on a single awaited call."
+      es: "Ponerle un límite de tiempo a un bloque de código asíncrono, no solo a una llamada con await."
+    why:
+      en: "Since Python 3.11 asyncio.timeout does the same and new code should use it; aiohttp and redis only require this on older versions."
+      es: "Desde Python 3.11 asyncio.timeout hace lo mismo y el código nuevo debería usarlo; aiohttp y redis solo la piden en versiones viejas."
+    example: |
+      import asyncio
+
+      from async_timeout import timeout
+
+
+      async def principal():
+          try:
+              async with timeout(0.5):
+                  await asyncio.sleep(0.1)
+                  await asyncio.sleep(2)  # Se corta acá
+          except asyncio.TimeoutError:
+              print("tardó demasiado")
+
+
+      asyncio.run(principal())
+    docs: https://github.com/aio-libs/async-timeout
+
+  - project: asn1crypto
+    use:
+      en: "Support library: parsing and building ASN.1 structures such as X.509 certificates, keys and CMS signatures in pure Python. oscrypto and pyhanko depend on it."
+      es: "Librería de soporte: leer y armar estructuras ASN.1, como certificados X.509, claves y firmas CMS, en Python puro. oscrypto y pyhanko dependen de ella."
+    solves:
+      en: "Reading the fields of certificates and signed documents without OpenSSL or C extensions."
+      es: "Leer los campos de certificados y documentos firmados sin OpenSSL ni extensiones en C."
+    why:
+      en: "It is fast, has no dependencies and covers many formats, but has had no release since 2022; cryptography is the active option."
+      es: "Es rápida, no tiene dependencias y cubre muchos formatos, pero no tiene versiones desde 2022; cryptography es la opción activa."
+    example: |
+      from pathlib import Path
+
+      from asn1crypto import pem, x509
+
+      datos = Path("certificado.pem").read_bytes()
+      if pem.detect(datos):
+          _, _, datos = pem.unarmor(datos)
+
+      cert = x509.Certificate.load(datos)
+      print(cert.subject.human_friendly)
+      print(cert.issuer.human_friendly)
+      print(cert.not_valid_after, cert.public_key.algorithm)
+    docs: https://github.com/wbond/asn1crypto
+
+  - project: toml
+    use:
+      en: Reading and writing TOML files with a json-like loads and dumps API.
+      es: Leer y escribir archivos TOML con una API parecida a la de json, con loads y dumps.
+    solves:
+      en: "Configuration files in TOML, such as pyproject.toml, from Python versions without tomllib."
+      es: "Archivos de configuración en TOML, como pyproject.toml, desde versiones de Python sin tomllib."
+    why:
+      en: "It is simple, but implements TOML 0.5 and has had no release since 2020. New code should read with tomllib and write with tomli-w."
+      es: "Es simple, pero implementa TOML 0.5 y no tiene versiones desde 2020. El código nuevo debería leer con tomllib y escribir con tomli-w."
+    example: |
+      import toml
+
+      texto = """
+      [proyecto]
+      nombre = "ecopy"
+      versiones = ["3.12", "3.13"]
+      """
+      config = toml.loads(texto)
+      print(config["proyecto"]["versiones"])
+
+      config["proyecto"]["activo"] = True
+      print(toml.dumps(config))
+    docs: https://github.com/uiri/toml
+
+  - project: uritemplate
+    use:
+      en: "Support library: expands URI Templates (RFC 6570) such as /repos/{owner}/{repo}{?page} into real URLs. google-api-python-client depends on it."
+      es: "Librería de soporte: expande URI Templates (RFC 6570), como /repos/{owner}/{repo}{?page}, en URLs reales. google-api-python-client depende de ella."
+    solves:
+      en: "Building API URLs by gluing strings, with wrong escaping and empty query parameters."
+      es: "Armar URLs de APIs pegando textos, con escapes mal hechos y parámetros de consulta vacíos."
+    why:
+      en: "It implements every level of the RFC, escapes values correctly and drops the variables you do not pass."
+      es: "Implementa todos los niveles del RFC, escapa bien los valores y omite las variables que no se pasan."
+    example: |
+      from uritemplate import URITemplate, expand
+
+      plantilla = URITemplate(
+          "https://api.github.com/repos/{owner}/{repo}/issues{?state,page}"
+      )
+      print(plantilla.variable_names)
+      print(plantilla.expand(owner="python", repo="cpython", state="open"))
+      print(expand("https://ejemplo.com/buscar{?q}", q="café y té"))
+    docs: https://uritemplate.readthedocs.io/
+
+  - project: langchain-core
+    use:
+      en: The base abstractions of LangChain, such as prompts, chat models, output parsers and the runnable interface to chain them.
+      es: Las abstracciones base de LangChain, como prompts, modelos de chat, parsers de salida y la interfaz runnable para encadenarlos.
+    solves:
+      en: "Changing the LLM provider or the steps of a pipeline without rewriting the code around them."
+      es: "Cambiar de proveedor de LLM o los pasos de un pipeline sin reescribir el código que los rodea."
+    why:
+      en: "It has few dependencies and every integration package implements it, so a chain works with any provider. Streaming and batching come built in."
+      es: "Tiene pocas dependencias y todos los paquetes de integración la implementan, así que una cadena funciona con cualquier proveedor. Trae streaming y lotes."
+    example: |
+      from langchain_core.language_models import FakeListChatModel
+      from langchain_core.output_parsers import StrOutputParser
+      from langchain_core.prompts import ChatPromptTemplate
+
+      prompt = ChatPromptTemplate.from_messages([
+          ("system", "Respondé en una línea."),
+          ("user", "¿Para qué sirve {libreria}?"),
+      ])
+      # Modelo falso para probar; en producción, ChatAnthropic u otro
+      modelo = FakeListChatModel(responses=["Para pedidos HTTP."])
+
+      cadena = prompt | modelo | StrOutputParser()
+      print(cadena.invoke({"libreria": "requests"}))
+    docs: https://python.langchain.com/
+
+  - project: webencodings
+    use:
+      en: "Support library: the character encoding labels and rules of the WHATWG Encoding Standard used by browsers. html5lib, bleach and tinycss2 depend on it."
+      es: "Librería de soporte: las etiquetas y reglas de codificación del estándar Encoding de WHATWG que usan los navegadores. html5lib, bleach y tinycss2 dependen de ella."
+    solves:
+      en: "Decoding HTML and CSS the way browsers do, where a page labeled latin1 is really windows-1252."
+      es: "Decodificar HTML y CSS como lo hacen los navegadores, donde una página marcada como latin1 en realidad es windows-1252."
+    why:
+      en: "It follows the web standard exactly, handles the byte order mark and is pure Python."
+      es: "Sigue exactamente el estándar web, maneja la marca de orden de bytes y es Python puro."
+    example: |
+      import webencodings
+
+      print(webencodings.lookup("latin1").name)  # Para la web: windows-1252
+      print(webencodings.lookup("utf8").name)
+
+      texto, codificacion = webencodings.decode(
+          b"\xef\xbb\xbfcaf\xc3\xa9", "windows-1252"
+      )
+      print(texto, codificacion.name)  # La BOM manda sobre la etiqueta
+    docs: https://github.com/gsnedders/python-webencodings

@@ -33,14 +33,18 @@
   versiones estables de los últimos 7 días de las 500 librerías, desde el RSS por proyecto de PyPI, a diario dentro
   de `ingest`. Página `/releases/`, bloque en la portada y "Última versión" en la ficha. Diseño: sección 8c de
   `docs/design/etapa-8-fuente-de-informacion.md`.
-- 📋 **Guías, ronda 8:** la siguiente sin guía de cada categoría por debajo de 10, más vacantes; recalcular con las
-  77 librerías nuevas del catálogo.
+- 📋 **Guías, ronda 9:** la siguiente sin guía de cada categoría por debajo de 10, más vacantes (mismo criterio que
+  la ronda 8).
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
-- ✅ **Buscador de librerías + auditoría del catálogo** (2026-12-23, falta el PR): combobox arriba de `/library/`
+- ✅ **Guías, ronda 8** (2026-12-23, falta el PR): 40 guías (341 en total), una por cada una de las 20 categorías
+  por debajo de 10 guías más 20 vacantes con las siguientes de todo el catálogo (13 de foundations y 7 de categorías
+  con lugar: dev-tools, http-clients, cloud-devops, security y llm). Datos que cambian el texto: nest-asyncio sin
+  versiones desde 2024, toml desde 2020 y asn1crypto desde 2022; async-timeout reemplazada por asyncio.timeout.
+- ✅ **Buscador de librerías + auditoría del catálogo** (PR #31, 2026-12-23): combobox arriba de `/library/`
   que sugiere al escribir y abre la ficha. Auditoría con ClickPy (`build/auditoria-catalogo.md`): 183 candidatas
   fuera del catálogo; entran 77 elegidas (presidio-analyzer, presidio-anonymizer y scrubadub incluidas), 577 en
   total. Las estrellas pasan a dos corridas por semana (lunes y jueves, una mitad de los repos cada una).

@@ -952,6 +952,67 @@ def test_the_seventh_round_fills_categories_up_to_ten_and_the_rest_from_the_whol
     assert set(per_category).isdisjoint({"cli", "data-science", "serialization", "web"})
 
 
+EIGHTH_ROUND = [
+    "mypy-extensions",
+    "grpcio-tools",
+    "google-cloud-storage",
+    "bcrypt",
+    "anthropic",
+    "nest-asyncio",
+    "structlog",
+    "datasets",
+    "playwright",
+    "pytest-timeout",
+    "sqlglot",
+    "deepdiff",
+    "pypdfium2",
+    "dateparser",
+    "scikit-image",
+    "kafka-python",
+    "ftfy",
+    "h3",
+    "faster-whisper",
+    "pdoc",
+    "exceptiongroup",
+    "distlib",
+    "wcwidth",
+    "sortedcontainers",
+    "websocket-client",
+    "isodate",
+    "gitpython",
+    "decorator",
+    "azure-core",
+    "google-cloud-core",
+    "ptyprocess",
+    "chardet",
+    "pexpect",
+    "deprecated",
+    "async-timeout",
+    "asn1crypto",
+    "toml",
+    "uritemplate",
+    "langchain-core",
+    "webencodings",
+]
+
+
+def test_the_eighth_round_fills_categories_up_to_ten_and_never_past_it():
+    """Una por categoría por debajo de 10 (20, con las 77 librerías nuevas del catálogo) y 20
+    vacantes con las siguientes de todo el catálogo; ninguna de sus categorías pasa de 10 salvo
+    foundations (web ya tenía 12 de rondas anteriores)."""
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in EIGHTH_ROUND if catalog.guide(p) is None] == []
+    assert len(set(EIGHTH_ROUND)) == 40
+    earlier = ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND + THIRD_ROUND + FOURTH_ROUND
+    assert set(EIGHTH_ROUND).isdisjoint(earlier + FIFTH_ROUND + SIXTH_ROUND + SEVENTH_ROUND)
+    per_category = Counter(catalog.library(p).category for p in EIGHTH_ROUND)
+    assert len(per_category) == 21
+    assert per_category["foundations"] == 13
+    guided = Counter(catalog.library(p).category for p in catalog.projects if catalog.guide(p))
+    assert [c for c in per_category if guided[c] > 10 and c != "foundations"] == []
+
+
 # --- Repos excluidos de Descubrir (8b) ---
 
 
