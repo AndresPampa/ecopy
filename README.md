@@ -266,7 +266,12 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
   multidict, tzdata, referencing, propcache).
 - **Guías, ronda 7** ✅: 40 guías más (301 en total), una por cada una de las 18 categorías que seguían por debajo
   de 10 guías más 22 vacantes con las siguientes de todo el catálogo, todas de soporte (de pyasn1 a more-itertools).
-- **Siguiente:** guías, ronda 8.
+- **Buscador de librerías y catálogo de 577** ✅: buscador con sugerencias arriba de `/library/`, 77 librerías nuevas
+  tras auditar ClickPy (presidio y scrubadub incluidas) y estrellas en dos corridas por semana.
+- **Guías, ronda 8** ✅: 40 guías más (341 en total), una por cada una de las 20 categorías que seguían por debajo
+  de 10 guías (siete gracias a las librerías nuevas, como anthropic, datasets o playwright) más 20 vacantes con las
+  siguientes de todo el catálogo, sin pasar de 10 por categoría salvo foundations.
+- **Siguiente:** guías, ronda 9.
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

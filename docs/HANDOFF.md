@@ -1,11 +1,15 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-23 · branch: `buscador-y-catalogo` (desde `193d900`, sin commit); buscador + 77 librerías nuevas.
+> Last updated: 2026-12-23 · branch: `guias-ronda-8` (desde `a40878c`, sin commit); PR #31 mergeado, sin publicar todavía.
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Buscador de librerías + auditoría del catálogo, en `buscador-y-catalogo`, sin commit** (2026-12-23):
+- **Ronda 8 en `guias-ronda-8`, sin commit** (2026-12-23): 341 guías (`EIGHTH_ROUND`: las 20 categorías con
+  pendientes por debajo de 10, siete de ellas gracias a las 77 librerías nuevas, más 20 vacantes con las siguientes
+  de todo el catálogo y el tope de 10 por categoría salvo foundations). Commit y PR:
+  `build/guias-ronda-8-commit.txt` y `-pr.md`.
+- **Buscador de librerías + auditoría del catálogo, mergeado** (PR #31, `a40878c`, 2026-12-23; sale con la corrida diaria):
   combobox arriba de `/library/` (EN/ES) que sugiere hasta 8 librerías al escribir y abre la ficha al elegir
   (`static/finder.js`, `catalog.html`, `site.css`, claves `finder_*` en `i18n.py`). Auditoría con ClickPy
   (`build/auditoria-catalogo.md`, fuera de git): 183 candidatas; entran 77 elegidas por el usuario como "núcleo
@@ -165,16 +169,15 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → buscador + catálogo (sin PR).
+  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → ~~buscador + catálogo~~ (PR #31) → guías, ronda 8 (sin PR).
 - [ ] **Después del merge:** las estrellas de las 77 nuevas (44 repos por mitad aprox.) entran en las corridas del
       lunes 28 y el jueves 31 de diciembre; revisar `data/runs/stars/` (las dos con `complete`, unas 950 consultas
       o menos) y que `/es/library/presidio-analyzer/` muestre estrellas.
-- [ ] **Usuario (opcional):** borrar `build/preview-animaciones/` (139 MB, fuera de git).
-- [ ] **Guías, ronda 8 (cuando se pida):** misma consulta (Session Log del 2026-12-21 (2)). Quedan 13 categorías por
-      debajo de 10 guías (audio-video, cloud-devops, data-engineering, dev-tools, distributed, documentation,
-      files-documents, http-clients, llm, machine-learning, observability, security, testing) y 27 vacantes; las
-      siguientes del catálogo siguen siendo de foundations. Meta: 10 por categoría y luego el 80 % (de 577).
-      Recalcular: las 77 nuevas cambian qué categorías tienen pendientes.
+- [ ] **Verificar producción después de la próxima corrida diaria:** `/es/library/` con el buscador y
+      `/es/library/presidio-analyzer/` con 200.
+- [ ] **Guías, ronda 9 (cuando se pida):** mismo criterio que la ronda 8 (Session Log del 2026-12-23 (3)): quedan 11
+      categorías con pendientes por debajo de 10 (de loguru, responses y python-pptx a langdetect y openai-whisper)
+      y 29 vacantes. Meta: 10 por categoría y luego el 80 % (462 de 577).
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-25; revisar que el registro salga ok (la del 2026-12-18 salió ok).
@@ -375,6 +378,10 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Verificar ejemplos de la ronda 8** (2026-12-23): scikit-image 0.26 deprecó `min_size` en
+  `remove_small_objects` (FutureWarning con `-W error`): usar `max_size`, que también saca los objetos de ese tamaño.
+  chardet 7 detecta bien textos cortos en latin-1 pero con confianza baja (0,11): el ejemplo lo aclara.
+  pytest-timeout: el ejemplo tiene un test que falla a propósito; se verifica corriendo pytest, no con `-W error`.
 - **Verificar ejemplos de la ronda 7** (2026-12-21): moviepy 2.2.1 (sin versiones desde 2025-05) dispara un
   DeprecationWarning interno con NumPy 2.5 (`Setting the shape`): ignorarlo solo a él. lightgbm 4.7 depreca
   `eval_set` (usar `eval_X`/`eval_y`); bokeh avisa si `save()` no recibe `resources`; feast pide `value_type` en
@@ -543,7 +550,8 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   S2 versiones de Python, S3 estrellas, S4 ECharts vs Plotly, S5 Parquet + backfill, S7 correcciones
   y umbrales.
 - `categorias.md` (raíz, ignorado por git) — abordaje de categorías del usuario; ya volcado al PRD.
-- `build/spikes/s4/`, `build/spikes/s5/` (ignorados) — salidas de prototipos; se regeneran con su script.
+- `build/` (ignorado) — limpiado el 2026-12-23; solo queda `auditoria-catalogo.md`. Las salidas de los spikes se
+  regeneran con su script.
 - `docs/prd.md` — PRD vigente (fuente funcional para issues e implementación).
 - `brainstorming.md` — documento funcional original (desactualizado; ignorado por git).
 - `.gitignore` — qué tooling queda local.
@@ -929,3 +937,20 @@ desde 2023-09) no estaban porque no llegan al top 100 de ningún año ni a la li
 de presidio es `data-privacy-stack/presidio` (microsoft/presidio redirige) y el de pandera `unionai-oss/pandera`.
 Estrellas: 916 de ~1000 consultas por hora ya en uso; con 533 repos no entra en una corrida, así que pasan a dos
 mitades con `star_part` (hash SHA-256 del nombre en minúsculas, valores fijados por test).
+
+### 2026-12-23 — PR #31 mergeado; `build/` limpiado
+Commit `835507e` y descripción del PR iguales a `build/buscador-y-catalogo-*` (salvo saltos de línea finales).
+Merge `a40878c`, CI `test` ok; producción todavía sin la corrida diaria. Se borró todo `build/` (textos de PR
+ya mergeados, vistas previas, `site/`, salidas de spikes, ~480 MB) salvo `auditoria-catalogo.md`.
+
+### 2026-12-23 (3) — Guías, ronda 8 (sin commit)
+Rama `guias-ronda-8`. Ranking recalculado con el catálogo de 577 (DuckDB sobre las descargas de 2026, captura más
+reciente por paquete y día): 20 categorías con pendientes por debajo de 10 y 20 vacantes. Criterio de vacantes,
+hecho explícito en esta ronda: las siguientes de todo el catálogo, sin pasar de 10 por categoría salvo foundations
+(en las rondas 6 y 7 salieron todas de foundations por volumen); web ya tenía 12. TDD: `EIGHTH_ROUND` en rojo y
+después las 40 guías. 37 ejemplos corridos aislados con `-W error` (python 3.12): anthropic contra un servidor
+falso local, websocket-client contra un eco local, playwright con Chrome del sistema, pypdfium2 con un PDF de
+reportlab, asn1crypto con un certificado de cryptography; google-cloud-storage, kafka-python y faster-whisper
+revisados contra su API (sin credenciales, broker ni modelo). Dependencias citadas verificadas en `requires_dist` de
+PyPI; chardet y toml no tienen dependientes grandes y van como librerías de uso directo. 40 enlaces con 200. 944
+tests, ruff limpio, 2 de 2 mutaciones en rojo con el árbol restaurado. Sin cambios de plantillas ni CSS.
