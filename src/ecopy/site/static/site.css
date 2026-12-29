@@ -1004,6 +1004,27 @@ input {
   border-radius: 3px;
 }
 
+/* Tooltip del comparador: ECharts no puede aplicar sus estilos en línea con esta CSP. */
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.tip-row .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.tip-value {
+  margin-left: auto;
+  padding-left: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .slot-1 {
   background: var(--series-1);
 }

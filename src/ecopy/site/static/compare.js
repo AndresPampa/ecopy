@@ -122,7 +122,21 @@
           backgroundColor: token('--surface'),
           borderColor: grid,
           textStyle: { color: token('--ink') },
-          valueFormatter: (v) => (v === null || v === undefined ? texts.noData : tipFormat(v)),
+          // El marcado por defecto de ECharts separa nombre y valor con style="…", que la CSP
+          // bloquea: sin esto se leía «pip0,3%». Las clases viven en site.css.
+          formatter: (params) => {
+            const rows = params.map((p) => {
+              const v = p.value[1];
+              const shown = v === null || v === undefined ? texts.noData : tipFormat(v);
+              const slot = state.slots.get(p.seriesName);
+              return (
+                `<span class="tip-row"><span class="swatch slot-${slot}"></span>` +
+                `<span>${echarts.format.encodeHTML(p.seriesName)}</span>` +
+                `<span class="tip-value">${echarts.format.encodeHTML(shown)}</span></span>`
+              );
+            });
+            return `${echarts.format.encodeHTML(params[0].axisValueLabel)}${rows.join('')}`;
+          },
         },
         xAxis: {
           type: 'time',
