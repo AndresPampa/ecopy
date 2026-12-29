@@ -1,6 +1,6 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-23 · branch: `guias-ronda-8` (desde `a40878c`, sin commit); PR #31 mergeado, sin publicar todavía.
+> Last updated: 2026-12-29 · branch: `fix-tooltip-comparador` (desde `f61a43d`, sin commit); PR #31 y #32 en producción.
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
@@ -169,12 +169,10 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → ~~buscador + catálogo~~ (PR #31) → guías, ronda 8 (sin PR).
-- [ ] **Después del merge:** las estrellas de las 77 nuevas (44 repos por mitad aprox.) entran en las corridas del
-      lunes 28 y el jueves 31 de diciembre; revisar `data/runs/stars/` (las dos con `complete`, unas 950 consultas
-      o menos) y que `/es/library/presidio-analyzer/` muestre estrellas.
-- [ ] **Verificar producción después de la próxima corrida diaria:** `/es/library/` con el buscador y
-      `/es/library/presidio-analyzer/` con 200.
+  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → ~~buscador + catálogo~~ (PR #31) → ~~guías, ronda 8~~ (PR #32) → tooltip del comparador (sin PR).
+- [ ] **Estrellas de las 77 nuevas:** el lunes 28 terminó `complete` (686 consultas, 9 con historia nueva, 0
+      pendientes); el jueves 24 cortó por presupuesto (`partial`, 950 consultas, 28 con historia nueva, 6
+      pendientes). Revisar que la corrida del jueves 31 cierre `complete` con los 6 pendientes.
 - [ ] **Guías, ronda 9 (cuando se pida):** mismo criterio que la ronda 8 (Session Log del 2026-12-23 (3)): quedan 11
       categorías con pendientes por debajo de 10 (de loguru, responses y python-pptx a langdetect y openai-whisper)
       y 29 vacantes. Meta: 10 por categoría y luego el 80 % (462 de 577).
@@ -954,3 +952,13 @@ reportlab, asn1crypto con un certificado de cryptography; google-cloud-storage, 
 revisados contra su API (sin credenciales, broker ni modelo). Dependencias citadas verificadas en `requires_dist` de
 PyPI; chardet y toml no tienen dependientes grandes y van como librerías de uso directo. 40 enlaces con 200. 944
 tests, ruff limpio, 2 de 2 mutaciones en rojo con el árbol restaurado. Sin cambios de plantillas ni CSS.
+
+### 2026-12-29 — PR #32 en producción; tooltip del comparador
+Verificado: CI `test` en verde en `0925c96`; `/es/library/` con el buscador, `/es/library/presidio-analyzer/`,
+`/anthropic/` y `/webencodings/` con 200 en https://ecopy.pages.dev. Discover del 25: ok, 200 candidatos, 50
+elegidos. Bug reportado por el usuario: el tooltip de `/compare/` mostraba «pip0,583%». Causa: el marcado por defecto
+de ECharts separa nombre y valor con `style="float:right;margin-left:20px"`, y la CSP `style-src 'self'` lo bloquea
+(Chrome registró 14 violaciones al pasar el mouse; también se perdía el punto de color). Arreglo: `formatter` propio
+en `compare.js` con clases (`.tip-row`, `.tip-value`, `.swatch .slot-N`) en `site.css`, textos por
+`echarts.format.encodeHTML`. Verificado con Playwright y Chrome contra `ecopy serve`: «pip 0,58%» y «uv 0,09%»
+separados, 0 violaciones de CSP. Los tooltips de `charts.js` ya usaban su propio formatter y no tienen el problema.
