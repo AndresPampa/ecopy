@@ -33,14 +33,18 @@
   versiones estables de los últimos 7 días de las 500 librerías, desde el RSS por proyecto de PyPI, a diario dentro
   de `ingest`. Página `/releases/`, bloque en la portada y "Última versión" en la ficha. Diseño: sección 8c de
   `docs/design/etapa-8-fuente-de-informacion.md`.
-- 📋 **Guías, ronda 9:** la siguiente sin guía de cada categoría por debajo de 10, más vacantes (mismo criterio que
-  la ronda 8).
+- 📋 **Guías hacia el 80 %:** 462 de 577 (faltan 81 tras la ronda 9). Primera fase cumplida: toda categoría tiene 10
+  guías o ya no le quedan librerías sin guía. Falta definir el criterio para pasar de 10 por categoría.
 - [ ] **Octubre de 2027:** revisar si endoflife.date pasa a mandar sobre `python_releases.yaml`.
 - 📋 **Después del MVP:** Trending y Seguridad (Fase 3); cuentas y encuestas (Fase 4).
 
 ## Shipped
 
-- ✅ **Guías, ronda 8** (2026-12-23, falta el PR): 40 guías (341 en total), una por cada una de las 20 categorías
+- ✅ **Guías, ronda 9** (2026-12-29, falta el PR): 40 guías (381 en total), una por cada una de las 11 categorías
+  por debajo de 10 guías más 29 vacantes (21 de foundations y 8 de categorías con lugar). Nueve son backports de
+  Python 2 (argparse, enum34, typing, futures, functools32…) y sus guías muestran el módulo estándar; bleach se marca
+  sin mantenimiento desde la 6.4.0 (junio de 2026), y appdirs, py, entrypoints, atomicwrites y future como obsoletas.
+- ✅ **Guías, ronda 8** (PR #32, 2026-12-23): 40 guías (341 en total), una por cada una de las 20 categorías
   por debajo de 10 guías más 20 vacantes con las siguientes de todo el catálogo (13 de foundations y 7 de categorías
   con lugar: dev-tools, http-clients, cloud-devops, security y llm). Datos que cambian el texto: nest-asyncio sin
   versiones desde 2024, toml desde 2020 y asn1crypto desde 2022; async-timeout reemplazada por asyncio.timeout.
