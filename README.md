@@ -271,7 +271,10 @@ Detalle y estado en [`docs/ROADMAP.md`](docs/ROADMAP.md). Cada etapa se trabaja 
 - **Guías, ronda 8** ✅: 40 guías más (341 en total), una por cada una de las 20 categorías que seguían por debajo
   de 10 guías (siete gracias a las librerías nuevas, como anthropic, datasets o playwright) más 20 vacantes con las
   siguientes de todo el catálogo, sin pasar de 10 por categoría salvo foundations.
-- **Siguiente:** guías, ronda 9.
+- **Guías, ronda 9** ✅: 40 guías más (381 en total), una por cada una de las 11 categorías que seguían por debajo
+  de 10 guías más 29 vacantes. Con esta ronda, toda categoría llega a 10 guías o tiene guía en todas sus librerías.
+  Nueve vacantes son backports de Python 2 (argparse, enum34, typing…): sus guías dicen que ya no hacen falta.
+- **Siguiente:** guías hacia el 80 % del catálogo (462 de 577), con el criterio a definir para pasar de 10 por categoría.
 - **Después del MVP:** Trending y Seguridad; cuentas y encuestas.
 
 ## Fuentes de datos

@@ -1,6 +1,7 @@
 # Guías curadas de las fichas: para qué se usa cada librería, qué problema resuelve, por qué
 # conviene y un ejemplo mínimo. Borradores redactados por el agente (2026-12-01, tanda 1 del 2026-12-02 y rondas
-# 2 a 8 del 2026-12-02, 2026-12-10, 2026-12-11, 2026-12-16, 2026-12-21 y 2026-12-23), para revisar.
+# 2 a 9 del 2026-12-02, 2026-12-10, 2026-12-11, 2026-12-16, 2026-12-21, 2026-12-23 y 2026-12-29), para
+# revisar.
 # Reglas (las valida `Catalog.load`):
 # - `project` tiene que estar en libraries.yaml; una guía por proyecto.
 # - `use`, `solves` y `why` en EN y ES, texto plano (sin acentos graves ni <>), hasta 240 caracteres.
@@ -8559,3 +8560,933 @@ guides:
       )
       print(texto, codificacion.name)  # La BOM manda sobre la etiqueta
     docs: https://github.com/gsnedders/python-webencodings
+
+  - project: openai-whisper
+    use:
+      en: "Transcribing and translating speech from audio files with the open Whisper models from OpenAI."
+      es: "Transcribir y traducir voz de archivos de audio con los modelos abiertos Whisper de OpenAI."
+    solves:
+      en: "Turning recordings in many languages into text without a paid service or a cloud account."
+      es: "Pasar a texto grabaciones en muchos idiomas sin un servicio pago ni una cuenta en la nube."
+    why:
+      en: "It is the original implementation and runs on your own machine. For more speed with the same models, faster-whisper is a common alternative."
+      es: "Es la implementación original y corre en tu propia máquina. Para más velocidad con los mismos modelos, faster-whisper es una alternativa común."
+    example: |
+      import whisper
+
+      modelo = whisper.load_model("base")  # Se descarga la primera vez
+      resultado = modelo.transcribe("entrevista.mp3")  # Necesita ffmpeg
+      print(resultado["language"])
+      print(resultado["text"])
+      for tramo in resultado["segments"][:3]:
+          print(round(tramo["start"], 1), tramo["text"])
+    docs: https://github.com/openai/whisper
+
+  - project: duckdb
+    use:
+      en: "Running analytical SQL on local files and DataFrames, inside the Python process."
+      es: "Correr SQL analítico sobre archivos locales y DataFrames, dentro del proceso de Python."
+    solves:
+      en: "Querying CSV, Parquet or JSON files with millions of rows without setting up a database server."
+      es: "Consultar archivos CSV, Parquet o JSON de millones de filas sin montar un servidor de base de datos."
+    why:
+      en: "It installs with pip, has no dependencies and is very fast at aggregations. This site computes its download totals with it."
+      es: "Se instala con pip, no tiene dependencias y es muy rápida para agregaciones. Este sitio calcula con ella sus totales de descargas."
+    example: |
+      import duckdb
+
+      duckdb.sql(
+          "COPY (SELECT range AS id, range % 3 AS grupo FROM range(10))"
+          " TO 'datos.parquet'"
+      )
+      resumen = duckdb.sql(
+          "SELECT grupo, count(*) AS filas, sum(id) AS total"
+          " FROM 'datos.parquet' GROUP BY grupo ORDER BY grupo"
+      )
+      print(resumen.fetchall())
+    docs: https://duckdb.org/docs/stable/clients/python/overview
+
+  - project: trio
+    use:
+      en: "Writing concurrent async programs with structured concurrency, as an alternative to asyncio."
+      es: "Escribir programas async concurrentes con concurrencia estructurada, como alternativa a asyncio."
+    solves:
+      en: "Tasks left running on their own, or errors that go unnoticed, when many coroutines run at once."
+      es: "Tareas que quedan sueltas, o errores que pasan desapercibidos, cuando corren muchas corrutinas a la vez."
+    why:
+      en: "Every task lives inside a nursery that waits for it and cancels the rest if one fails. Its design inspired asyncio.TaskGroup, and anyio can run on top of it."
+      es: "Cada tarea vive dentro de un nursery que la espera y cancela las demás si una falla. Su diseño inspiró asyncio.TaskGroup, y anyio puede correr sobre ella."
+    example: |
+      import trio
+
+
+      async def descargar(nombre, segundos):
+          await trio.sleep(segundos)
+          print("listo", nombre)
+
+
+      async def main():
+          async with trio.open_nursery() as nursery:
+              nursery.start_soon(descargar, "a", 0.2)
+              nursery.start_soon(descargar, "b", 0.1)
+          print("las dos terminaron")
+
+
+      trio.run(main)
+    docs: https://trio.readthedocs.io/
+
+  - project: python-pptx
+    use:
+      en: "Creating and editing PowerPoint presentations (.pptx) from Python."
+      es: "Crear y editar presentaciones de PowerPoint (.pptx) desde Python."
+    solves:
+      en: "Building recurring reports as slides by hand, copying numbers and tables every week."
+      es: "Armar a mano informes recurrentes en diapositivas, copiando números y tablas cada semana."
+    why:
+      en: "It writes the format directly, so it needs neither PowerPoint nor LibreOffice, and it can start from a company template."
+      es: "Escribe el formato directamente, así que no necesita PowerPoint ni LibreOffice, y puede partir de una plantilla de la empresa."
+    example: |
+      from pptx import Presentation
+      from pptx.util import Inches
+
+      presentacion = Presentation()
+      diapo = presentacion.slides.add_slide(presentacion.slide_layouts[5])
+      diapo.shapes.title.text = "Ventas de marzo"
+      forma = diapo.shapes.add_table(
+          2, 2, Inches(1), Inches(2), Inches(6), Inches(1)
+      )
+      tabla = forma.table
+      tabla.cell(0, 0).text = "Región"
+      tabla.cell(0, 1).text = "Total"
+      tabla.cell(1, 0).text = "Norte"
+      tabla.cell(1, 1).text = "1.200"
+      presentacion.save("informe.pptx")
+    docs: https://python-pptx.readthedocs.io/en/latest/
+
+  - project: phonenumbers
+    use:
+      en: "Parsing, validating and formatting phone numbers from any country."
+      es: "Leer, validar y dar formato a números de teléfono de cualquier país."
+    solves:
+      en: "Phone numbers typed in many ways, with or without country code, spaces or a leading zero."
+      es: "Teléfonos escritos de muchas formas, con o sin código de país, espacios o el cero inicial."
+    why:
+      en: "It is a port of libphonenumber, the Google library that Android uses, and its data on numbering plans is updated often."
+      es: "Es una versión de libphonenumber, la librería de Google que usa Android, y sus datos de planes de numeración se actualizan seguido."
+    example: |
+      import phonenumbers
+      from phonenumbers import PhoneNumberFormat
+
+      numero = phonenumbers.parse("011 4321-5678", "AR")
+      print(phonenumbers.is_valid_number(numero))
+      print(phonenumbers.format_number(numero, PhoneNumberFormat.E164))
+      internacional = PhoneNumberFormat.INTERNATIONAL
+      print(phonenumbers.format_number(numero, internacional))
+    docs: https://github.com/daviddrysdale/python-phonenumbers
+
+  - project: qrcode
+    use:
+      en: "Generating QR codes as images or SVG."
+      es: "Generar códigos QR como imágenes o SVG."
+    solves:
+      en: "Turning a link, a text or Wi-Fi details into a code that a phone can scan."
+      es: "Convertir un enlace, un texto o los datos de una red wifi en un código que un teléfono pueda escanear."
+    why:
+      en: "The common case takes one line, and you can choose the error correction level and the size. SVG output needs no extra dependency; PNG needs Pillow or pypng."
+      es: "El caso común es una línea, y se puede elegir el nivel de corrección de errores y el tamaño. El SVG no pide dependencias extra; el PNG pide Pillow o pypng."
+    example: |
+      import qrcode
+      from qrcode.image.svg import SvgPathImage
+
+      qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M)
+      qr.add_data("https://ecopy.pages.dev")
+      qr.make(fit=True)
+      print("versión", qr.version, "con", qr.modules_count, "módulos")
+      qr.make_image(image_factory=SvgPathImage).save("enlace.svg")
+    docs: https://github.com/lincolnloop/python-qrcode
+
+  - project: langdetect
+    use:
+      en: "Detecting the language of a text."
+      es: "Detectar el idioma de un texto."
+    solves:
+      en: "Sorting or filtering texts by language when they arrive mixed, such as reviews or messages."
+      es: "Separar o filtrar textos por idioma cuando llegan mezclados, como reseñas o mensajes."
+    why:
+      en: "It is pure Python, knows 55 languages and returns probabilities. It is random by default, so fix the seed for repeatable results. Its last release is from 2021."
+      es: "Es Python puro, reconoce 55 idiomas y devuelve probabilidades. Por defecto es aleatoria: conviene fijar la semilla para tener resultados repetibles. Su última versión es de 2021."
+    example: |
+      from langdetect import DetectorFactory, detect, detect_langs
+
+      DetectorFactory.seed = 0  # Sin esto, el resultado puede variar
+      print(detect("La librería detecta el idioma de este texto."))
+      print(detect_langs("This sentence is written in English."))
+    docs: https://github.com/Mimino666/langdetect
+
+  - project: loguru
+    use:
+      en: "Logging from scripts and services with a ready-to-use logger."
+      es: "Registrar logs desde scripts y servicios con un logger listo para usar."
+    solves:
+      en: "The setup the logging module needs before it shows anything useful: handlers, formats and file rotation."
+      es: "La configuración que pide el módulo logging antes de mostrar algo útil: handlers, formatos y rotación de archivos."
+    why:
+      en: "One import gives colored output, and one line adds a file with rotation and retention. Its tracebacks also show the values of the variables."
+      es: "Con un import ya hay salida con colores, y una línea suma un archivo con rotación y retención. Sus tracebacks muestran además el valor de las variables."
+    example: |
+      from loguru import logger
+
+      logger.add("app.log", rotation="10 MB", retention="7 days")
+      logger.info("Procesando {} archivos", 3)
+
+
+      @logger.catch
+      def dividir(a, b):
+          return a / b
+
+
+      dividir(1, 0)  # Registra el error con las variables, sin cortar
+    docs: https://loguru.readthedocs.io/en/stable/
+
+  - project: humanize
+    use:
+      en: "Turning numbers, dates and sizes into text that reads naturally."
+      es: "Convertir números, fechas y tamaños en texto que se lee con naturalidad."
+    solves:
+      en: "Showing 1048576 bytes or a raw timestamp in an interface, when people expect 1.0 MiB or 3 minutes ago."
+      es: "Mostrar 1048576 bytes o una marca de tiempo cruda en una interfaz, cuando la gente espera 1.0 MiB o hace 3 minutos."
+    why:
+      en: "It has no dependencies and includes translations into many languages, Spanish among them."
+      es: "No tiene dependencias e incluye traducciones a muchos idiomas, entre ellos el español."
+    example: |
+      import datetime as dt
+
+      import humanize
+
+      print(humanize.naturalsize(1_048_576, binary=True))
+      print(humanize.intcomma(1234567))
+      print(humanize.naturaltime(dt.timedelta(minutes=3)))
+      humanize.i18n.activate("es_ES")
+      print(humanize.naturaltime(dt.timedelta(minutes=3)))
+      humanize.i18n.deactivate()
+    docs: https://humanize.readthedocs.io/
+
+  - project: tldextract
+    use:
+      en: "Splitting a URL or host name into subdomain, domain and public suffix."
+      es: "Separar una URL o un nombre de host en subdominio, dominio y sufijo público."
+    solves:
+      en: "Getting the real domain of addresses such as news.bbc.co.uk, where splitting on dots gets it wrong."
+      es: "Obtener el dominio real de direcciones como news.bbc.co.uk, donde cortar por los puntos da mal."
+    why:
+      en: "It uses the Public Suffix List, the same list browsers use, and ships a copy of it for when there is no network."
+      es: "Usa la Public Suffix List, la misma lista que usan los navegadores, y trae una copia para cuando no hay red."
+    example: |
+      import tldextract
+
+      extraer = tldextract.TLDExtract(suffix_list_urls=())  # Sin red
+      partes = extraer("https://news.bbc.co.uk/mundo")
+      print(partes.subdomain, partes.domain, partes.suffix)
+      print(partes.top_domain_under_public_suffix)
+    docs: https://github.com/john-kurkowski/tldextract
+
+  - project: responses
+    use:
+      en: "Faking HTTP responses for requests in tests."
+      es: "Simular respuestas HTTP de requests en los tests."
+    solves:
+      en: "Tests that depend on an external API: slow, flaky and impossible to run offline."
+      es: "Tests que dependen de una API externa: lentos, inestables e imposibles de correr sin red."
+    why:
+      en: "Sentry maintains it, it intercepts requests without changing your code, and a request with no registered response fails instead of going out."
+      es: "La mantiene Sentry, intercepta requests sin cambiar tu código, y un pedido sin respuesta registrada falla en vez de salir a la red."
+    example: |
+      import requests
+      import responses
+
+      URL = "https://api.github.com/repos/python/cpython"
+
+
+      @responses.activate
+      def test_estrellas():
+          responses.get(URL, json={"stargazers_count": 70000})
+          datos = requests.get(URL, timeout=10).json()
+          assert datos["stargazers_count"] == 70000
+    docs: https://github.com/getsentry/responses
+
+  - project: importlib-resources
+    use:
+      en: "Backport of importlib.resources with the newest features, for reading files shipped inside a package."
+      es: "Backport de importlib.resources con las novedades más recientes, para leer archivos que vienen dentro de un paquete."
+    solves:
+      en: "Finding data files such as templates or JSON inside an installed package, even when it is zipped."
+      es: "Encontrar archivos de datos, como plantillas o JSON, dentro de un paquete instalado, aunque esté comprimido."
+    why:
+      en: "It tracks the standard library module ahead of time. On recent Python, importlib.resources is usually enough."
+      es: "Va por delante del módulo de la biblioteca estándar. En versiones recientes de Python, importlib.resources suele alcanzar."
+    example: |
+      from importlib_resources import as_file, files
+
+      carpeta = files("importlib_resources")
+      print(sorted(p.name for p in carpeta.iterdir())[:3])
+      with as_file(carpeta / "__init__.py") as ruta:  # Ruta real en disco
+          print(ruta.exists())
+    docs: https://importlib-resources.readthedocs.io/en/latest/
+
+  - project: bleach
+    use:
+      en: "Cleaning HTML that comes from users, keeping only the tags and attributes you allow."
+      es: "Limpiar HTML que viene de usuarios, dejando solo las etiquetas y los atributos permitidos."
+    solves:
+      en: "Cross-site scripting (XSS) when a site shows comments or texts written by others."
+      es: "Ataques XSS (inyección de scripts) cuando un sitio muestra comentarios o textos escritos por otros."
+    why:
+      en: "It was the usual choice for years, but 6.4.0 (June 2026) is its final release, with no more security fixes. For new code, look at nh3."
+      es: "Fue la opción habitual durante años, pero la 6.4.0 (junio de 2026) es su última versión, sin más arreglos de seguridad. Para código nuevo, conviene mirar nh3."
+    example: |
+      # Sin más versiones desde junio de 2026: para código nuevo, nh3
+      import bleach
+
+      texto = '<b>Hola</b> <script>alert(1)</script> <a href="/x">ver</a>'
+      permitido = {"a": ["href"]}
+      print(bleach.clean(texto, tags={"b", "a"}, attributes=permitido))
+      print(bleach.linkify("Más en https://ecopy.pages.dev"))
+    docs: https://bleach.readthedocs.io/en/latest/
+
+  - project: toolz
+    use:
+      en: "Functional utilities for iterables, dictionaries and functions, such as grouping, pipelines and currying. dask depends on it."
+      es: "Utilidades funcionales para iterables, diccionarios y funciones, como agrupar, encadenar y currificar. dask depende de ella."
+    solves:
+      en: "Data-processing chains written as nested loops and temporary dictionaries."
+      es: "Cadenas de procesamiento de datos escritas como bucles anidados y diccionarios temporales."
+    why:
+      en: "It is pure Python, works lazily on streams of data and has a faster C version called cytoolz."
+      es: "Es Python puro, trabaja en forma perezosa sobre flujos de datos y tiene una versión más rápida en C llamada cytoolz."
+    example: |
+      from toolz import frequencies, groupby, pipe, take
+
+      ventas = [("norte", 10), ("sur", 4), ("norte", 7), ("este", 2)]
+      print(groupby(lambda v: v[0], ventas)["norte"])
+      print(frequencies(region for region, _ in ventas))
+      cuadrados = pipe(range(10**9), lambda xs: (x * x for x in xs))
+      print(list(take(3, cuadrados)))  # Perezoso: no recorre todo
+    docs: https://toolz.readthedocs.io/en/latest/
+
+  - project: future
+    use:
+      en: "Writing code that runs on both Python 2 and 3, plus the futurize tool to port old code."
+      es: "Escribir código que corra en Python 2 y 3, más la herramienta futurize para migrar código viejo."
+    solves:
+      en: "Migrating a Python 2 codebase to Python 3 module by module, without breaking it along the way."
+      es: "Migrar un código de Python 2 a Python 3 módulo por módulo, sin romperlo en el camino."
+    why:
+      en: "Its own authors say it should no longer be needed now that Python 2 has reached its end of life: use it to port legacy code, not in new code."
+      es: "Sus propios autores dicen que ya no debería hacer falta, porque Python 2 llegó al fin de su vida: sirve para migrar código heredado, no para código nuevo."
+    example: |
+      # Código viejo compatible con Python 2 y 3; en código nuevo no hace falta
+      from builtins import range, str
+      from future.utils import iteritems
+
+      precios = {"pan": 1.5, "leche": 2}
+      for nombre, precio in iteritems(precios):
+          print(str(nombre), precio)
+      print(list(range(3)))
+      # Para migrar un archivo: futurize --stage1 -w modulo.py
+    docs: https://python-future.org/
+
+  - project: py
+    use:
+      en: "Support library: path, ini and I/O utilities from the early days of pytest, now in maintenance mode. retry depends on it."
+      es: "Librería de soporte: utilidades de rutas, archivos ini y entrada y salida de los comienzos de pytest, hoy en modo mantenimiento. retry depende de ella."
+    solves:
+      en: "Handling paths and files through one object, before pathlib existed, as in the old tmpdir fixture of pytest."
+      es: "Manejar rutas y archivos con un solo objeto, antes de que existiera pathlib, como en el viejo fixture tmpdir de pytest."
+    why:
+      en: "Its authors say it should not be used in new code. pytest now carries the parts it needs, and pathlib covers paths."
+      es: "Sus autores dicen que no debe usarse en código nuevo. pytest ya trae las partes que necesita, y pathlib cubre las rutas."
+    example: |
+      # En modo mantenimiento: en código nuevo, pathlib
+      import py
+
+      carpeta = py.path.local.mkdtemp()
+      archivo = carpeta.join("notas.txt")
+      archivo.write("hola")
+      print(archivo.read(), archivo.ext, archivo.size())
+      carpeta.remove()
+    docs: https://py.readthedocs.io/
+
+  - project: zope-interface
+    use:
+      en: "Support library: interfaces that classes declare and that can be checked. Twisted, Pyramid and Scrapy depend on it."
+      es: "Librería de soporte: interfaces que las clases declaran y que se pueden verificar. Twisted, Pyramid y Scrapy dependen de ella."
+    solves:
+      en: "Stating which methods a component must offer, and finding out which objects comply, beyond duck typing."
+      es: "Decir qué métodos tiene que ofrecer un componente, y saber qué objetos cumplen, más allá del duck typing."
+    why:
+      en: "It is mature, has a C extension and also offers adapters and component registries. For static type checking, typing.Protocol usually fits better."
+      es: "Es madura, tiene una extensión en C y además ofrece adaptadores y registros de componentes. Para chequeo estático de tipos suele encajar mejor typing.Protocol."
+    example: |
+      from zope.interface import Interface, implementer
+      from zope.interface.verify import verifyObject
+
+
+      class INotificador(Interface):
+          def enviar(mensaje):
+              """Envía un mensaje."""
+
+
+      @implementer(INotificador)
+      class Correo:
+          def enviar(self, mensaje):
+              print("correo:", mensaje)
+
+
+      print(INotificador.providedBy(Correo()))
+      print(verifyObject(INotificador, Correo()))
+    docs: https://zopeinterface.readthedocs.io/
+
+  - project: pdfminer-six
+    use:
+      en: "Extracting text and layout information from PDF files."
+      es: "Extraer texto e información de la disposición de archivos PDF."
+    solves:
+      en: "Getting text out of a PDF with positions and blocks, not just one flat string."
+      es: "Sacar el texto de un PDF con posiciones y bloques, no solo como una cadena plana."
+    why:
+      en: "It is pure Python and very detailed, and pdfplumber is built on top of it."
+      es: "Es Python puro y muy detallada, y pdfplumber está construida sobre ella."
+    example: |
+      from pdfminer.high_level import extract_pages, extract_text
+      from pdfminer.layout import LTTextContainer
+
+      print(extract_text("informe.pdf")[:200])
+      for pagina in extract_pages("informe.pdf", maxpages=1):
+          for bloque in pagina:
+              if isinstance(bloque, LTTextContainer):
+                  x, y = round(bloque.x0), round(bloque.y0)
+                  print(x, y, bloque.get_text().strip())
+    docs: https://pdfminersix.readthedocs.io/en/latest/
+
+  - project: apscheduler
+    use:
+      en: "Running Python functions on a schedule inside the program: every few minutes, with cron rules or on a date."
+      es: "Correr funciones de Python según un calendario dentro del programa: cada tantos minutos, con reglas de cron o en una fecha."
+    solves:
+      en: "Periodic tasks that would otherwise need an external cron or a homemade loop with sleep."
+      es: "Tareas periódicas que de otro modo piden un cron externo o un bucle casero con sleep."
+    why:
+      en: "It runs in the same process without a broker and can store jobs in a database so they survive restarts. Version 4 is a rewrite, still in alpha."
+      es: "Corre en el mismo proceso sin broker y puede guardar las tareas en una base de datos para que sobrevivan a un reinicio. La versión 4 es una reescritura, todavía en alfa."
+    example: |
+      import time
+
+      from apscheduler.schedulers.background import BackgroundScheduler
+
+
+      def avisar():
+          print("chequeo", time.strftime("%H:%M:%S"))
+
+
+      programador = BackgroundScheduler()
+      programador.add_job(avisar, "interval", seconds=1)
+      programador.add_job(avisar, "cron", day_of_week="mon-fri", hour=9)
+      programador.start()
+      time.sleep(2.5)
+      programador.shutdown()
+    docs: https://apscheduler.readthedocs.io/en/3.x/
+
+  - project: appdirs
+    use:
+      en: "Support library: finds the folders for settings, cache and data on each operating system. fs and pyppeteer depend on it."
+      es: "Librería de soporte: encuentra las carpetas de configuración, caché y datos de cada sistema operativo. fs y pyppeteer dependen de ella."
+    solves:
+      en: "Saving settings or cache where each system expects them, instead of in a hidden folder in the home directory."
+      es: "Guardar configuración o caché donde cada sistema la espera, en vez de en una carpeta oculta del directorio personal."
+    why:
+      en: "Its authors declared it deprecated. For new code, platformdirs is the maintained fork with the same API."
+      es: "Sus autores la declararon obsoleta. Para código nuevo, platformdirs es el fork mantenido con la misma API."
+    example: |
+      # Obsoleta: en código nuevo, platformdirs (misma API)
+      from appdirs import user_cache_dir, user_config_dir
+
+      print(user_config_dir("MiApp", "MiEmpresa"))
+      print(user_cache_dir("MiApp", "MiEmpresa"))
+    docs: https://github.com/ActiveState/appdirs
+
+  - project: pyrsistent
+    use:
+      en: "Immutable, persistent data structures: vectors, maps and sets that return a new version on every change."
+      es: "Estructuras de datos inmutables y persistentes: vectores, mapas y conjuntos que devuelven una versión nueva en cada cambio."
+    solves:
+      en: "Bugs caused by shared mutable state, without copying the whole structure on every change."
+      es: "Errores por estado mutable compartido, sin copiar toda la estructura en cada cambio."
+    why:
+      en: "Each new version shares most of its memory with the previous one, and evolvers allow many changes at once. Its last release is from October 2023."
+      es: "Cada versión nueva comparte casi toda la memoria con la anterior, y los evolvers permiten muchos cambios de una vez. Su última versión es de octubre de 2023."
+    example: |
+      from pyrsistent import freeze, pmap, pvector
+
+      precios = pmap({"pan": 1.5})
+      nuevos = precios.set("leche", 2)
+      print(precios, nuevos)  # El original no cambió
+      lista = pvector([1, 2, 3]).append(4)
+      print(lista, lista.set(0, 10))
+      print(freeze({"a": [1, 2]}))  # Congela en profundidad
+    docs: https://pyrsistent.readthedocs.io/en/latest/
+
+  - project: entrypoints
+    use:
+      en: "Support library: discovers and loads the entry points of installed packages. papermill depends on it."
+      es: "Librería de soporte: descubre y carga los entry points de los paquetes instalados. papermill depende de ella."
+    solves:
+      en: "Finding the plugins that other packages register, such as commands, kernels or exporters."
+      es: "Encontrar los plugins que registran otros paquetes, como comandos, kernels o exportadores."
+    why:
+      en: "It is in maintenance-only mode: its authors recommend importlib.metadata from the standard library for new code."
+      es: "Está en modo solo mantenimiento: sus autores recomiendan importlib.metadata, de la biblioteca estándar, para código nuevo."
+    example: |
+      # Solo mantenimiento: en código nuevo, importlib.metadata
+      import entrypoints
+
+      for punto in entrypoints.get_group_all("console_scripts")[:3]:
+          print(punto.name, "->", punto.module_name)
+    docs: https://entrypoints.readthedocs.io/en/latest/
+
+  - project: diskcache
+    use:
+      en: "A disk-backed cache that works like a dictionary, also across processes."
+      es: "Una caché en disco que funciona como un diccionario, también entre procesos."
+    solves:
+      en: "Repeating expensive computations or API calls after every restart because the cache lived only in memory."
+      es: "Repetir cálculos o llamadas a APIs costosos después de cada reinicio porque la caché vivía solo en memoria."
+    why:
+      en: "It is pure Python on top of SQLite, safe across threads and processes, and supports expiration and a memoize decorator."
+      es: "Es Python puro sobre SQLite, segura entre hilos y procesos, y tiene vencimiento y un decorador memoize."
+    example: |
+      import time
+
+      from diskcache import Cache
+
+      cache = Cache("cache-dir")
+
+
+      @cache.memoize(expire=3600)
+      def lento(n):
+          time.sleep(1)
+          return n * 2
+
+
+      print(lento(21))  # Tarda un segundo
+      print(lento(21))  # Sale del disco al instante
+      cache.set("token", "abc", expire=60)
+      print(cache.get("token"))
+    docs: https://grantjenks.com/docs/diskcache/
+
+  - project: pyiceberg
+    use:
+      en: "Reading and writing Apache Iceberg tables from Python, without Spark or the JVM."
+      es: "Leer y escribir tablas de Apache Iceberg desde Python, sin Spark ni la JVM."
+    solves:
+      en: "Working with large data lake tables that have schemas, partitions and versions, from a script or a notebook."
+      es: "Trabajar con tablas grandes de un data lake, con esquemas, particiones y versiones, desde un script o un notebook."
+    why:
+      en: "It is the official implementation of the Iceberg project, and it works with REST, Glue, Hive or SQL catalogs and with PyArrow."
+      es: "Es la implementación oficial del proyecto Iceberg, y funciona con catálogos REST, Glue, Hive o SQL y con PyArrow."
+    example: |
+      from pathlib import Path
+
+      import pyarrow as pa
+      from pyiceberg.catalog.sql import SqlCatalog
+
+      lago = Path("lago").resolve()
+      lago.mkdir(exist_ok=True)
+      catalogo = SqlCatalog(
+          "local", uri=f"sqlite:///{lago}/catalogo.db", warehouse=lago.as_uri()
+      )
+      catalogo.create_namespace("ventas")
+      datos = pa.table({"region": ["norte", "sur"], "total": [10, 4]})
+      tabla = catalogo.create_table("ventas.marzo", schema=datos.schema)
+      tabla.append(datos)
+      print(tabla.scan(row_filter="total > 5").to_arrow().to_pylist())
+    docs: https://py.iceberg.apache.org/
+
+  - project: unidecode
+    use:
+      en: "Transliterating Unicode text into plain ASCII."
+      es: "Transliterar texto Unicode a ASCII simple."
+    solves:
+      en: "Building slugs, file names or search keys from text with accents or in other alphabets."
+      es: "Armar slugs, nombres de archivo o claves de búsqueda a partir de texto con tildes o en otros alfabetos."
+    why:
+      en: "It covers many scripts, not just accents, and has no dependencies. Its license is GPL; text-unidecode does the same under the Artistic license."
+      es: "Cubre muchos sistemas de escritura, no solo tildes, y no tiene dependencias. Su licencia es GPL; text-unidecode hace lo mismo bajo la licencia Artistic."
+    example: |
+      from unidecode import unidecode
+
+      print(unidecode("Ñandú, café y pingüino"))
+      print(unidecode("Москва"))
+      print(unidecode("北京"))
+    docs: https://github.com/avian2/unidecode
+
+  - project: holidays
+    use:
+      en: "Knowing whether a date is a public holiday, by country and by region."
+      es: "Saber si una fecha es feriado, por país y por región."
+    solves:
+      en: "Computing business days or schedules with a list of holidays kept by hand every year."
+      es: "Calcular días hábiles o calendarios con una lista de feriados mantenida a mano cada año."
+    why:
+      en: "It covers 250 country codes and many regions, includes movable holidays and publishes new versions every few weeks."
+      es: "Cubre 250 códigos de país y muchas regiones, incluye los feriados móviles y publica versiones nuevas cada pocas semanas."
+    example: |
+      from datetime import date
+
+      import holidays
+
+      feriados = holidays.country_holidays("AR", years=2026)
+      print(date(2026, 7, 9) in feriados, feriados.get(date(2026, 7, 9)))
+      madrid = holidays.country_holidays("ES", subdiv="MD", years=2026)
+      for dia, nombre in sorted(madrid.items())[:3]:
+          print(dia, nombre)
+    docs: https://holidays.readthedocs.io/en/latest/
+
+  - project: pbr
+    use:
+      en: "Support library: a setuptools plugin that takes the version, authors and changelog from git. OpenStack libraries such as oslo.config depend on it."
+      es: "Librería de soporte: un plugin de setuptools que toma de git la versión, los autores y el changelog. Librerías de OpenStack como oslo.config dependen de ella."
+    solves:
+      en: "Repeating in setup.py data that already lives in git, such as the version or the list of files."
+      es: "Repetir en setup.py datos que ya están en git, como la versión o la lista de archivos."
+    why:
+      en: "It standardized packaging across OpenStack. Outside that ecosystem, pyproject.toml with setuptools-scm or hatch-vcs is usually a better fit."
+      es: "Unificó el empaquetado en todo OpenStack. Fuera de ese ecosistema suele encajar mejor pyproject.toml con setuptools-scm o hatch-vcs."
+    example: |
+      # setup.py de un proyecto con pbr; los datos van en setup.cfg
+      import setuptools
+
+      setuptools.setup(setup_requires=["pbr"], pbr=True)
+
+      # setup.cfg:
+      # [metadata]
+      # name = mi-paquete
+      # La versión sale del último tag de git.
+    docs: https://docs.openstack.org/pbr/latest/
+
+  - project: deltalake
+    use:
+      en: "Reading and writing Delta Lake tables from Python, without Spark."
+      es: "Leer y escribir tablas de Delta Lake desde Python, sin Spark."
+    solves:
+      en: "Updating Parquet files in a data lake with transactions, versions and time travel."
+      es: "Actualizar archivos Parquet de un data lake con transacciones, versiones y viaje en el tiempo."
+    why:
+      en: "It is built on delta-rs, written in Rust, and works with pandas, PyArrow and Polars."
+      es: "Está hecha sobre delta-rs, escrita en Rust, y funciona con pandas, PyArrow y Polars."
+    example: |
+      import pandas as pd
+      from deltalake import DeltaTable, write_deltalake
+
+      marzo = pd.DataFrame({"region": ["norte"], "total": [10]})
+      abril = pd.DataFrame({"region": ["sur"], "total": [4]})
+      write_deltalake("ventas", marzo)
+      write_deltalake("ventas", abril, mode="append")
+      tabla = DeltaTable("ventas")
+      print(tabla.version(), len(tabla.to_pandas(engine="datafusion")), "filas")
+      inicial = DeltaTable("ventas", version=0)  # Viaje en el tiempo
+      print(inicial.to_pandas(engine="datafusion"))
+    docs: https://delta-io.github.io/delta-rs/
+
+  - project: argparse
+    use:
+      en: "Old backport of the argparse module for Python 2.6 and 3.1. Since Python 2.7 and 3.2 it is part of the standard library."
+      es: "Backport viejo del módulo argparse para Python 2.6 y 3.1. Desde Python 2.7 y 3.2 es parte de la biblioteca estándar."
+    solves:
+      en: "Having argparse on Python versions that did not include it yet."
+      es: "Tener argparse en versiones de Python que todavía no lo incluían."
+    why:
+      en: "It is not needed today: if a requirements file still lists it, it can be removed and the standard module used instead."
+      es: "Hoy no hace falta: si un archivo de requisitos todavía lo lista, se puede quitar y usar el módulo estándar."
+    example: |
+      # No hace falta instalarlo: argparse viene con Python
+      import argparse
+
+      parser = argparse.ArgumentParser(description="Saluda")
+      parser.add_argument("nombre")
+      parser.add_argument("--veces", type=int, default=1)
+      args = parser.parse_args(["Ada", "--veces", "2"])
+      for _ in range(args.veces):
+          print("Hola,", args.nombre)
+    docs: https://docs.python.org/3/library/argparse.html
+
+  - project: trafilatura
+    use:
+      en: "Extracting the main text and metadata of web pages, leaving out menus, footers and ads."
+      es: "Extraer el texto principal y los metadatos de páginas web, dejando afuera menús, pies y publicidad."
+    solves:
+      en: "Turning articles and blog posts into clean text for search, analysis or building a corpus."
+      es: "Convertir artículos y posts en texto limpio para búsquedas, análisis o armar un corpus."
+    why:
+      en: "It handles many page layouts and returns text, Markdown, JSON or XML with the title, author and date."
+      es: "Funciona con muchos diseños de página y devuelve texto, Markdown, JSON o XML con el título, el autor y la fecha."
+    example: |
+      import trafilatura
+
+      html = """<html><head><title>Python crece</title></head><body>
+      <nav>Inicio | Contacto</nav><article><h1>Python crece</h1>
+      <p>El uso de Python siguió subiendo durante todo el año pasado,
+      según los datos de descargas de los paquetes más populares.</p>
+      <p>Las librerías de datos y de inteligencia artificial explican
+      buena parte del aumento, junto con las herramientas nuevas.</p>
+      </article><footer>Todos los derechos reservados</footer></body></html>"""
+      print(trafilatura.extract(html))
+      print(trafilatura.extract_metadata(html).title)
+      # Con red: trafilatura.fetch_url("https://...")
+    docs: https://trafilatura.readthedocs.io/en/latest/
+
+  - project: enum34
+    use:
+      en: "Old backport of the enum module for Python versions before 3.4."
+      es: "Backport viejo del módulo enum para versiones de Python anteriores a la 3.4."
+    solves:
+      en: "Having Enum on Python 2 and on the first Python 3 versions."
+      es: "Tener Enum en Python 2 y en las primeras versiones de Python 3."
+    why:
+      en: "Since Python 3.4, enum is in the standard library, so it is not needed; if a requirements file still lists it, it can be removed."
+      es: "Desde Python 3.4, enum está en la biblioteca estándar, así que no hace falta; si un archivo de requisitos todavía lo lista, se puede quitar."
+    example: |
+      # No hace falta instalarlo: enum viene con Python desde la 3.4
+      from enum import Enum, auto
+
+
+      class Estado(Enum):
+          PENDIENTE = auto()
+          LISTO = auto()
+
+
+      print(Estado.LISTO, Estado.LISTO.value)
+      print([e.name for e in Estado])
+    docs: https://docs.python.org/3/library/enum.html
+
+  - project: ipaddress
+    use:
+      en: "Old backport of the ipaddress module, to work with IPv4 and IPv6 addresses and networks on Python 2."
+      es: "Backport viejo del módulo ipaddress, para trabajar con direcciones y redes IPv4 e IPv6 en Python 2."
+    solves:
+      en: "Validating addresses, listing the hosts of a network or checking whether an address is private, before Python 3.3."
+      es: "Validar direcciones, listar los hosts de una red o saber si una dirección es privada, antes de Python 3.3."
+    why:
+      en: "Since Python 3.3, ipaddress is in the standard library, so it is not needed; if a requirements file still lists it, it can be removed."
+      es: "Desde Python 3.3, ipaddress está en la biblioteca estándar, así que no hace falta; si un archivo de requisitos todavía lo lista, se puede quitar."
+    example: |
+      # No hace falta instalarlo: ipaddress viene con Python desde la 3.3
+      import ipaddress
+
+      red = ipaddress.ip_network("192.168.0.0/30")
+      print([str(host) for host in red.hosts()])
+      print(ipaddress.ip_address("10.0.0.5").is_private)
+    docs: https://docs.python.org/3/library/ipaddress.html
+
+  - project: typing
+    use:
+      en: "Old backport of the typing module for Python 2.7 and 3.4, from before type hints were in the standard library."
+      es: "Backport viejo del módulo typing para Python 2.7 y 3.4, de antes de que las anotaciones de tipo estuvieran en la biblioteca estándar."
+    solves:
+      en: "Using type hints and their checkers on Python versions that did not have the typing module."
+      es: "Usar anotaciones de tipo y sus verificadores en versiones de Python que no tenían el módulo typing."
+    why:
+      en: "Since Python 3.5, typing is in the standard library, and pip does not install this package on newer versions. For recent features, use typing-extensions."
+      es: "Desde Python 3.5, typing está en la biblioteca estándar, y pip no instala este paquete en versiones más nuevas. Para las novedades, typing-extensions."
+    example: |
+      # No hace falta instalarlo: typing viene con Python desde la 3.5
+      from typing import NamedTuple
+
+
+      class Punto(NamedTuple):
+          x: float
+          y: float
+
+
+      def distancia(p: Punto) -> float:
+          return (p.x**2 + p.y**2) ** 0.5
+
+
+      print(distancia(Punto(3, 4)))
+    docs: https://docs.python.org/3/library/typing.html
+
+  - project: atomicwrites
+    use:
+      en: "Writing files atomically: the file ends up complete or untouched, never half-written."
+      es: "Escribir archivos en forma atómica: el archivo queda completo o como estaba, nunca a medias."
+    solves:
+      en: "Corrupted settings or data files when a program crashes in the middle of a write."
+      es: "Archivos de configuración o de datos corruptos cuando un programa se cae en medio de una escritura."
+    why:
+      en: "Its author declared it unmaintained in 2022 and points to os.replace from the standard library, which covers most cases."
+      es: "Su autor la declaró sin mantenimiento en 2022 y recomienda os.replace, de la biblioteca estándar, que alcanza para la mayoría de los casos."
+    example: |
+      # Sin mantenimiento: os.replace, de la biblioteca estándar, suele alcanzar
+      from pathlib import Path
+
+      from atomicwrites import atomic_write
+
+      with atomic_write("config.json", overwrite=True) as archivo:
+          archivo.write('{"modo": "oscuro"}')
+      print(Path("config.json").read_text())
+    docs: https://github.com/untitaker/python-atomicwrites
+
+  - project: funcsigs
+    use:
+      en: "Old backport of inspect.signature, to read the parameters of a function on Python 2.6, 2.7 and 3.2."
+      es: "Backport viejo de inspect.signature, para leer los parámetros de una función en Python 2.6, 2.7 y 3.2."
+    solves:
+      en: "Knowing the names, defaults and kinds of the parameters of a function, for decorators or frameworks."
+      es: "Conocer los nombres, valores por defecto y tipos de parámetros de una función, para decoradores o frameworks."
+    why:
+      en: "Since Python 3.3, inspect.signature is in the standard library, so it is not needed; if a requirements file still lists it, it can be removed."
+      es: "Desde Python 3.3, inspect.signature está en la biblioteca estándar, así que no hace falta; si un archivo de requisitos todavía lo lista, se puede quitar."
+    example: |
+      # No hace falta instalarlo: inspect.signature viene desde Python 3.3
+      import inspect
+
+
+      def enviar(destino, mensaje, *, urgente=False):
+          pass
+
+
+      firma = inspect.signature(enviar)
+      print(firma)
+      print([p.name for p in firma.parameters.values()])
+      print(firma.bind("ana", "hola").arguments)
+    docs: https://docs.python.org/3/library/inspect.html#introspecting-callables-with-the-signature-object
+
+  - project: futures
+    use:
+      en: "Old backport of concurrent.futures for Python 2, to run functions in thread or process pools."
+      es: "Backport viejo de concurrent.futures para Python 2, para correr funciones en grupos de hilos o procesos."
+    solves:
+      en: "Running many slow calls in parallel and collecting their results, before Python 3.2."
+      es: "Correr en paralelo muchas llamadas lentas y juntar sus resultados, antes de Python 3.2."
+    why:
+      en: "Since Python 3.2, concurrent.futures is in the standard library, and pip does not install this package on Python 3."
+      es: "Desde Python 3.2, concurrent.futures está en la biblioteca estándar, y pip no instala este paquete en Python 3."
+    example: |
+      # No hace falta instalarlo: concurrent.futures viene desde Python 3.2
+      import time
+      from concurrent.futures import ThreadPoolExecutor
+
+
+      def descargar(n):
+          time.sleep(0.1)
+          return n * 10
+
+
+      with ThreadPoolExecutor(max_workers=4) as grupo:
+          print(list(grupo.map(descargar, range(4))))
+    docs: https://docs.python.org/3/library/concurrent.futures.html
+
+  - project: singledispatch
+    use:
+      en: "Backport of functools.singledispatch and singledispatchmethod with the newest behavior, for older Python versions."
+      es: "Backport de functools.singledispatch y singledispatchmethod con el comportamiento más reciente, para versiones anteriores de Python."
+    solves:
+      en: "Writing a function that does something different depending on the type of its first argument, without a chain of isinstance."
+      es: "Escribir una función que haga algo distinto según el tipo de su primer argumento, sin una cadena de isinstance."
+    why:
+      en: "A member of the CPython core team maintains it. On current Python, the functools version is usually enough."
+      es: "La mantiene un miembro del equipo central de CPython. En versiones actuales de Python, la de functools suele alcanzar."
+    example: |
+      from singledispatch import singledispatch
+
+
+      @singledispatch
+      def describir(valor):
+          return f"algo: {valor!r}"
+
+
+      @describir.register
+      def _(valor: int):
+          return f"entero: {valor}"
+
+
+      @describir.register
+      def _(valor: list):
+          return f"lista de {len(valor)}"
+
+
+      print(describir(3), describir([1, 2]), describir("x"), sep="\n")
+    docs: https://github.com/jaraco/singledispatch
+
+  - project: backports-ssl-match-hostname
+    use:
+      en: "Old backport of ssl.match_hostname from Python 3.5, to check that a certificate matches the server name on Python 2."
+      es: "Backport viejo de ssl.match_hostname de Python 3.5, para comprobar en Python 2 que un certificado corresponde al nombre del servidor."
+    solves:
+      en: "Connections that accepted any valid certificate, even one issued for another domain."
+      es: "Conexiones que aceptaban cualquier certificado válido, aunque fuera de otro dominio."
+    why:
+      en: "Since Python 3.7 the ssl module checks the host name by itself, and match_hostname was removed in 3.12, so it is not needed."
+      es: "Desde Python 3.7 el módulo ssl comprueba el nombre del servidor por su cuenta, y match_hostname se quitó en la 3.12, así que no hace falta."
+    example: |
+      # No hace falta: desde Python 3.7, ssl comprueba el nombre del servidor
+      import socket
+      import ssl
+
+      contexto = ssl.create_default_context()
+      print(contexto.check_hostname, contexto.verify_mode == ssl.CERT_REQUIRED)
+      with socket.create_connection(("pypi.org", 443), timeout=10) as conexion:
+          with contexto.wrap_socket(conexion, server_hostname="pypi.org") as tls:
+              print(tls.version())
+    docs: https://docs.python.org/3/library/ssl.html#ssl.SSLContext.check_hostname
+
+  - project: backports-abc
+    use:
+      en: "Old backport of the newest abstract classes of collections.abc, such as Generator, Awaitable and Coroutine."
+      es: "Backport viejo de las clases abstractas más nuevas de collections.abc, como Generator, Awaitable y Coroutine."
+    solves:
+      en: "Checking with isinstance whether an object is a generator or a coroutine on Python 2 and early Python 3."
+      es: "Comprobar con isinstance si un objeto es un generador o una corrutina en Python 2 y en los primeros Python 3."
+    why:
+      en: "Since Python 3.5 those classes are in collections.abc, so it is not needed; if a requirements file still lists it, it can be removed."
+      es: "Desde Python 3.5 esas clases están en collections.abc, así que no hace falta; si un archivo de requisitos todavía lo lista, se puede quitar."
+    example: |
+      # No hace falta instalarlo: collections.abc las trae desde Python 3.5
+      from collections.abc import Coroutine, Generator
+
+
+      def numeros():
+          yield 1
+
+
+      async def tarea():
+          return 1
+
+
+      corrutina = tarea()
+      print(isinstance(numeros(), Generator), isinstance(corrutina, Coroutine))
+      corrutina.close()
+    docs: https://docs.python.org/3/library/collections.abc.html
+
+  - project: functools32
+    use:
+      en: "Old backport of the functools module from Python 3.2.3 for Python 2.7, mainly for lru_cache."
+      es: "Backport viejo del módulo functools de Python 3.2.3 para Python 2.7, sobre todo por lru_cache."
+    solves:
+      en: "Caching the results of an expensive function on Python 2 without writing the cache by hand."
+      es: "Guardar en caché los resultados de una función costosa en Python 2 sin escribir la caché a mano."
+    why:
+      en: "Since Python 3.2, lru_cache is in functools, so it is not needed; if a requirements file still lists it, it can be removed."
+      es: "Desde Python 3.2, lru_cache está en functools, así que no hace falta; si un archivo de requisitos todavía lo lista, se puede quitar."
+    example: |
+      # No hace falta instalarlo: lru_cache viene en functools desde la 3.2
+      from functools import lru_cache
+
+
+      @lru_cache(maxsize=128)
+      def fibonacci(n):
+          return n if n < 2 else fibonacci(n - 1) + fibonacci(n - 2)
+
+
+      print(fibonacci(80))
+      print(fibonacci.cache_info())
+    docs: https://docs.python.org/3/library/functools.html#functools.lru_cache

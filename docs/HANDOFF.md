@@ -1,14 +1,14 @@
 # HANDOFF — ecopy (métricas históricas del ecosistema Python)
 > Leer esto primero antes de tocar nada.
-> Last updated: 2026-12-29 · branch: `fix-tooltip-comparador` (desde `f61a43d`, sin commit); PR #31 y #32 en producción.
+> Last updated: 2026-12-29 · branch: `guias-ronda-9` (desde `9af724c`, sin commit); PR #31, #32 y #33 mergeados.
 > El bot suma commits `data:` a diario: `git pull` antes de trabajar · sitio: https://ecopy.pages.dev · remoto
 > `origin` = https://github.com/AndresPampa/ecopy.git
 
 ## Current State
-- **Ronda 8 en `guias-ronda-8`, sin commit** (2026-12-23): 341 guías (`EIGHTH_ROUND`: las 20 categorías con
-  pendientes por debajo de 10, siete de ellas gracias a las 77 librerías nuevas, más 20 vacantes con las siguientes
-  de todo el catálogo y el tope de 10 por categoría salvo foundations). Commit y PR:
-  `build/guias-ronda-8-commit.txt` y `-pr.md`.
+- **Ronda 9 en `guias-ronda-9`, sin commit** (2026-12-29): 381 guías (`NINTH_ROUND`: las 11 categorías con
+  pendientes por debajo de 10 más 29 vacantes, con el tope de 10 por categoría salvo foundations). Cierra la primera
+  fase: toda categoría tiene 10 guías o ya no le quedan librerías sin guía (lo vigila el test). Commit y PR:
+  `build/guias-ronda-9-commit.txt` y `-pr.md`. Ronda 8 (PR #32) y tooltip del comparador (PR #33) mergeados.
 - **Buscador de librerías + auditoría del catálogo, mergeado** (PR #31, `a40878c`, 2026-12-23; sale con la corrida diaria):
   combobox arriba de `/library/` (EN/ES) que sugiere hasta 8 librerías al escribir y abre la ficha al elegir
   (`static/finder.js`, `catalog.html`, `site.css`, claves `finder_*` en `i18n.py`). Auditoría con ClickPy
@@ -169,13 +169,13 @@
 
 ## Next Steps
 - **Orden acordado con el usuario (2026-12-04):** 1) ~~links externos~~ (PR #23) → 2) ~~guías, ronda 3~~ (PR #24) → 3) ~~8c~~
-  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → ~~buscador + catálogo~~ (PR #31) → ~~guías, ronda 8~~ (PR #32) → tooltip del comparador (sin PR).
+  (PR #25) → ~~guías, ronda 4~~ (PR #27) → ~~guías, ronda 5 + Descubrir semanal + animaciones~~ (PR #28) → ~~guías, ronda 6~~ (PR #29) → ~~guías, ronda 7~~ (PR #30) → ~~buscador + catálogo~~ (PR #31) → ~~guías, ronda 8~~ (PR #32) → ~~tooltip del comparador~~ (PR #33) → guías, ronda 9 (sin PR).
 - [ ] **Estrellas de las 77 nuevas:** el lunes 28 terminó `complete` (686 consultas, 9 con historia nueva, 0
       pendientes); el jueves 24 cortó por presupuesto (`partial`, 950 consultas, 28 con historia nueva, 6
       pendientes). Revisar que la corrida del jueves 31 cierre `complete` con los 6 pendientes.
-- [ ] **Guías, ronda 9 (cuando se pida):** mismo criterio que la ronda 8 (Session Log del 2026-12-23 (3)): quedan 11
-      categorías con pendientes por debajo de 10 (de loguru, responses y python-pptx a langdetect y openai-whisper)
-      y 29 vacantes. Meta: 10 por categoría y luego el 80 % (462 de 577).
+- [ ] **Guías, ronda 10 (cuando se pida): definir criterio con el usuario.** Primera fase cumplida con la ronda 9;
+      faltan 81 para el 80 % (462 de 577). Ya no hay categorías por debajo de 10 con pendientes, así que el tope
+      de 10 por categoría deja de servir: proponer, por ejemplo, las siguientes por descargas de todo el catálogo.
 - [ ] **Pedido de retiro, cuando llegue:** `repo_id` + `reason` en `catalog/repos_excluded.yaml`, `ecopy discover
       --prune` (saca el texto del JSON sin red) y commit. No se excluye por contenido (ver Key Decisions).
 - [ ] **Próxima búsqueda automática:** el 2026-12-25; revisar que el registro salga ok (la del 2026-12-18 salió ok).
@@ -376,6 +376,13 @@ fuente de insights de nuevos releases y librerías"; quiere darle una vuelta de 
   gráficos; un test exige que los dos bloques coincidan.
 
 ## Failed Approaches
+- **Restaurar una mutación con `git checkout -- archivo`** (2026-12-29): vuelve al último commit y borra los cambios
+  sin commitear (se perdieron las 40 guías de la ronda 9; se recuperaron desde el scratchpad con el mismo SHA-256).
+  Restaurar siempre desde una copia (`cp archivo copia.bak` antes de mutar).
+- **Verificar ejemplos de la ronda 9** (2026-12-29): deltalake 1.7 deprecó el motor pyarrow de `to_pandas` (usar
+  `engine="datafusion"`); trafilatura al importar dispara `DependencyWarning` de urllib3 sin PySocks (correr con
+  `--with pysocks` bajo `-W error`); en `tldextract` 5.4 `registered_domain` ya cede a
+  `top_domain_under_public_suffix`.
 - **Verificar ejemplos de la ronda 8** (2026-12-23): scikit-image 0.26 deprecó `min_size` en
   `remove_small_objects` (FutureWarning con `-W error`): usar `max_size`, que también saca los objetos de ese tamaño.
   chardet 7 detecta bien textos cortos en latin-1 pero con confianza baja (0,11): el ejemplo lo aclara.
@@ -962,3 +969,18 @@ de ECharts separa nombre y valor con `style="float:right;margin-left:20px"`, y l
 en `compare.js` con clases (`.tip-row`, `.tip-value`, `.swatch .slot-N`) en `site.css`, textos por
 `echarts.format.encodeHTML`. Verificado con Playwright y Chrome contra `ecopy serve`: «pip 0,58%» y «uv 0,09%»
 separados, 0 violaciones de CSP. Los tooltips de `charts.js` ya usaban su propio formatter y no tienen el problema.
+
+### 2026-12-29 (2) — Guías, ronda 9 (sin commit)
+Rama `guias-ronda-9` desde `9af724c`. Ranking con el mismo criterio de la ronda 8 (DuckDB sobre las descargas de
+2026): 11 categorías con pendientes por debajo de 10 y 29 vacantes, 21 de foundations. TDD: `NINTH_ROUND` en rojo y
+después las guías; el test suma que toda categoría por debajo de 10 ya no tenga librerías sin guía. Once vacantes son
+backports (nueve de Python 2: argparse, enum34, ipaddress, typing, funcsigs, futures, backports-abc,
+backports-ssl-match-hostname y functools32; más singledispatch e importlib-resources, que siguen activos). Las nueve
+de Python 2, como la guía de six, dicen que el código nuevo no las necesita y su ejemplo usa el módulo estándar. Datos verificados en PyPI y
+en los README: bleach sin versiones desde la 6.4.0 (2026-06-05, issue 698), appdirs obsoleta (platformdirs), py y
+entrypoints en modo mantenimiento, atomicwrites sin mantenimiento, future innecesaria según sus autores, futures y
+typing con `requires_python` que pip no instala en Python 3 / 3.5+. Dependientes en `requires_dist`: toolz ← dask y
+partd; zope-interface ← twisted, pyramid y scrapy; py ← retry; pbr ← oslo-config y python-novaclient; appdirs ← fs y
+pyppeteer; entrypoints ← papermill. 38 ejemplos corridos aislados con `-W error` (python 3.12); openai-whisper y pbr
+revisados contra su código y su documentación. 40 enlaces con 200. 945 tests, ruff limpio en `src tests`, 2 de 2
+mutaciones en rojo con el árbol restaurado. Sin cambios de plantillas ni CSS.

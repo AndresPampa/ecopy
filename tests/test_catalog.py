@@ -996,6 +996,50 @@ EIGHTH_ROUND = [
 ]
 
 
+NINTH_ROUND = [
+    "openai-whisper",
+    "duckdb",
+    "trio",
+    "python-pptx",
+    "phonenumbers",
+    "qrcode",
+    "langdetect",
+    "loguru",
+    "humanize",
+    "tldextract",
+    "responses",
+    "importlib-resources",
+    "bleach",
+    "toolz",
+    "future",
+    "py",
+    "zope-interface",
+    "pdfminer-six",
+    "apscheduler",
+    "appdirs",
+    "pyrsistent",
+    "entrypoints",
+    "diskcache",
+    "pyiceberg",
+    "unidecode",
+    "holidays",
+    "pbr",
+    "deltalake",
+    "argparse",
+    "trafilatura",
+    "enum34",
+    "ipaddress",
+    "typing",
+    "atomicwrites",
+    "funcsigs",
+    "futures",
+    "singledispatch",
+    "backports-ssl-match-hostname",
+    "backports-abc",
+    "functools32",
+]
+
+
 def test_the_eighth_round_fills_categories_up_to_ten_and_never_past_it():
     """Una por categoría por debajo de 10 (20, con las 77 librerías nuevas del catálogo) y 20
     vacantes con las siguientes de todo el catálogo; ninguna de sus categorías pasa de 10 salvo
@@ -1011,6 +1055,28 @@ def test_the_eighth_round_fills_categories_up_to_ten_and_never_past_it():
     assert per_category["foundations"] == 13
     guided = Counter(catalog.library(p).category for p in catalog.projects if catalog.guide(p))
     assert [c for c in per_category if guided[c] > 10 and c != "foundations"] == []
+
+
+def test_the_ninth_round_fills_every_category_up_to_ten_or_until_it_runs_out():
+    """Una por cada categoría que seguía por debajo de 10 (11) y 29 vacantes con las siguientes de
+    todo el catálogo, sin pasar de 10 salvo foundations. Después de esta ronda, toda categoría por
+    debajo de 10 ya tiene guía en todas sus librerías."""
+    catalog = Catalog.load(Path(__file__).resolve().parent.parent / "catalog")
+
+    assert [p for p in NINTH_ROUND if catalog.guide(p) is None] == []
+    assert len(set(NINTH_ROUND)) == 40
+    earlier = ORIGINAL_GUIDES + FIRST_BATCH + SECOND_ROUND + THIRD_ROUND + FOURTH_ROUND
+    later = FIFTH_ROUND + SIXTH_ROUND + SEVENTH_ROUND + EIGHTH_ROUND
+    assert set(NINTH_ROUND).isdisjoint(earlier + later)
+    per_category = Counter(catalog.library(p).category for p in NINTH_ROUND)
+    assert len(per_category) == 12
+    assert per_category["foundations"] == 21
+    guided = Counter(catalog.library(p).category for p in catalog.projects if catalog.guide(p))
+    assert [c for c in per_category if guided[c] > 10 and c != "foundations"] == []
+    short = {c for c, n in guided.items() if n < 10}
+    assert [
+        p for p in catalog.projects if catalog.library(p).category in short and not catalog.guide(p)
+    ] == []
 
 
 # --- Repos excluidos de Descubrir (8b) ---
