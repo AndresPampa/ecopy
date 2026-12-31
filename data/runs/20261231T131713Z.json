@@ -1,0 +1,17 @@
+{
+ "id": "20261231T131713Z",
+ "captured_at": "2026-12-31 13:17:13.571286+00:00",
+ "status": "ok",
+ "problems": [],
+ "datasets": {
+  "downloads_daily": {
+   "new_rows": 577,
+   "revised_rows": 0
+  },
+  "pypi_total_daily": {
+   "new_rows": 1,
+   "revised_rows": 0
+  }
+ },
+ "last_day": "2026-12-30"
+}
