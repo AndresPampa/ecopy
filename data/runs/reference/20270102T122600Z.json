@@ -1,0 +1,18 @@
+{
+ "id": "20270102T122600Z",
+ "captured_at": "2027-01-02 12:26:00.064567+00:00",
+ "sources": {
+  "peps": {
+   "status": "ok",
+   "problems": [],
+   "new_rows": 1,
+   "revised_rows": 0
+  },
+  "endoflife": {
+   "status": "ok",
+   "problems": [],
+   "new_rows": 0,
+   "revised_rows": 0
+  }
+ }
+}
